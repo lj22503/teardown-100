@@ -91,6 +91,17 @@ python _tools\daily.py commit <no>
 `commit` 会自动调 `python _tools\build_profile.py` 同步 GitHub 主页（lj22503/lj22503）上的「进度 N/100 ｜ 最新一篇」。
 如果输出里 `"profile_ok": false`，说明主页没同步上，**单独再跑一次** `python _tools\build_profile.py`，还是失败就报错停下，不要忽略——主页是唯一对外入口。
 
+
+### 第 5 步补一条 · 卡片不能漏
+
+渲染前后跑一次：
+
+`
+python _tools\make_card.py <dir>
+`
+
+它从 content.json 生成 <dir>\\README.md（含六维表、结论、来源）。**没有 README 的篇算没完成**，因为 IMA 和 Obsidian 都吃这份卡。
+
 ### 第 6 步 · 发 IMA（你的活）
 
 把这两个文件发到 IMA 知识库「拆解100个AI＋产品」：
