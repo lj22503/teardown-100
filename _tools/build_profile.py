@@ -36,7 +36,7 @@ def scan():
     done = []
     for r in rows:
         d = os.path.join(REPO, "%03d-%s" % (int(r["no"]), r["slug"]))
-        if os.path.exists(os.path.join(d, "teardown-zh.html")):
+        if __import__("glob").glob(os.path.join(d, "teardown-zh*.html")):
             done.append(r)
     latest = done[-1] if done else None
     return len(done), latest, len(rows)

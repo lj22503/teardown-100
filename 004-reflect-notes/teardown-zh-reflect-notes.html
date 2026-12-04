@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>产品拆解 · Capacities — Principal PM 深度分析</title>
+<title>产品拆解 · Reflect — Principal PM 深度分析</title>
 <!--
   Product Teardown Report Template · Product Teardown Skill
   - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
@@ -330,8 +330,8 @@
 
 <div class="report-tools" role="toolbar" aria-label="报告工具栏">
   <div class="lang-tools" role="group" aria-label="语言切换">
-    <a href="teardown-en.html" class="lang-btn " aria-label="英文版本">EN</a>
-    <a href="teardown-zh.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+    <a href="teardown-en-reflect-notes.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-reflect-notes.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
   </div>
   <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
   <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
@@ -344,20 +344,20 @@
 <div class="meta-strip">
   <span>产品拆解 · Principal PM 分析</span>
   <span class="dot"></span>
-  <span>生成于 2026-11-11</span>
+  <span>生成于 2026-11-12</span>
   <span class="dot"></span>
-  <span>产品：Capacities</span>
+  <span>产品：Reflect</span>
 </div>
 
-<h1>Capacities<span class="tag">它卖的不是笔记软件，是「你不用再花三个月，先把自己的系统搭出来」</span></h1>
+<h1>Reflect<span class="tag">打开就是今天的日记——它卖的不是功能，是把「第一分钟」做到零决策</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">品类</div><div class="value">对象化个人知识管理（PKM）· 开箱即有结构</div></div>
-  <div class="cell"><div class="label">用户规模</div><div class="value">官方 why 页出示两行数字：50,000+ 活跃知识工作者、10,000+ Discord 社区成员；PH 4.8 分（官网 badge 写 198 条评价，PH 产品页实采 66 条，两个口径不一致）；App Store 4.28 / 116 个评分；G2 仅 1 条评论，样本不足</div></div>
-  <div class="cell"><div class="label">商业模式</div><div class="value">软件白送，钱收在「调用」与「回顾」</div></div>
-  <div class="cell"><div class="label">阶段</div><div class="value">成长期（PH 三次发布：2023-05-30 首登、2023-07-12、2024-07-25 移动端；App Store 版本 1.72.13，2026-11-09 更新）</div></div>
+  <div class="cell"><div class="label">品类</div><div class="value">笔记 / 个人知识管理（PKM）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官方未披露用户数（2026-11 官网无任何用户数字）；可核实的只有 Product Hunt 4.8 分 / 45 条评论、1.2K 关注</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">单档订阅（官方「One plan one price $10」）+ 新版 Mac 免费、iPhone/iPad 订阅；AI 自带 key，模型费用由供应商另收</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">转型期：2022 年以云端加密笔记起家，2026 年转向开源本地版 Reflect Open（MIT），Classic 仍在维护，两套并存</div></div>
 </div>
 
 <nav class="toc">
@@ -385,52 +385,51 @@
     <li><a href="#s17">17. 竞品技术底座</a></li>
     <li><a href="#s18">18. 可迁移的机会</a></li>
     <li><a href="#s19">19. 流量与变现拆解</a></li>
-    <li><a href="#s20">20. 官方「不做」清单与替代路径</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>前提假设：</strong> 三类输入：（1）可核实的公开材料——官网首页、why 页、定价页、whats-next（2026-09-08）、whats-not-next、六张官方对比页（obsidian / evernote / tana / heptabase / anytype / notion）、PH 66 条、G2 1 条、App Store 40 条；（2）一手实测——2026-11-11 由燃冰完成 20 分钟实测，文件名《2026-11-11 Capacities 真实体验》，注册引导、对象创建、AI 墙、首篇笔记用时都在里面；（3）我的判断——凡标 [推断] 或（我的判断）的都不是事实。
+  <strong>前提假设：</strong> 已知：PH 评分与评论原文、官网功能与定价表述、GitHub 仓库与 README、第三方对定价与加密实现的核对。推断（已标 [推断]）：活跃用户规模、留存曲线、试用转付费率、转型期的内部优先级。未测：喂矛盾材料看它会不会「通顺地错」——实测（燃冰）这一项没做，本报告不给结论。
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM 判断</div>
-    <h2>Notion 卖自由度，Obsidian 卖所有权，Capacities 卖「不用搭」——代价是它替你决定结构长什么样。</h2>
-    <div class="sub">可核实：官方把「不做团队、不做插件、不做端到端加密」写成了公开清单（whats-not-next），把「打谁」写进了 URL（/compare 六个竞品全部 200，/vs、/alternatives、/switch 全部 404）。实测（燃冰）：注册流程里就有使用引导，打开到写第一篇笔记 1 分钟，全程没有卡住。但它的 AI 全在 Pro 之后，免费版拿到的是「结构」，不是「智能」。</div>
+    <h2>它不在跟功能阵容打，在跟「第一分钟」打；但过了第一分钟，免费的 Obsidian 就在后面等着。</h2>
+    <div class="sub">Reflect 2022 年靠「安静、快、端到端加密的云端双链」在 Product Hunt 走红（4.8 / 45 条），评论里「每天都在用」是高频原话。2026 年它把筹码推到开源本地版：Mac 免费、笔记是本地 Markdown、AI 用你自己的 key。问题是它砍掉的那部分（插件、结构化、生态）恰好是 Obsidian 免费给的，而它独占的那部分（零配置的第一分钟）正在被转型本身摊薄。</div>
   </div>
   <div class="stars">
-    <div class="row">★★★★☆</div>
-    <div class="label">4 / 5 · 战略强度</div>
+    <div class="row">★★★☆☆</div>
+    <div class="label">3.5 / 5 · 战略强度</div>
   </div>
 </section>
 
 <div class="tldr">
   <div class="kicker">如果你只看三件事 —</div>
   <ul>
-    <li><strong>它把「配置成本」当成头号敌人</strong> — why 页第一句就是「Stop building your system. Start using it.」，整页在骂 Notion 的数据库搭建和 Obsidian 的插件维护</li>
-    <li><strong>钱不赚在整理，赚在调用</strong> — 免费版给无限 object、无限自定义类型、全平台同步；AI、查询、任务、日历、语义检索全在 Pro 之后</li>
-    <li><strong>它替 agent 做完了脏活</strong> — 实测（燃冰）的判断：它已经把人、书、会议、项目清洗成带字段的对象，这正好是 personal agent 最缺的输入层</li>
+    <li><strong>爽在第一分钟</strong> — 打开就是今天，没有新建按钮、没有 vault、没有模板选择。实测（燃冰）10 分钟能产出，前 5 分钟就出了第一个可用结果。</li>
+    <li><strong>痛在第二周</strong> — 墙不是功能触发的，是 14 天试用到期触发的（Classic 无免费档，第三方 2026-10 核对 $10/月、按年计费）。付费后你换到的是「继续用」，不是「多一个能力」。</li>
+    <li><strong>押注在下一个范式</strong> — 本地 .md + CLI（reflect today / search / show）+ 自带 AI key，是把笔记做成 agent 可读写的文件层。这条路上它没有竞品，但也还没有用户量证明。</li>
   </ul>
 </div>
 
 <!-- KEY SIGNALS -->
 <section id="metrics" class="numbers">
-  <div class="num-card">
+<div class="num-card">
     <div class="label">价值到达时间</div>
-    <div class="big">1 <small>分钟</small></div>
-    <div class="desc">实测（燃冰）：打开到写出第一篇 1 分钟，因为使用说明嵌在注册流程里；下载安装那段没测，不给数</div>
+    <div class="big">10 <small>分钟</small></div>
+    <div class="desc">实测（燃冰）：打开到能产出 10 分钟，其中约 5 分钟出第一个可用结果；前置是注册并设一个密码，不是读文档</div>
   </div>
   <div class="num-card">
     <div class="label">核心循环频次 [推断]</div>
     <div class="big">日</div>
-    <div class="desc">推断依据：每日笔记是唯一日频入口；对象关系网是被动生长，不需要日常维护</div>
+    <div class="desc">推断依据：daily notes 是唯一默认入口，打开即今天；日历与反链是被动生长，不需要日常维护</div>
   </div>
   <div class="num-card">
     <div class="label">护城河评分 [我的评分]</div>
-    <div class="big">6<small>/10</small></div>
-    <div class="desc">对象模型 7、开箱结构 7、AI 4、生态 2、可迁移性 4，加权 6。主观评分，不是测量</div>
+    <div class="big">2<small>/10</small></div>
+    <div class="desc">交互 5、数据归属 3、AI 2、生态 1、迁移成本 3，加权 2。主观评分，不是测量</div>
   </div>
 </section>
 
@@ -444,17 +443,17 @@
   <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">官网原话是「The studio for your mind」——a place for all your information。落到产品上：你的笔记不是文件，是有类型、有属性、有位置的 object，上传的 PDF 会自动落到 PDF 那一堆里，加一场会议它已经知道有日期和参与者。</div>
+      <div class="quote">Reflect 是一款以「每日笔记 + 双链」为骨架、极简到几乎不需要配置的笔记应用。2022 年在 Product Hunt 以云端端到端加密笔记走红，2026 年转向开源本地版 Reflect Open：MIT 协议、笔记就是你自己选的文件夹里的 Markdown、可选 AI 用你自己的 API key。</div>
       <h4>核心用户承诺</h4>
-      <p>官网 why 页的承诺是三句：结构天生就有、每天一页当收件箱、每条链接都双向。翻成人话是「今天就能用，不用先设计系统」。</p>
+      <p>官方首屏原话：Think better with Reflect；Never miss a note, idea or connection。</p>
     </div>
     <div class="info-card">
       <h4>品类 & 定位</h4>
-      <p>一个反常识的定位事实：官网首页、定价页、whats-next 都没有把它归到 AI 工具类目里，whats-next 甚至写「AI in Capacities should stay assistive」。但它的付费墙恰恰卡在 AI 上——免费版没有 AI 助手，Pro 才有。所以它的真实位置是：用「不用搭」抢 Notion/Obsidian 的存量用户，用「AI 额度」做二次变现。</p>
+      <p>在 PKM 货架上它站在 Obsidian 与系统备忘录之间：比 Obsidian 少一层 vault 与插件概念，比系统备忘录多一层双链与可问的 AI。[推断] 它真正的对手不是功能表上的任何一家，而是「用户决定这次不折腾」的那一瞬间。</p>
       <h4 style="margin-top:14px;">前提假设</h4>
       <ul>
-        <li>App Store 评分取自 iTunes lookup 接口（2026-11-11 核实：4.2845 / 116 个评分 / 版本 1.72.13）；40 条评论取自 iTunes 评论 RSS，不是官方榜单</li>
-        <li>一手实测由燃冰于 2026-11-11 完成。其中「脏材料边界」（喂 8000 字长文看它会不会通顺地错）这一项当次没做，报告里不给结论</li>
+        <li>[推断] 用户规模：官网 2026-11 版无任何用户数字，PH 4.8 / 45 条是唯一可核实的社会证明；对照 Obsidian 552 万月活（第三方口径，见附录 17）差距明显，因此我不写任何用户量数字。</li>
+        <li>[推断] 转型空窗：官网只写 Reflect Classic 仍维护、Classic 付费用户赠一年 iOS 版；我按「新版重写 + 老版维护 + 两套同步方式（云端加密 / 本地文件）」推断它正处于转型期，而不是一个新品类扩张期。</li>
       </ul>
     </div>
   </div>
@@ -469,12 +468,12 @@
   </div>
   <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1200&q_75/landing-page-screenshots/art-deco-hero.jpg" alt="官网首图：它把知识管理拍成了画廊，不是在展示功能表" loading="lazy"/><figcaption><span class="fig-num">图 01</span>官网首图：它把知识管理拍成了画廊，不是在展示功能表</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/book-properties.jpg" alt="一本书的 object 页：作者、状态、评分都是字段——它的护城河候选就在这张图里" loading="lazy"/><figcaption><span class="fig-num">图 02</span>一本书的 object 页：作者、状态、评分都是字段——它的护城河候选就在这张图里</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/daily-note-graph-view.jpg" alt="每日笔记 + 图谱：今天写的东西自己挂到关系网里，这是它的核心循环" loading="lazy"/><figcaption><span class="fig-num">图 03</span>每日笔记 + 图谱：今天写的东西自己挂到关系网里，这是它的核心循环</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/inbox-for-thoughts.jpg" alt="「今天就是收件箱」：碎片先进每日笔记，以后再升级成 object" loading="lazy"/><figcaption><span class="fig-num">图 04</span>「今天就是收件箱」：碎片先进每日笔记，以后再升级成 object</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/research/backlinks-mentions.jpeg" alt="反向链接与未链接提及：它主张「按你怎么想去找，而不是按你怎么归档去找」" loading="lazy"/><figcaption><span class="fig-num">图 05</span>反向链接与未链接提及：它主张「按你怎么想去找，而不是按你怎么归档去找」</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/f_webp&q_80&s_1200x800/team/team-wide-2.jpg" alt="官方自述团队 7 人、完全独立自营（whats-next 2026-09-08 原文）" loading="lazy"/><figcaption><span class="fig-num">图 06</span>官方自述团队 7 人、完全独立自营（whats-next 2026-09-08 原文）</figcaption></figure>
+    <figure class="shot"><img src="https://github.com/user-attachments/assets/6da0e0d2-3f25-4fc4-850c-b764548c3abe" alt="官方仓库 README 首图：打开即今天的日记，左侧是日期时间轴" loading="lazy"/><figcaption><span class="fig-num">图 01</span>官方仓库 README 首图：打开即今天的日记，左侧是日期时间轴</figcaption></figure>
+    <figure class="shot"><img src="https://reflect.app/home/assets/CeFGtz8K-video-preview.png" alt="官网首屏视频预览：Think better with Reflect" loading="lazy"/><figcaption><span class="fig-num">图 02</span>官网首屏视频预览：Think better with Reflect</figcaption></figure>
+    <figure class="shot"><img src="https://reflect.app/home/assets/C5Mbiirh-og-image.jpeg" alt="官网分享图：Notes with an AI assistant" loading="lazy"/><figcaption><span class="fig-num">图 03</span>官网分享图：Notes with an AI assistant</figcaption></figure>
+    <figure class="shot"><img src="https://reflect.app/home/assets/DOmRluyP-logo.png" alt="官方品牌标识" loading="lazy"/><figcaption><span class="fig-num">图 04</span>官方品牌标识</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
   </div>
 </section>
 
@@ -489,31 +488,31 @@
     <div class="info-card">
       <h4>主要用户分层</h4>
       <ul>
-        <li><strong>换过三四个笔记软件、还没找到系统的知识工作者</strong> — PH 评论里的迁移链很清楚：Evernote → Notion → Roam → Obsidian → Capacities。这批人不是没工具，是被「搭系统」耗光了耐心。实测（燃冰）：对象就是书、项目、人、每日笔记、灵感五类，一打开就知道干嘛。</li>
-        <li><strong>研究者、写作者、终身学习者（个人为主）</strong> — 官方对比页把 Best For 写成 researchers / writers / lifelong learners，落在功能上是阅读笔记、会议、项目、人脉这几条线。实测（燃冰）：输入书名《深度工作》，它自动补齐作者等结构化信息，不用手打。</li>
-        <li><strong>想给 AI 喂干净上下文的个人用户</strong> — Pro 里有 AI Chat Connectors（ChatGPT / Claude / Cursor 可直接建改 object）和 REST API 2.0。实测（燃冰）的原话判断是：它的字段设计本身可以当 personal agent 的结构化样本学。注意这批人是「用得起 Pro」的人，免费版拿不到 AI。</li>
+        <li><strong>每日记录型知识工作者</strong> — 记者、产品、咨询：会议笔记 + 日历 + 人脉 CRM 收在同一个地方，靠日期回忆而不是靠分类回忆。</li>
+        <li><strong>被 Notion / Obsidian 复杂度劝退的人</strong> — 想要双链，但不想先学 vault、插件与配置。PH 原话：「thought I required a very heavy feature set」。</li>
+        <li><strong>隐私敏感的苹果用户</strong> — Classic 是端到端加密，Open 是本地文件；两端都只面向 Mac 与 iPhone/iPad。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>触发 & 场景</h4>
-      <p><strong>触发时刻：</strong> 两个时刻：一是又一次把笔记从 A 搬到 B 之后；二是开始用 AI，发现自己的笔记库根本没法喂给模型</p>
-      <p><strong>使用频次：</strong> 记录与回顾是每天（每日笔记）；对象关系网是被动积累，不需要日常维护</p>
-      <p><strong>使用场景：</strong> 读书笔记、会议纪要、项目推进、人脉维护、灵感碎片、给 AI 当上下文库</p>
+      <p><strong>触发时刻：</strong> 会议开始前一分钟 / 读到一段想留的话 / 脑子里冒出一个要跟进的人</p>
+      <p><strong>使用频次：</strong> 每日</p>
+      <p><strong>使用场景：</strong> Mac 桌面为主 + iPhone 随手记。实测（燃冰）：官方签名分发只给 Mac（iOS 走 TestFlight），GitHub Releases 另附未签名的 Windows/Linux 构建，所以我的 Windows 主力机没走通——这是它对我最硬的一道门。</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
     <div class="jtbd-row">
       <div class="who">功能层</div>
-      <div class="job">把读过、见过、聊过的东西存成有类型的东西，需要时能找到 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+      <div class="job">把当天发生的（会议、读到的、想到的）记进一个默认位置，之后靠时间与双链找回来，而不是周五晚上补分类。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">情感层</div>
-      <div class="job">「我不想再当自己笔记系统的项目经理」——配置和维护本身是一种隐形劳动 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+      <div class="job">别再让我为一个笔记系统当项目经理——我不想在打开 App 之前先做一次架构决策。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">社交层</div>
-      <div class="job">看上去是个有体系的人（而不是装了一屏 App 的人） <br><em>"我想要别人把我看成 ___。"</em></div>
+      <div class="job">在同事眼里是「笔记清爽、随时能调出上次会议结论」的人，而不是插件折腾党。 <br><em>"我想要别人把我看成 ___。"</em></div>
     </div>
   </div>
 </section>
@@ -530,50 +529,50 @@
   <div class="loop">
     <div class="loop-step">
       <div class="kicker">触发 · Trigger</div>
-      <div class="what">触发</div>
-      <div class="why">今天要读一本书 / 要开一个会 / 想到一个点子</div>
+      <div class="what">打开 App</div>
+      <div class="why">没有首页，直接落到今天的日期，没有「新建」这一步。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">行动 · Action</div>
-      <div class="what">动作</div>
-      <div class="why">在每日笔记里写下碎片，或者直接建一个 object（书 / 会议 / 人），填几个字段</div>
+      <div class="what">写 + 用 [[ 连人连项目</div>
+      <div class="why">打字即双链；日历与联系人把「跟谁、什么时候」自动补齐。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">奖赏 · Reward</div>
-      <div class="what">奖励</div>
-      <div class="why">打开那个人或那本书，今天写的东西已经在它下面；反向链接自己长出来了</div>
+      <div class="what">回头看得到网</div>
+      <div class="why">反向链接与图谱把碎片连成结构，评论里反复出现的 magic 正是这个瞬间。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">回访 · Return</div>
-      <div class="what">回流</div>
-      <div class="why">第二天的每日笔记空了，但关系网更厚了；攒得越久，越舍不得换（也越难换）</div>
+      <div class="what">第二天的空日记</div>
+      <div class="why">空页面本身就是召回：它不催你，但它在等你。</div>
     </div>
   </div>
-  <div class="loop-note">"这个循环教用户的是：结构不是设计出来的，是写出来的。所以它真正的产品不是编辑器，是那套「先有类型、后有内容」的默认值。"</div>
+  <div class="loop-note">"它教的不是记笔记，是「先写，结构会自己长出来」——用时间轴替掉了分类法。"</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>获取循环</h4>
-      <p>官方未披露渠道结构。可核实的三条：① 六张对比页吃长尾搜索（capacities vs obsidian / evernote / notion 这类意图离付费最近）；② 官网直接对着 Notion 与 Obsidian 的用户喊话，why 页整页是「你搭了一堆没用的数据库」的共鸣稿；③ PH 三次发布 + 4.8 分长期挂着。</p>
+      <p>Product Hunt 四次发布（2022-04 / 2022-07 / 2023-01 / 2023-11，含 #2 Bootstrapped & Crowdfunded Product of the Year）+ 官网把推特原话做成 Wall of love；2026 年转向开源后多了一条 GitHub 渠道（MIT + Releases）。</p>
     </div>
     <div class="info-card">
       <h4>激活 · Aha 时刻</h4>
-      <p>官方押的 aha 是「上传 PDF 它自己落到 PDF 那堆」；实测（燃冰）真实触发的 aha 是另一件事——输入书名，字段自己填好了，第一次不用手打结构化信息</p>
+      <p>实测（燃冰）：不是 AI 那一下，是「所有日期摊在一个页面上」——日历的指示作用很关键。但也正因为它没有文件夹概念，我找不到第二个入口。</p>
     </div>
     <div class="info-card">
       <h4>留存驱动</h4>
       <ul>
-        <li>对象关系网随时间变厚：写得越久，打开一个人就能看到全部上下文，换工具等于放弃这张网</li>
-        <li>每日笔记养成的日频习惯，是它最稳的一条留存（评论里高频出现「brain dump 完以后再整理」）</li>
-        <li>导出与导入都在免费档（定价页原文：Import and export to Markdown, CSV, and more — 三个档位都含），所以锁定不靠数据，靠习惯与关系网</li>
+        <li>每日笔记的时间锚点：不写也会看到今天。</li>
+        <li>反向链接越用越值钱，链接本身就是切换成本。</li>
+        <li>[推断] 小团队的响应速度：PH 高频原话 responsive development team（12 次），这类用户愿意等更新。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>裂变 / 网络效应</h4>
-      <p>弱传播，但有明确形态：查看权限（view-only sharing）在免费档，天然是分享入口；真正被传播的是截图式的「我的 object 页长这样」。它不做邀请返利。</p>
+      <p>很弱：产品内没有分享页、没有协作邀请。官网的 Wall of love 是官方运营动作，不是内建传播；评论里也几乎没有「我拉了几个人进来」。</p>
     </div>
   </div>
 </section>
@@ -588,31 +587,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">每日笔记（Today）</span><div class="desc">默认首页兼收件箱：今天的所有输入先落这里，和日历并排</div></div>
-    <div class="surface"><span class="name">Object 页（书 / 人 / 会议 / 项目）</span><div class="desc">产品的真正主场：属性 + 正文 + 反向链接 + 相关对象，一个东西只存一次</div></div>
-    <div class="surface"><span class="name">Spaces（空间）</span><div class="desc">个人 / 工作分仓，免费版就不限数量</div></div>
-    <div class="surface"><span class="name">查询与集合（Queries / Collections）</span><div class="desc">Pro 功能：按类型、标签、语义把对象重新组织成视图——回顾层</div></div>
-    <div class="surface"><span class="name">图谱与反向链接</span><div class="desc">把关系网画出来；对个人是情绪价值，对 AI 是检索入口</div></div>
-    <div class="surface"><span class="name">AI 面板与 Explore 对话</span><div class="desc">Pro 功能：划词翻译/摘要、属性自动填充、图片 OCR、跨库问答</div></div>
+    <div class="surface"><span class="name">今天的日记</span><div class="desc">唯一默认入口，打开即写。</div></div>
+    <div class="surface"><span class="name">日历 / 时间轴</span><div class="desc">所有日期摊在一屏，负责跳转与回看。</div></div>
+    <div class="surface"><span class="name">图谱</span><div class="desc">看双链长成什么样，评论里被单独点名称赞。</div></div>
+    <div class="surface"><span class="name">搜索与问笔记</span><div class="desc">⌘K 搜笔记/反链/标签，⌘J 向笔记提问，答案回链到源笔记。</div></div>
+    <div class="surface"><span class="name">设置：同步 / API key / private 标记</span><div class="desc">把隐私与模型供应商的选择交回用户。</div></div>
+    <div class="surface"><span class="name">CLI（reflect today / search / show）</span><div class="desc">给脚本与 agent 用的入口，官方 README 里有 docs/cli.md。</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
   <div class="entity-row">
-    <span class="entity">Object（任何有类型的东西）</span>
-    <span class="entity">Object Type（自定义类型 + 属性）</span>
-    <span class="entity">Daily Note（每天一页）</span>
-    <span class="entity">Space（空间）</span>
-    <span class="entity">Collection / Query（集合与查询）</span>
+    <span class="entity">Note（一个 Markdown 文件）</span>
+    <span class="entity">Daily note（按日期的笔记，默认落地页）</span>
+    <span class="entity">Person（由日历 / 联系人与 [[ ]] 带出来）</span>
+    <span class="entity">Project / Topic（普通笔记，靠链接升格）</span>
+    <span class="entity">Tag（# 标签，可被搜索索引）</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>信息架构逻辑</h4>
-      <p>没有文件夹，也没有数据库要你设计。第一层是「这是什么类型」，第二层是「它有哪些属性」，第三层是「它连到谁」。这三层是预置的，用户只是在往里填——这就是它和 Notion（要你设计库）、Obsidian（要你设计文件夹）最根本的差别。</p>
+      <p>只有一条主轴：时间。所有内容挂在某一天下面，再靠 [[ ]] 横向连出去；没有文件夹、没有数据库、没有侧边栏树。这是它零配置的来源，也是它结构弱的来源——Obsidian 让你自己搭，Reflect 替你决定「只有时间轴」。</p>
     </div>
     <div class="info-card">
       <h4>导航 & 交互模型</h4>
-      <p>主路径只有两个：@ 引用一个对象、/ 插入一个块。学会这两个，产品就通了；学不会也不会卡死，因为注册流程里有引导。实测（燃冰）：全程没有「下一步该点哪」的时刻。</p>
+      <p>导航只有三个动作：上下翻日期、⌘K 搜、点反链跳。实测（燃冰）：确实不需要想「下一步干嘛」，但也找不到「按项目看全部」的入口。</p>
     </div>
   </div>
 </section>
@@ -624,13 +623,13 @@
     <h3>设计语言 & 手艺细节</h3>
     <span class="pill">「品味」到底体现在哪</span>
   </div>
-  <p class="section-intro">它所有的手艺都指向一件事：把「先配置、后使用」的顺序倒过来——先给你能用的结构，配置变成使用过程中的副产品。</p>
+  <p class="section-intro">把「决定」从用户手里拿走，只留「写」——每一处设计都在减少一次选择。</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">对象类型 + 属性继承</span><div class="body">定义一次类型，同类型的所有对象共享属性；给类型加一个字段，已有对象全部获得。这是它对抗 Notion「每个库都要单独设计」的核心手法</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">反向链接默认开启</span><div class="body">不用插件、不用写查询，提到谁，谁下面就有一条。对比页原话：Backlinks by default，No query to write</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">每日笔记当收件箱</span><div class="body">把「先决定放哪」这个动作从入口拿掉：今天写的东西先落当天那一页，以后再升级成 object。WhatsApp / Telegram / 邮件都能往里投</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">预置示例与流程内引导</span><div class="body">每个类型自带默认案例，用官方文档教你怎么用。实测（燃冰）：使用说明嵌在注册流程里，所以打开到写出第一篇只有 1 分钟</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">全部内建，不做插件</span><div class="body">白板、查询、日历、任务、AI 全是官方内建（whats-not-next 明确写不做插件）。代价是长尾需求没人接，收益是一致性和速度</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">打开即今天</span><div class="body">没有新建按钮，没有空白画布；第一屏就是可写的光标位置。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">日历摊平成一页</span><div class="body">日期不是树状目录，而是一整屏的格子；这是实测里最打动我的一处。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">AI 用你自己的 key</span><div class="body">官方明写可选、自带 key、费用由供应商另收，私有笔记可标 private: true 排除在 AI 之外。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">笔记就是文件夹里的 Markdown</span><div class="body">Mac 版免费、iCloud 或 Git 二选一同步，导出不求人批准。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">老用户不抛弃</span><div class="body">Classic 仍在维护，Classic 付费用户赠一年 iOS 版，官网原话：Move whenever you are ready。</div></div></div>
   </div>
 </section>
 
@@ -642,27 +641,27 @@
     <span class="pill">产品的手感</span>
   </div>
 
-  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间：1 分钟（实测）</span></div>
-  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷：低（实测：全程没卡）</span></div>
-  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜感：中高（实测：书名自动补字段）</span></div>
-  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任机制：不用 AI 就不共享数据（文档原文）</span></div>
-  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">上手难度：低；难的是迁移</span></div>
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间：10 分钟（实测）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负担：低（无 vault、无插件、无模板选择）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点：日历一页摊平 + AI 回答回链源笔记</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任感：Classic 端到端加密（第三方评测口径 XChaCha20-Poly1305），Open 本地文件 + private 标记</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦：试用墙、Windows 只有未签名构建、转型期两条产品线并存</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>关键惊喜时刻</h4>
       <ul>
-        <li>实测（燃冰）：输入书名《深度工作》，它自己把结构化信息填好了，不用手打——这是产品最像「智能」的一刻，而且发生在免费流程里</li>
-        <li>实测（燃冰）：注册流程本身就是引导，不需要看文档、不需要找教程</li>
-        <li>免费档给无限 object、无限自定义类型、全平台同步、导入导出、只读分享（定价页三档对比可核实）——它把「整理」彻底白送</li>
+        <li>日历把所有日期摆在一页上，它替我省掉「找」这个动作（实测（燃冰））。</li>
+        <li>AI 回答带源笔记链接，不是凭空生成一段话（GitHub README 原文：Answers cite source notes）。</li>
+        <li>私有笔记明确排除在 AI 之外，隐私提示写在产品里，不是只写在条款里。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>用户可能卡壳的地方</h4>
       <ul>
-        <li>实测（燃冰）：把已有内容搬进来会遇到类型不匹配——它的对象类型是它定义的，你的旧笔记没有这些字段</li>
-        <li>免费版摸不到 AI：定价表里 Basic 那一行 AI 是 Not included。奔着「AI 笔记」来的人会在第一次想用 AI 时撞墙</li>
-        <li>实测（燃冰）原话判断：想自己定制一些东西，它不合适。自由度被换掉了，这是设计选择不是缺陷</li>
+        <li>14 天试用后收费，Classic「One plan one price $10」且无免费档（第三方 2026-10 核对）；实测（燃冰）：不会留下就是因为这条。</li>
+        <li>平台门槛：签名分发包只有 Mac，iOS 走 TestFlight，Windows/Linux 是 GitHub Releases 里的未签名构建——我的主力机卡在这一步（实测（燃冰））。</li>
+        <li>转型期两套产品并存：云端加密的 Classic 与本地 Markdown 的 Open，边界靠用户自己判断（官网文案原文）。</li>
       </ul>
     </div>
   </div>
@@ -676,10 +675,10 @@
     <span class="pill">怎么赚钱</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">收入模型</span><h5>免费核心 + Pro 订阅 + AI 加购（Plus）</h5><p>定价页（港区，2026-11 采集）：Basic 免费永久；Pro HK$77.99/月、Believer HK$98.99/月（月付价），年付 -16%；Plus 加购 HK$66.67/月（年付），给更大的 AI 额度，用超了可再买 top-up。官方对比页统一用美元口径：Pro $9.99/月（按年付）。Believer 的差别是「支持团队 + 新功能内测」，不是功能更多。</p></div>
-    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>边界：智能与回顾</h5><p>免费给的是「结构 + 存储」：无限 object / 空间 / 自定义类型、全平台同步、离线、导入导出、只读分享、从 WhatsApp / Telegram / 邮件捕获。Pro 才给「调用 + 回顾」：AI 助手、智能查询、任务、日历集成、语义检索、版本历史、未链接提及、白板、Readwise / Kindle 导入、公开 API、图片与 PDF 分析。（依据：定价页三档对比表）</p></div>
-    <div class="biz-card"><span class="tag">变现入口</span><h5>把整理白送，把调用收钱</h5><p>它没有像同类那样按存储或对象数量限免费档，反而把最容易被骂的容量做成无限。收钱的两层都很「用起来之后才有感觉」：AI（想让它替我读）和查询/日历/任务（想让它替我安排）。这个切法的好处是免费用户永远用得下去，坏处是「AI 笔记」这个招牌与免费体验有落差。</p></div>
-    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>基本对齐，有一处结构性张力</h5><p>对齐的部分：免费档不阉割核心承诺（结构、同步、导出都在），用户越用关系网越厚，越有理由升级。张力有两处：① AI 是它最响的卖点，却完全在付费墙后，第一次想用必然撞墙；② 官方明说不做端到端加密，而用 AI 就会把数据共享给模型供应商（文档原文）——愿意付费的个人用户，必须同时接受这两件事。</p></div>
+    <div class="biz-card"><span class="tag">收入模型</span><h5>单档订阅 + 平台差价</h5><p>官方首页定价区原话 One plan one price，$10；第三方 2026-10 核对为 $10/月、按年计费、无免费档。新版 Reflect Open 的 Mac 版免费，iPhone/iPad 需订阅，具体本地价在 App Store 页面，官网未披露。AI 不赚差价：用户自带 key，官网原话 AI usage is billed separately by your provider。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费与付费的墙</h5><p>实测（燃冰）：墙在 14 天试用结束那一刻，不在任何功能触发点；付费后换到的是「继续用」，不是「解锁一个新能力」。这也是我判断它定价难站住的原因。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>变现入口：一个倒计时</h5><p>没有额度、没有席位、没有 AI 加购，一条时间线走到头就要决定付不付。好处是决策简单，坏处是没有「先上瘾再付费」的渐进层。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>体验与变现是否打架</h5><p>打。它卖的是「不用想」，但试用结束逼你想一次价格；同一时刻 Obsidian 免费、Capacities 有免费档，这一想就走了。</p></div>
   </div>
 </section>
 
@@ -690,29 +689,29 @@
     <h3>竞品全景 & 定位对比</h3>
     <span class="pill">定位矩阵</span>
   </div>
-  <p class="section-intro">以下对比是我的主观判断，不是评分或测量。AI 内置度这一列按「官方是否内置」评，不按社区插件评。</p>
+  <p class="section-intro">名单来自两处：PH 产品页的 Similar Products（Craft.do / Capacities / Tana / Bear / HyNote AI）与评论里的迁移去向（Evernote → Roam → Craft → Obsidian → Reflect）。[推断] 我不把 Notion 放进主表——评论里它多是「用过然后放弃」的对照组，不是当下的替代选项。以下为我的主观判断，不是评分。</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
         <tr>
           <th>维度</th>
-          <th>Capacities</th>
+          <th>Reflect</th>
           <th>Obsidian</th>
-          <th>Notion</th>
+          <th>Capacities</th>
           <th>Tana</th>
-          <th>Anytype</th>
+          <th>Craft.do</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>数据所有权</th><td class="own">低（云端，无 E2EE）</td><td>极高（本地 md 文件）</td><td>低（云端）</td><td>低（云端）</td><td>极高（本地加密 + P2P）</td></tr>
-        <tr><th>开箱结构</th><td class="own">极高（不用搭）</td><td>无（要自己搭）</td><td>中（要设计库）</td><td>中高（supertag 仍要学）</td><td>中（有类型，但要自己配）</td></tr>
-        <tr><th>AI 内置度</th><td class="own">中（全在 Pro 之后）</td><td>无内置（靠社区插件）</td><td>高（Notion AI）</td><td>中（有 AI，偏工作流）</td><td>低</td></tr>
-        <tr><th>上手曲线</th><td class="own">低（实测 1 分钟）</td><td>高（慢）</td><td>中</td><td>最高</td><td>中高</td></tr>
+        <tr><th>数据底座与归属</th><td class="own">本地 Markdown 文件夹（Open）／云端 E2EE（Classic）</td><td>本地 Markdown + 社区插件</td><td>云端 typed object（人/书/会议/项目）</td><td>云端 supertag + 查询语言</td><td>云端文档块 + 模板</td></tr>
+        <tr><th>第一分钟门槛</th><td class="own">打开即今天，零配置</td><td>要懂 vault、插件、配置</td><td>注册流程内嵌引导，约 1 分钟</td><td>学习曲线最陡，要先懂 supertag</td><td>模板化上手快</td></tr>
+        <tr><th>扩展性</th><td class="own">无插件、无模板市场；靠 CLI 与自带 key 的 AI</td><td>4,350+ 插件（第三方口径）</td><td>无插件，有 REST API 与 AI connectors</td><td>无插件，靠自建节点与查询</td><td>无插件，靠官方集成</td></tr>
+        <tr><th>价格</th><td class="own">单档 $10/月；Mac 免费、iOS 订阅；无免费档</td><td>本体免费，Sync $4/月（第三方口径）</td><td>有免费档，Pro 约 $9.99/月（年付）</td><td>有免费档，付费月付</td><td>有免费档，付费月付</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>本产品的赢面:</strong> 开箱结构与上手曲线。这是它唯一敢在 slogan 上写的东西：Stop building your system。实测（燃冰）印证了——注册流程里就有引导，1 分钟写出第一篇，全程没有「下一步点哪」的时刻。</div>
-  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 数据所有权与自由度。Anytype 与 Obsidian 把「文件归你」做成了默认值；Obsidian 的生态规模是它结构上放弃的东西（Capacities 自己的对比页写 Obsidian 有 2,700+ 社区插件，而 Obsidian 社区站 2026-11 的计数是 10,194 个——对比页的数字会过期，这本身就是个提示）。团队协作则被 Notion 全拿走，且官方明确不打算抢。</div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 第一分钟。同样是「想记点什么」，Reflect 是 0 次决策（打开就是今天），Obsidian 是 3 次（建 vault、选文件夹、想模板）。实测（燃冰）10 分钟能产出，靠的就是这层零决策。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 第二周。用户一旦开始问「能不能按项目筛」「能不能装插件」「能不能免费」，Reflect 只能回答：不能、没有、要付费。</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -726,25 +725,25 @@
     <div class="info-card">
       <h4>主要获取渠道</h4>
       <ul>
-        <li>六张官方对比页吃长尾搜索（/compare/obsidian、evernote、notion、tana、heptabase、anytype 全部 200）</li>
-        <li>Reddit 与 Discord 口碑（官网自述 10,000+ 社区成员），why 页直接引用 r/capacitiesapp 的用户原话</li>
-        <li>Product Hunt 三次发布（2023-05-30 / 2023-07-12 / 2024-07-25），长期挂 4.8 分</li>
+        <li>Product Hunt：四次发布（2022-04 → 2023-11），拿过 #2 Bootstrapped & Crowdfunded Product of the Year</li>
+        <li>推特口碑墙：官网 Wall of love 直接把 @seanrose、@delk 等原话当落地页素材</li>
+        <li>GitHub / 开源社区：2026 起 MIT 协议 + Releases + CLI 文档</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>主要增长循环</h4>
       <ul>
-        <li><strong>迁移者 → 新用户</strong> — 对比页 + 官方迁移指南（docs 里有 Obsidian import guide / switching guide）。它专门接「从别处搬过来」的人，这条链路离付费最近，因为搬家的人已经付过一次学费。</li>
-        <li><strong>社区 → 模板与截图</strong> — Discord 1 万人、Reddit 分版，传播物是「我的 object 页长这样」。它没有插件市场，所以生态的载体是模板和截图，而不是代码。</li>
+        <li><strong>口碑 → 榜位 → 新用户</strong> — 小团队响应快（PH 原话 responsive development team 出现 12 次）→ 老用户愿意在 PH 复投 → 榜位继续带新用户。</li>
+        <li><strong>开源 → 开发者 → [推断] agent 场景</strong> — [推断] Reflect Open 用 MIT + CLI 换开发者试用，把「笔记 App」变成「可被 agent 读写的本地文件层」；这条链能不能转成付费，目前没有任何公开数据。</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>横向</h5><ul><li>全平台客户端：Web、Mac、Windows、Linux、iOS、Android（定价页数据档一行写全）</li><li>AI Chat Connectors：让 ChatGPT / Claude / Cursor 直接读写你的 object（定价页 Pro 行）</li></ul></div>
-    <div class="growth-col"><h5>纵向</h5><ul><li>个人知识管理：研究者、写作者、终身学习者（官方对比页 Best For 原话）</li><li>团队与协作：官方明确不做（whats-not-next：Collaboration & Team plans — on hold）</li></ul></div>
-    <div class="growth-col"><h5>平台</h5><ul><li>公开 REST API 2.0 + TypeScript SDK（Pro 档），第三方可以读写成对象</li><li>没有插件市场：whats-not-next 明写 Plugins 不在计划内，扩展性只能走 API</li></ul></div>
+    <div class="growth-col"><h5>横向</h5><ul><li>从笔记扩到「会议 + 人脉 CRM」（日历与联系人集成）</li><li>[推断] 从 App 扩到 CLI / agent 接口（reflect today / search / show）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>文字工作者与研究人员（长文写作 + 双链回看）</li><li>隐私敏感用户（E2EE / 本地文件 + private 标记）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>无插件市场、无模板市场：官网无此类入口，官方也未披露相关计划</li><li>[推断] 开源仓库是它唯一的平台化资产</li></ul></div>
   </div>
 </section>
 
@@ -757,6 +756,7 @@
   </div>
   <p class="section-intro">本篇按旧框架（八维+九字段）完成，应用层六维从第 007 篇起开始填。</p>
   <p class="section-intro">本片判为 **中间态**。拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态。（依据：人工名单）</p>
+  <p class="section-intro"><strong>证据等级 A</strong> · 本篇有一手实测支撑。</p>
 
   <div class="info-grid">
     <div class="info-card">
@@ -793,37 +793,37 @@
     <h3>他们真正在优化什么指标</h3>
     <span class="pill">[推断] 北极星 + 护栏</span>
   </div>
-  <p class="section-intro">官方不披露活跃、付费转化与流失，下面三张卡是可核实数字 + 明确标注的推断，不用假精度。</p>
+  <p class="section-intro">它没有公开任何运营指标。以下按可核实事实 + [推断] 给出，用来判断它「该看什么」，不代表它真的在看这些。</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">北极星</span>
-      <h5>周活跃 space 数 [推断]</h5>
-      <p>推断依据：它的价值只在「每天打开写一点」时发生（每日笔记是唯一日频入口）；官网只露出 5 万活跃知识工作者这个大数，没有日活/周活口径</p>
+      <h5>每周「写出了今天这篇」的天数 [推断]</h5>
+      <p>[推断] 它的核心承诺是「每天都回到今天」，日更天数比 DAU 更贴近价值；评论原话「the only tool I use every single day」就是这个指标的用户语言。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 1</span>
-      <h5>Pro 付费订阅数 [推断]</h5>
-      <p>推断依据：官方说自己是 fully independent、团队 7 人（whats-next 原文），收入结构里 Pro 是主梁；按 $9.99/月 反推，团队规模与订阅量互相约束</p>
+      <h5>首日完成一次 [[ 双链的人占比</h5>
+      <p>双链是它唯一的结构动作，第一天不做，后面就只会当日记本用</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 2</span>
-      <h5>AI 额度消耗与 Plus 加购率 [推断]</h5>
-      <p>推断依据：Plus 加购（HK$66.67/月，年付）是它唯一的二次变现杠杆，定价页专门写了 top-up 与 auto top-up，说明这项已经被当成收入线在设计</p>
+      <h5>接入自有 API key 的比例 [推断]</h5>
+      <p>AI 是差异点却要用户自带 key，接不上就退化成极简笔记，付费意愿随之下降</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 3</span>
-      <h5>每日笔记创建数 [推断]</h5>
-      <p>推断依据：每日笔记是核心循环的入口，也是它和 Obsidian/Notion 最不一样的地方；这个数的趋势比 object 总数更能说明产品有没有被用起来</p>
+      <h5>14 天试用转付费率</h5>
+      <p>实测（燃冰）的墙就在这一天，这个数字直接决定生意成不成立</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">护栏指标</span>
-      <h5>移动端崩溃与同步失败率 [推断]</h5>
-      <p>推断依据：App Store 实采 40 条里 1-3 星占多数，落点全在分享面板坏数月、同步要重启、iPad 布局，「Desktop is Lifechanging, iOS is Barely Functional」是标题级原话——这条体验崩了，桌面端做得再好也会被差评拖住</p>
+      <h5>同步失败率 / 冲突次数</h5>
+      <p>PH 差评里与速度并列的结构性抱怨只有 syncing issues（2 次）；本地 + iCloud/Git 同步把可靠性风险从服务端挪到了用户端</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">盲区</span>
-      <h5>迁移失败率</h5>
-      <p>实测（燃冰）判断：最大短板是用户把旧内容搬进来时类型对不上。这类失败在后台大概率只被记成「导入成功」，因为对象确实建出来了，只是字段是空的</p>
+      <h5>没有公开留存曲线，也没有公开「迁移出去」的口径 [推断]</h5>
+      <p>[推断] 转型期两套产品并存，用户可能在 Classic 与 Open 之间来回搬，账面留存会好于真实体验</p>
     </div>
   </div>
 </section>
@@ -838,20 +838,20 @@
   <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">搬家时类型对不上</span><span class="sev">高</span></div>
-      <div class="body">实测（燃冰）：它的对象类型是它定义的，你的旧笔记没有这些字段，所以「搬进来」不等于「用起来」。这是它「开箱即用」承诺的反面：对新用户开箱，对老用户不通用。</div>
+      <div class="head"><span class="title">价格：试用到期就要决定</span><span class="sev">高</span></div>
+      <div class="body">PH 的 Cons 里 price compared to competitors（2 次）与实测（燃冰）「不会留下，14 天后收费」指向同一处：它不是功能墙，是时间墙。</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">移动端不是同一个产品</span><span class="sev">高 · High</span></div>
-      <div class="body">App Store 3★ 标题原话「Desktop is Lifechanging, iOS is Barely Functional」；同批评论里还有「share from an app via sharesheet 已经坏了几个月」「同步要重启 App」「iPad 上不能建 object」。而 capture 恰恰是移动端唯一的用途。</div>
+      <div class="head"><span class="title">平台：签名分发只有 Mac，Windows 在 Releases 里</span><span class="sev">高 · High</span></div>
+      <div class="body">官网下载区只给 Mac 与 iPhone/iPad；GitHub README 原话：Windows and Linux, each release includes unsigned builds。实测（燃冰）在 Windows 上没走通，这是它对中国市场最硬的一道门。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">想定制就不合适</span><span class="sev">中</span></div>
-      <div class="body">实测（燃冰）原话：如果用户想定制一些东西，它不合适。没有插件、没有高级自动化与公式（whats-not-next 明列），所以重度用户的天花板很低——它不是给 tinkerer 的。</div>
+      <div class="head"><span class="title">结构：只有时间轴，没有文件夹</span><span class="sev">中</span></div>
+      <div class="body">PH 汇总原话 its backlink-first structure does not suit people who think in folders；实测（燃冰）：找不到「按项目看全部」的入口。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">免费版零 AI，与招牌不符</span><span class="sev">中 · Medium</span></div>
-      <div class="body">定价表可核实：Basic 档 AI 一行是 Not included。外部讨论里它常被当成「AI 笔记」，第一次想用 AI 就是付费墙。这不是设计缺陷，但它是预期管理问题——文案卖的是 studio，用户听到的是 AI。</div>
+      <div class="head"><span class="title">同步：把可靠性交给用户</span><span class="sev">中 · Medium</span></div>
+      <div class="body">PH 的 Cons syncing issues（2 次）；官网把「你的选择」说成优点，但对不想折腾的人是缺点。</div>
     </div>
   </div>
 </section>
@@ -863,16 +863,16 @@
     <h3>风险矩阵</h3>
     <span class="pill">严重程度 × 发生概率</span>
   </div>
-  <p class="section-intro">只列有公开依据的风险；概率与严重度是我的判断，不做量化。</p>
+  <p class="section-intro">风险按「发生可能性 × 影响」排，severity 是我的判断，不是它披露的。</p>
   <table class="risk-table">
     <thead>
       <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>移动端体验断层拖住口碑</strong></td><td>产品</td><td class="sev-med">中（判断）</td><td>App Store 40 条中 1-3 星占多数，落点集中在分享面板、同步、iPad 布局</td><td>把移动端当 capture 专用件做，只保「3 秒记下」一条硬指标（我的建议）</td></tr>
-      <tr><td><strong>隐私叙事有结构性缺口</strong></td><td>合规</td><td class="sev-med">中（判断）</td><td>whats-not-next 明写不做端到端加密；用 AI 时部分数据共享给模型供应商（官方文档原文）</td><td>把「不用 AI 就不共享」做成可见开关与年检报告，用透明换信任（我的建议）</td></tr>
-      <tr><td><strong>通用 agent 自己长出对象层</strong></td><td>竞争</td><td class="sev-high">中高（判断）</td><td>ChatGPT / Claude / Cursor 已可通过 Connectors 直接建改它的对象（定价页原文），通道反向也成立</td><td>抢做 schema 与写入协议的事实标准，从「界面」退到「底座」（我的建议）</td></tr>
-      <tr><td><strong>单一订阅价 + 7 人团队的天花板</strong></td><td>市场</td><td class="sev-med">中（判断）</td><td>自述团队 7 人、完全独立自营；Pro 单一价格档，5 万活跃 × $9.99 的规模上限可见</td><td>把 Plus 加购做成真正的第二收入线，或对 API/团队外的企业场景开放（我的建议）</td></tr>
+      <tr><td><strong>转型期两套产品并存，用户分不清自己在用哪一个</strong></td><td>产品</td><td class="sev-med">中</td><td>高</td><td>把 Classic → Open 的迁移做成一次明确动作，别长期双轨维护</td></tr>
+      <tr><td><strong>没有免费档，试用一到期就流失</strong></td><td>商业</td><td class="sev-high">高</td><td>高</td><td>留一个只读或限量的免费层，把「先上瘾」这一段补回来</td></tr>
+      <tr><td><strong>平台缺口：Windows / Android 只有未签名或缺失的路径</strong></td><td>平台</td><td class="sev-med">中</td><td>高</td><td>Web + CLI 已能覆盖一部分，但要把支持边界写清楚，别让人自己试</td></tr>
+      <tr><td><strong>品类被 AI IDE 消解 [推断]</strong></td><td>战略</td><td class="sev-high">高</td><td>中</td><td>把自己定位成 agent 的笔记层（本地文件 + CLI），而不是「更好的笔记 App」</td></tr>
     </tbody>
   </table>
 </section>
@@ -888,28 +888,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">改进 · 1</div>
-      <h5>迁移即服务</h5>
-      <div class="desc">（我的判断）它的公开短板就是「搬进来之后类型对不上」。做一次性迁移 + 类型映射（把 Notion/Obsidian 的旧结构映射到它的对象类型），成本极低、需求确定，而且这些人已经证明愿意付学费。</div>
+      <h5>（我的判断）把「打开就是今天」做成 agent 的默认记忆层</h5>
+      <div class="desc">做法：给 reflect today / search / show 一个稳定契约与稳定输出格式。为什么：这是它唯一能被别的工具当基础设施用的部分，比再做十个界面功能值钱。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 2</div>
-      <h5>把字段设计做成可复用资产</h5>
-      <div class="desc">（我的判断）它的对象类型是一套现成的 schema：书、人、会议、项目。实测（燃冰）的直接反应是「这套结构值得学，我要让我的 AI 用它」。官方把它当默认值，对外却是零文档化的资产——做成模板包、行业版本（投研/咨询/医生），是它不必写代码就能开的新收入口。</div>
+      <h5>（我的判断）给 Windows / 中文用户一条签名路径</h5>
+      <div class="desc">实测（燃冰）卡在 Windows 只能拿未签名构建；把 Windows 包签名、把支持边界写成一句话，成本比再做十个功能低得多。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 3</div>
-      <h5>结构体检</h5>
-      <div class="desc">（我的判断）用户不知道自己哪些对象 AI 读不懂。做一个「缺字段 / 缺链接 / 缺上下文」的检查清单，把它从「好看的笔记」推向「可被 agent 使用的知识库」。这件事不依赖模型能力，只依赖它已有的对象模型。</div>
+      <h5>（我的判断）把内置提示词做成「成套装」</h5>
+      <div class="desc">会议、面试、复盘各一套，再配一条「下一步写什么」的建议，把 AI 从可选变成默认动作。</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">战略转向</div>
-      <h5>从「笔记软件」变成「agent 的结构化记忆层」</h5>
-      <div class="desc">（我的判断）它真正的差异化不是 AI，是它已经替 agent 做完的那层清洗：人、书、会议、项目都被抽成了带字段的对象。押注应该是把这个结构变成 agent 可读写的默认 schema（API 2.0 + Connectors 已经在路上），而不是追着模型能力做功能。</div>
+      <h5>赌注：本地文件 + CLI 先行</h5>
+      <div class="desc">把笔记做成 agent 可直接读写的文件层，先赢「被调用」，再赢「被打开」。这条路与它的开源选择一致，也绕开了插件生态的正面竞争。</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 登月构想</div>
-      <h5>让它的对象规范成为个人 AI 的默认结构</h5>
-      <div class="desc">（我的判断）如果 agent 记账、记人、记项目都按它的字段来写，那 Capacities 就从「一个 App」变成「个人 AI 的 schema 层」——类比不是 Notion，是数据库的连接器。它的 7 人团队做不了模型，但做得了标准；一旦标准被采用，迁移方向就反过来了。</div>
+      <h5>终局想象：让笔记 App 消失</h5>
+      <div class="desc">如果 agent 能替你管理 .md，用户真正想要的不是 App，是「今天的上下文」。Reflect 的极简形态正好就是这个终点，问题只是它敢不敢把自己做成一层协议。</div>
     </div>
   </div>
 </section>
@@ -924,15 +924,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>为什么它赢</h5>
-      <p>开箱结构与对象模型：不用搭、一打开就有类型，实测 1 分钟出第一篇</p>
+      <p>第一分钟体验、隐私叙事、小团队的响应速度——这三样是评论与实测都反复确认的。</p>
     </div>
     <div class="final-col break">
       <h5>在哪里断裂</h5>
-      <p>移动端（capture 断裂）与迁移（类型对不上）；外加「想定制就不合适」这道天花板</p>
+      <p>要结构化、要插件、要免费、要开箱即用的 Windows 版的人，它一个都接不住。</p>
     </div>
     <div class="final-col moat">
       <h5>长期护城河</h5>
-      <p>它的护城河是「别人的系统你不想要」这件事，不是技术。对象模型好抄，让用户相信「这次不用再搭了」不好抄——但这也意味着它挡不住通用 agent 从上游吃掉对象层。</p>
+      <p>很薄。本地 Markdown 是公共底座，双链是公共范式，AI 用的是别人的模型加用户的 key；它真正能独占的只有「打开即今天」这一层交互习惯。</p>
     </div>
   </div>
 </section>
@@ -943,20 +943,20 @@
     <h3>对标竞品地图</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">先给一个探测结果，因为它是结论的一部分。2026-11-11 逐个打开路径：<strong>/compare</strong>、<strong>/compare/obsidian</strong>、<strong>/compare/evernote</strong>、<strong>/compare/notion</strong>、<strong>/compare/tana</strong>、<strong>/compare/heptabase</strong>、<strong>/compare/anytype</strong> 全部 200；而 <strong>/vs</strong>、<strong>/alternatives</strong>、<strong>/switch</strong> 全部 404。</p>
-<p class="section-intro">也就是说，它把「打谁」写进了 URL 结构里：六个竞品是它自己点名要打的，其余打法（against / vs / switch 这类常见换用词）它一个都没建。这件事本身就是判断依据——它只做「存量迁移者的比较」，不做「泛替代品」。<strong>我的判断</strong>：对比页的读者不是正在选工具的人，而是已经有一库笔记、正在找理由搬家的人。</p>
+  <p class="section-intro">先给一个探测结果，因为它本身就是结论的一部分。Product Hunt 产品页的 <strong>Similar Products</strong> 只点了五家，全是「笔记与写作」货架内的邻居：Craft.do 4.6（37 条）、Capacities 4.8（66 条）、Tana Outliner 4.8（55 条）、HyNote AI 4.8（39 条）、Bear 4.6（34 条）。<strong>Obsidian 不在其中</strong>——它自己没把本地文件派写进对手名单。</p>
+<p class="section-intro"><strong>我的判断</strong>：这五家没有一家是它的真对手。Craft 与 Capacities 在功能表上比它宽，HyNote 抢的是转写入口，Bear 抢 Markdown 颜值派；真正把用户带走的是名单外那个免费的本地文件 App——评论里 8 条正文中至少 4 条提到从 Obsidian / Roam / Bear / Evernote 迁入，迁出方向虽未采到，但询问「跟 Obsidian 有什么不一样」是实测（燃冰）之后我的第一反应。</p>
 <table class="risk-table">
-<thead><tr><th>谁</th><th>抢的是哪一段</th><th>它更近的地方</th></tr></thead>
+<thead><tr><th>谁</th><th>Product Hunt 评分</th><th>抢的是哪一段</th></tr></thead>
 <tbody>
-<tr><td><strong>Notion</strong></td><td>团队知识库与协作</td><td>多人、权限、企业采购（它明确不抢）</td></tr>
-<tr><td><strong>Obsidian</strong></td><td>本地文件与自由度</td><td>数据所有权、插件生态（它明确不做）</td></tr>
-<tr><td><strong>Evernote</strong></td><td>上一代的收集习惯</td><td>存量用户与剪藏，迁移意愿最高</td></tr>
-<tr><td><strong>Tana</strong></td><td>supertag 的工作流型笔记</td><td>重流程用户的查询能力</td></tr>
-<tr><td><strong>Heptabase</strong></td><td>白板式学习与研究</td><td>可视化思考，适合研究者</td></tr>
-<tr><td><strong>Anytype</strong></td><td>本地加密的对象空间</td><td>隐私叙事与 P2P</td></tr>
+<tr><td><strong>Craft.do</strong></td><td>4.6（37）</td><td>要模板、要好看的文档型用户</td></tr>
+<tr><td><strong>Capacities</strong></td><td>4.8（66）</td><td>要「对象 + 关系」的结构化用户</td></tr>
+<tr><td><strong>Tana Outliner</strong></td><td>4.8（55）</td><td>要 supertag 与查询的重流程用户</td></tr>
+<tr><td><strong>HyNote AI</strong></td><td>4.8（39）</td><td>只要免费本地转写的会议用户</td></tr>
+<tr><td><strong>Bear</strong></td><td>4.6（34）</td><td>要 Markdown 但不要系统的写作用户</td></tr>
+<tr><td><strong>Obsidian（名单外）</strong></td><td>—</td><td>要本地文件 + 插件 + 免费的一切用户</td></tr>
 </tbody>
 </table>
-<p class="section-intro">PH 的 Similar Products 给的是另一套名单（Obsidian、Craft.do、Bear、Reflect、Tana）——<strong>用户视角的相似不等于官方视角的对手</strong>：官方挑的是「能被打成配置负担重」的对手，用户挑的是「看起来一样轻」的工具。</p>
+<p class="section-intro">G2 这次采集失败（0 条，见证据索引），所以「差评迁移去向」这一栏本报告不给结论——样本不足，我不编。</p>
 </section>
 
 <section id="s17">
@@ -965,18 +965,19 @@
     <h3>竞品技术底座</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">四个对比维度看底座，一句话一家：</p>
+  <p class="section-intro">一句话一家，看底座选择换来了什么、锁死了什么：</p>
 <table class="risk-table">
 <thead><tr><th>产品</th><th>底座选择</th><th>锁住了什么</th><th>锁死了什么</th></tr></thead>
 <tbody>
-<tr><td><strong>Capacities</strong></td><td>云端对象存储 + 全内建功能 + 无插件</td><td>开箱一致性与速度</td><td>隐私叙事、长尾扩展（无 E2EE、无插件）</td></tr>
-<tr><td><strong>Obsidian</strong></td><td>本地 Markdown 文件 + 社区插件</td><td>可迁移、可被 agent 直接读写</td><td>开箱即用（一切要自己搭）</td></tr>
-<tr><td><strong>Notion</strong></td><td>云端块 + 数据库</td><td>团队协作与权限</td><td>个人场景的配置成本</td></tr>
-<tr><td><strong>Tana</strong></td><td>supertag 大纲 + 查询</td><td>重流程工作流</td><td>学习曲线最陡</td></tr>
-<tr><td><strong>Anytype</strong></td><td>本地优先 + P2P + E2E + 开源</td><td>隐私与所有权</td><td>同步稳定性与生态速度</td></tr>
+<tr><td><strong>Reflect（Open）</strong></td><td>本地 Markdown 文件夹 + 可重建 SQLite 索引 + 自带 key 的 AI</td><td>数据归属、零配置、可被 CLI 与 agent 直接读写</td><td>插件生态、结构化查询、Windows/Android 原生端</td></tr>
+<tr><td><strong>Reflect（Classic）</strong></td><td>云端 + 客户端 XChaCha20-Poly1305 加密（第三方评测口径）</td><td>隐私叙事、跨设备开箱同步</td><td>服务端搜索与协作、成本的规模效应</td></tr>
+<tr><td><strong>Obsidian</strong></td><td>本地 Markdown + 社区插件（第三方口径 4,350+ 插件、月活 552 万）</td><td>可迁移、可扩展、免费</td><td>开箱即用（一切要自己搭）</td></tr>
+<tr><td><strong>Capacities</strong></td><td>云端 typed object + 全内建、无插件</td><td>开箱一致性、对象模型</td><td>隐私叙事、长尾扩展</td></tr>
+<tr><td><strong>Tana</strong></td><td>云端 supertag + 查询语言</td><td>重流程自由度</td><td>学习曲线最陡</td></tr>
+<tr><td><strong>Craft.do</strong></td><td>云端文档块 + 模板</td><td>排版与协作</td><td>数据归属、系统化思考</td></tr>
 </tbody>
 </table>
-<p class="section-intro"><strong>我的判断</strong>：Capacities 的底座选择是「用不做换一致性」。它放弃了三个可扩展性入口（插件、E2EE、协作），换来的是「打开就知道干什么」。这不是能力不足，是刻意的取舍——whats-not-next 把这三件事都写成了公开立场。</p>
+<p class="section-intro"><strong>[推断] 护城河结论</strong>：Reflect 的底座选择是「用不要生态换第一分钟」。它赌的是大多数人不想搭系统；代价是它永远无法靠生态加深护城河——本地 Markdown 是所有人的公共地基，谁都能站上去。</p>
 </section>
 
 <section id="s18">
@@ -985,10 +986,10 @@
     <h3>可迁移的机会</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">三条我认为可以直接拿走的做法，都不需要重写代码：</p>
-<p class="section-intro"><strong>1. 官方对比页 + 官方「不做什么」页，是零成本的信任与 GEO 资产。</strong>它两件事都做了：六个 /compare 页吃长尾搜索，/whats-not-next 把「我们不做什么」写成公开清单。后者尤其少见——它把路线外的东西变成承诺，同时替用户做完了筛选。任何 to-C 工具都能抄这一套。</p>
-<p class="section-intro"><strong>2. 它的公开短板就是生意：迁移时的类型映射。</strong>实测（燃冰）的最大感受是「搬进来类型对不上」。做一次性迁移服务（Notion / Obsidian → 它的对象类型），吃到的是意愿最强的一批用户。</p>
-<p class="section-intro"><strong>3. 它的字段设计本身就是资产。</strong>书、人、会议、项目这四类对象的属性集，是现成的 schema。实测时的直接反应是「这套结构值得学，喂给自己的 AI」。官方把它当内部默认值，对外零文档化——这是一个没被产品化的机会。</p>
+  <p class="section-intro">三条，都是我的判断，不是它的路线图：</p>
+<p class="section-intro"><strong>（我的判断）一、把「打开就是今天」做成 agent 的默认记忆层。</strong>官方已有 CLI（reflect today / search / show）。把这三条命令的输出契约固定下来，让任何 agent 都能读今天、搜过去、取单篇，笔记就从「一个 App」变成「一层基础设施」。这是它唯一不跟 Obsidian 抢的地方。</p>
+<p class="section-intro"><strong>（我的判断）二、给非苹果用户一个说清楚的入口。</strong>实测（燃冰）卡在没 Mac；但 Open 版的本质是「文件夹 + Markdown」，Web 加本地目录在 Windows 上完全能跑。缺的不是能力，是一句「Windows 支持到哪一步」的承诺。</p>
+<p class="section-intro"><strong>（我的判断）三、把内置提示词做成成套能力。</strong>它现在内置一列写死的提示词（会议要点、行动项、改写、摘要），价值在「已经替你写好」。把这列变成会议 / 面试 / 复盘三套，再配一条「今天该写什么」的建议，AI 才从可选变成默认。</p>
 </section>
 
 <section id="s19">
@@ -997,42 +998,35 @@
     <h3>流量与变现拆解</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">钱从哪来：从「买了三四个笔记软件、还没找到系统」的知识工作者兜里出。这批人付费意愿已被验证（他们为上一款工具付过费），痛点是配置疲劳，不是功能缺失。</p>
-<p class="section-intro">凭什么拿到：<strong>对比页吃意图最靠近付费的长尾搜索</strong>（capacities vs obsidian / evernote / notion）＋ Reddit / Discord 的口碑（官网自述 1 万+ 社区成员）＋ PH 三次发布长期挂 4.8 分。它没有投广告的证据，全部是搜索与口碑。</p>
-<p class="section-intro">变现三层：Basic（免费）→ Pro / Believer（订阅，官网对比页口径 $9.99/月 年付）→ Plus（AI 额度加购，HK$66.67/月 年付，可再买 top-up）。<strong>最脆的一根梁是「AI 在付费墙后」</strong>：它对外被当成 AI 笔记，免费版却零 AI，第一次想用 AI 就是转化点——这是转化率最高、也最容易流失的一刻。</p>
-<p class="section-intro"><strong>我的判断</strong>：这套结构里真正聪明的是「整理白送、调用收钱」。容量和对象数量做到无限，把抱怨最多的维度从免费档拿掉；收钱的两层都只在「用起来之后」才有感觉。缺点是无法靠免费版建立「它很智能」的预期。</p>
-</section>
-
-<section id="s20">
-  <div class="section-head">
-    <span class="num">20</span>
-    <h3>官方「不做」清单与替代路径</h3>
-    <span class="pill">附录 A</span>
-  </div>
-  <p class="section-intro">/whats-not-next（2026-11 可访问）把不做的事写成了公开清单，原文归类如下：平板手写、公式与高级自动化、闪卡与间隔重复、RTL 语言、<strong>协作与团队版（on hold）</strong>、对象继承、<strong>端到端加密</strong>、终身订阅、<strong>插件</strong>。这份清单的价值在于：它不是「暂缺」，是「路线外」，用户不必等。</p>
-<p class="section-intro">替代路径（离开它怎么走）：导出侧三个档位都支持 Markdown / CSV（定价页原文 Import and export to Markdown, CSV, and more，全档含），所以搬走不靠它批准；API 2.0 与 TypeScript SDK（Pro）让对象可以批量取出。想回去 Obsidian 的人拿得到 md，想去 Notion 的人拿得到表格。</p>
-<p class="section-intro"><strong>我的判断</strong>：不做 E2EE 与不做插件，是同一个取舍的两面——它们都会拖慢一致性与速度。这个取舍在「个人 + 云端 + AI」的组合里是合理的；但它同时意味着，凡把隐私当第一需求的用户，注定流向 Anytype 或 Obsidian，这不是产品体验能挽回的部分。</p>
+  <p class="section-intro">定价事实先摆清：官网首页定价区原话 <strong>One plan one price</strong>，$10；第三方 2026-10 核对为 $10/月、按年计费、<strong>无免费档</strong>。新版 Reflect Open 的 Mac 版免费，iPhone/iPad 需订阅，本地价在 App Store 页面，官网未披露。AI 不赚差价：自带 key，官网原话 AI usage is billed separately by your provider。</p>
+<p class="section-intro">三问框架走一遍：</p>
+<table class="risk-table">
+<thead><tr><th>问题</th><th>答案</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td><strong>谁付钱</strong></td><td>苹果生态里的个人用户，不是公司采购</td><td>官网只给 Mac 与 iPhone/iPad；无席位、无团队套餐、无发票叙事</td></tr>
+<tr><td><strong>为什么付</strong></td><td>为「不用想」和「加密 / 本地」付，不为功能付</td><td>PH 好评高频词是速度（13）、极简界面（6）；差评高频是价格（2）与同步（2）</td></tr>
+<tr><td><strong>能付多久</strong></td><td>一旦被问「跟 Obsidian 有什么不一样」就动摇</td><td>实测（燃冰）：14 天后收费即不会留下，感受跟 Obsidian 没区别</td></tr>
+</tbody>
+</table>
+<p class="section-intro"><strong>流量结构 [推断]</strong>：Product Hunt 四次发布 + 推特口碑墙是过去式；2026 年的新变量是 GitHub（MIT、Releases、CLI）——它把获客从「笔记爱好者社区」换到「开发者社区」，人群更小但更容易被 agent 场景带走。这条链现在没有公开数据，只能标推断。</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://capacities.io/" target="_blank" rel="noopener">官网首页</a></li>
-    <li><a href="https://capacities.io/why-capacities" target="_blank" rel="noopener">官网 why 页（Stop building your system）</a></li>
-    <li><a href="https://capacities.io/pricing" target="_blank" rel="noopener">定价页（Basic / Pro / Believer / Plus，港区 2026-11 采集）</a></li>
-    <li><a href="https://capacities.io/compare" target="_blank" rel="noopener">官方对比页目录</a></li>
-    <li><a href="https://capacities.io/compare/obsidian" target="_blank" rel="noopener">官方对比：vs Obsidian</a></li>
-    <li><a href="https://capacities.io/compare/evernote" target="_blank" rel="noopener">官方对比：vs Evernote</a></li>
-    <li><a href="https://capacities.io/compare/notion" target="_blank" rel="noopener">官方对比：vs Notion</a></li>
-    <li><a href="https://capacities.io/compare/tana" target="_blank" rel="noopener">官方对比：vs Tana</a></li>
-    <li><a href="https://capacities.io/compare/heptabase" target="_blank" rel="noopener">官方对比：vs Heptabase</a></li>
-    <li><a href="https://capacities.io/compare/anytype" target="_blank" rel="noopener">官方对比：vs Anytype</a></li>
-    <li><a href="https://capacities.io/whats-next" target="_blank" rel="noopener">What's next（2026-09-08，AI 立场与团队规模）</a></li>
-    <li><a href="https://capacities.io/whats-not-next" target="_blank" rel="noopener">What's not next（官方不做清单）</a></li>
-    <li><a href="https://docs.capacities.io/" target="_blank" rel="noopener">官方文档（AI 能力与导入指南）</a></li>
-    <li><a href="https://www.producthunt.com/products/capacities" target="_blank" rel="noopener">Product Hunt（4.8 分，实采 66 条评论）</a></li>
-    <li><a href="https://www.g2.com/products/capacities/reviews" target="_blank" rel="noopener">G2（仅 1 条评论，样本不足）</a></li>
-    <li><a href="https://apps.apple.com/app/id1670188548" target="_blank" rel="noopener">App Store（4.28 / 116 评分，实采 40 条，版本 1.72.13）</a></li>
+    <li><a href="https://www.producthunt.com/products/reflect-notes" target="_blank" rel="noopener">Product Hunt 产品页（4.8 / 45 条评论、1.2K 关注、四次发布记录、Similar Products 五家）</a></li>
+    <li><a href="https://www.producthunt.com/products/reflect-notes/reviews" target="_blank" rel="noopener">Product Hunt 评论原文（8 条正文，1-2 星为 0 条）</a></li>
+    <li><a href="https://reflect.app/" target="_blank" rel="noopener">官网首页（Reflect Open 形态、One plan one price $10、Wall of love）</a></li>
+    <li><a href="https://github.com/team-reflect/reflect-open" target="_blank" rel="noopener">GitHub 仓库（MIT 协议、Releases）</a></li>
+    <li><a href="https://github.com/team-reflect/reflect-open/blob/master/README.md" target="_blank" rel="noopener">GitHub README（功能清单、CLI、Optional AI 与四个 key 供应商、iCloud/Git 同步）</a></li>
+    <li><a href="https://github.com/team-reflect/reflect-open/blob/master/docs/privacy.md" target="_blank" rel="noopener">隐私说明（private 标记与外部服务边界）</a></li>
+    <li><a href="https://github.com/team-reflect/reflect-open/blob/master/docs/cli.md" target="_blank" rel="noopener">CLI 文档（reflect today / search / show）</a></li>
+    <li><a href="https://github.com/team-reflect/reflect-open/releases" target="_blank" rel="noopener">Releases 下载页（Mac 版分发）</a></li>
+    <li><a href="https://www.g2.com/products/reflect-notes/reviews" target="_blank" rel="noopener">G2 评论页（本次采集失败，0 条，仅作入口，不用于任何结论）</a></li>
+    <li><a href="https://toolradar.com/tools/reflect/pricing" target="_blank" rel="noopener">定价第三方核对（2026-10，$10/月、无免费档）</a></li>
+    <li><a href="https://techyorker.com/products/reflect/pricing/" target="_blank" rel="noopener">定价第三方复盘（$10/月、按年计费、无免费档）</a></li>
+    <li><a href="https://rottenwifi.com/services/reflect/" target="_blank" rel="noopener">技术结构第三方说明（本地 Markdown 文件夹 + 可重建的 SQLite 索引、AI 自带 key）</a></li>
+    <li><a href="https://www.university-365.com/post/reflect-reflect-notes-end-to-end-encrypted-networked-note-taking-with-an-ai-layer-scored-5-3-on" target="_blank" rel="noopener">加密实现第三方评测（XChaCha20-Poly1305，客户端加密）</a></li>
   </ul>
 </section>
 

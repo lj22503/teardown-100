@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>产品拆解 · HyNote AI — Principal PM 深度分析</title>
+<title>产品拆解 · Capacities — Principal PM 深度分析</title>
 <!--
   Product Teardown Report Template · Product Teardown Skill
   - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
@@ -330,8 +330,8 @@
 
 <div class="report-tools" role="toolbar" aria-label="报告工具栏">
   <div class="lang-tools" role="group" aria-label="语言切换">
-    <a href="teardown-en.html" class="lang-btn " aria-label="英文版本">EN</a>
-    <a href="teardown-zh.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+    <a href="teardown-en-capacities.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-capacities.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
   </div>
   <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
   <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
@@ -344,20 +344,20 @@
 <div class="meta-strip">
   <span>产品拆解 · Principal PM 分析</span>
   <span class="dot"></span>
-  <span>生成于 2026-11-13</span>
+  <span>生成于 2026-11-11</span>
   <span class="dot"></span>
-  <span>产品：HyNote AI</span>
+  <span>产品：Capacities</span>
 </div>
 
-<h1>HyNote AI<span class="tag">永远不要再做笔记了——它把「整理」拿走，只留下「喂素材」这一个动作</span></h1>
+<h1>Capacities<span class="tag">它卖的不是笔记软件，是「你不用再花三个月，先把自己的系统搭出来」</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">品类</div><div class="value">AI 笔记 / 会议转录</div></div>
-  <div class="cell"><div class="label">用户规模</div><div class="value">官网自述 1M+ 用户、2,000+ 团队（未见第三方核实）；可核实的是 Product Hunt 4.8 分 / 39 条评论、1.7K 关注、六次发布记录</div></div>
-  <div class="cell"><div class="label">商业模式</div><div class="value">免费档引流 + 四档订阅（Pro / Plus / Unlimited / Teams）+ 两款硬件；主要卖额度（转写分钟与作品数）</div></div>
-  <div class="cell"><div class="label">阶段</div><div class="value">成长期前期：2024 年上线，2025-02 起在 Product Hunt 反复上新（共六次），2026-08 推出主打本地转写的 Mac 版；同一 App Store ID 下换过三次名字（AI Notebook → AI Note Taker → HyNote）</div></div>
+  <div class="cell"><div class="label">品类</div><div class="value">对象化个人知识管理（PKM）· 开箱即有结构</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官方 why 页出示两行数字：50,000+ 活跃知识工作者、10,000+ Discord 社区成员；PH 4.8 分（官网 badge 写 198 条评价，PH 产品页实采 66 条，两个口径不一致）；App Store 4.28 / 116 个评分；G2 仅 1 条评论，样本不足</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">软件白送，钱收在「调用」与「回顾」</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成长期（PH 三次发布：2023-05-30 首登、2023-07-12、2024-07-25 移动端；App Store 版本 1.72.13，2026-11-09 更新）</div></div>
 </div>
 
 <nav class="toc">
@@ -385,51 +385,52 @@
     <li><a href="#s17">17. 竞品技术底座</a></li>
     <li><a href="#s18">18. 可迁移的机会</a></li>
     <li><a href="#s19">19. 流量与变现拆解</a></li>
+    <li><a href="#s20">20. 官方「不做」清单与替代路径</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>前提假设：</strong> 已知：官网功能清单与五档定价原价、PH 评分与评论原文、六次发布记录、App Store 与 Google Play 商店条目、官网 MCP 入口。推断（已标 [推断]）：付费转化率、硬件营收占比、免费工具箱的流量结构、竞品定价。未测：T2 矛盾材料边界——实测（燃冰）判定它不做判断类工作，本报告不给结论。另：星标与护城河分均为我的评分，不是测量。
+  <strong>前提假设：</strong> 三类输入：（1）可核实的公开材料——官网首页、why 页、定价页、whats-next（2026-09-08）、whats-not-next、六张官方对比页（obsidian / evernote / tana / heptabase / anytype / notion）、PH 66 条、G2 1 条、App Store 40 条；（2）一手实测——2026-11-11 由燃冰完成 20 分钟实测，文件名《2026-11-11 Capacities 真实体验》，注册引导、对象创建、AI 墙、首篇笔记用时都在里面；（3）我的判断——凡标 [推断] 或（我的判断）的都不是事实。
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM 判断</div>
-    <h2>它把「输入」做到极宽、把「洞察」留白：好卖、好用，但护城河很薄。</h2>
-    <div class="sub">HyNote 用八种输入（录音、音视频、PDF、图片 OCR、YouTube、网页、电话、Apple Watch）把「素材」这件事吃干，再用 30+ 模板把素材压成能用的笔记；实测（燃冰）主链路 1 分钟出可用结果、2 分钟上手、导航一眼看懂。问题在于它卖的能力——转写、摘要、模板——都由模型供给，自己的差异只剩「入口多」，而入口多意味着 AI 账单随规模线性上涨。</div>
+    <h2>Notion 卖自由度，Obsidian 卖所有权，Capacities 卖「不用搭」——代价是它替你决定结构长什么样。</h2>
+    <div class="sub">可核实：官方把「不做团队、不做插件、不做端到端加密」写成了公开清单（whats-not-next），把「打谁」写进了 URL（/compare 六个竞品全部 200，/vs、/alternatives、/switch 全部 404）。实测（燃冰）：注册流程里就有使用引导，打开到写第一篇笔记 1 分钟，全程没有卡住。但它的 AI 全在 Pro 之后，免费版拿到的是「结构」，不是「智能」。</div>
   </div>
   <div class="stars">
-    <div class="row">★★★☆☆</div>
-    <div class="label">3.5 / 5 · 战略强度</div>
+    <div class="row">★★★★☆</div>
+    <div class="label">4 / 5 · 战略强度</div>
   </div>
 </section>
 
 <div class="tldr">
   <div class="kicker">如果你只看三件事 —</div>
   <ul>
-    <li><strong>入口极宽</strong> — 八种输入一个盒子，Apple Watch 都能录；实测（燃冰）主链路 1 分钟出可用结果，流程不用想。</li>
-    <li><strong>AI 在主干上，不在旁边</strong> — 不做 AI，转录出来的一万字没人看。所以它是 embedded，不是 optional——这一点和自带 key 的笔记产品正好相反。</li>
-    <li><strong>护城河是薄的</strong> — 转写与摘要是可替换的模型能力，模板是工程量；成本却随成功上升。这就是实测（燃冰）那句「好但没护城河」的结构性原因。</li>
+    <li><strong>它把「配置成本」当成头号敌人</strong> — why 页第一句就是「Stop building your system. Start using it.」，整页在骂 Notion 的数据库搭建和 Obsidian 的插件维护</li>
+    <li><strong>钱不赚在整理，赚在调用</strong> — 免费版给无限 object、无限自定义类型、全平台同步；AI、查询、任务、日历、语义检索全在 Pro 之后</li>
+    <li><strong>它替 agent 做完了脏活</strong> — 实测（燃冰）的判断：它已经把人、书、会议、项目清洗成带字段的对象，这正好是 personal agent 最缺的输入层</li>
   </ul>
 </div>
 
 <!-- KEY SIGNALS -->
 <section id="metrics" class="numbers">
-<div class="num-card">
+  <div class="num-card">
     <div class="label">价值到达时间</div>
     <div class="big">1 <small>分钟</small></div>
-    <div class="desc">实测（燃冰）：主链路 1 分钟出可用结果，上手 2 分钟、不用读教程；前置只有选择 Google 或 Apple 登录</div>
+    <div class="desc">实测（燃冰）：打开到写出第一篇 1 分钟，因为使用说明嵌在注册流程里；下载安装那段没测，不给数</div>
   </div>
   <div class="num-card">
     <div class="label">核心循环频次 [推断]</div>
-    <div class="big">按素材</div>
-    <div class="desc">推断依据：没有「今日」这种日历锚点，触发来自会议、视频、PDF 等素材；一周多次，数随工作密度波动</div>
+    <div class="big">日</div>
+    <div class="desc">推断依据：每日笔记是唯一日频入口；对象关系网是被动生长，不需要日常维护</div>
   </div>
   <div class="num-card">
     <div class="label">护城河评分 [我的评分]</div>
-    <div class="big">3<small>/10</small></div>
-    <div class="desc">交互 6、数据归属 2、AI 3、生态 3、迁移成本 2，加权 3。主观评分，不是测量</div>
+    <div class="big">6<small>/10</small></div>
+    <div class="desc">对象模型 7、开箱结构 7、AI 4、生态 2、可迁移性 4，加权 6。主观评分，不是测量</div>
   </div>
 </section>
 
@@ -443,17 +444,17 @@
   <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">HyNote AI 是一款 AI 笔记与转录应用：把会议录音、音视频文件、PDF、图片、YouTube、网页、电话与 Apple Watch 八种素材导进来，用抽象式摘要与 30+ 专业模板产出可检索、可对话的笔记。官网自述 1M+ 用户 / 2,000+ 团队，定价从 $0 到 $24.99/月，另有 Teams 席位与两款硬件。</div>
+      <div class="quote">官网原话是「The studio for your mind」——a place for all your information。落到产品上：你的笔记不是文件，是有类型、有属性、有位置的 object，上传的 PDF 会自动落到 PDF 那一堆里，加一场会议它已经知道有日期和参与者。</div>
       <h4>核心用户承诺</h4>
-      <p>官网首屏原话：Never take notes again；2026-08 Mac 版发布语：Free local transcription that is 100% Private。</p>
+      <p>官网 why 页的承诺是三句：结构天生就有、每天一页当收件箱、每条链接都双向。翻成人话是「今天就能用，不用先设计系统」。</p>
     </div>
     <div class="info-card">
       <h4>品类 & 定位</h4>
-      <p>它站在两排货架中间：左边是会议转录（Granola、Voicenotes、Jamie、Otter），右边是多模态知识库（NotebookLM 一类）。[推断] 它真正抢的是「只想开一个 App 把所有素材丢进去」的那一瞬间，不是某个具体功能。</p>
+      <p>一个反常识的定位事实：官网首页、定价页、whats-next 都没有把它归到 AI 工具类目里，whats-next 甚至写「AI in Capacities should stay assistive」。但它的付费墙恰恰卡在 AI 上——免费版没有 AI 助手，Pro 才有。所以它的真实位置是：用「不用搭」抢 Notion/Obsidian 的存量用户，用「AI 额度」做二次变现。</p>
       <h4 style="margin-top:14px;">前提假设</h4>
       <ul>
-        <li>[推断] 用户规模：1M+ 与 2,000+ Teams 均为官网自述，未见第三方核实；PH 4.8 / 39 条与 1.7K 关注是唯一可核实的公开社会证明。</li>
-        <li>[推断] 硬件收入：实测（燃冰）观察到官网 AI Devices 入口下有两款设备（录音设备、电子墨水笔记本），价格与销量官网未披露、本次未采集，故不写占比。</li>
+        <li>App Store 评分取自 iTunes lookup 接口（2026-11-11 核实：4.2845 / 116 个评分 / 版本 1.72.13）；40 条评论取自 iTunes 评论 RSS，不是官方榜单</li>
+        <li>一手实测由燃冰于 2026-11-11 完成。其中「脏材料边界」（喂 8000 字长文看它会不会通顺地错）这一项当次没做，报告里不给结论</li>
       </ul>
     </div>
   </div>
@@ -468,12 +469,12 @@
   </div>
   <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://play-lh.googleusercontent.com/el-79U98qjVBYuVm43VjtWpbtSOEcItbQzjdWgNsZLx-fwY06E1qLcuBzszAocaiw6uS9uDs8jQRScmDnWCOfA=w1600-h900" alt="商店首图：Never take notes again.（官方一句话定位，与实测（燃冰）的定位判断一致）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>商店首图：Never take notes again.（官方一句话定位，与实测（燃冰）的定位判断一致）</figcaption></figure>
-    <figure class="shot"><img src="https://play-lh.googleusercontent.com/2s2FSS0tt-m214GhISNF5p84-j_crwOhawZ7ByDYNDuHWW0UIAM5SXA0MpPCbXdQma2yzSCIIas29Eq_dwQ0sQ=w1600-h900" alt="内容详情页：Audio、Image、YouTube Video 混装在一份笔记里——输入广度就是它的卖点" loading="lazy"/><figcaption><span class="fig-num">图 02</span>内容详情页：Audio、Image、YouTube Video 混装在一份笔记里——输入广度就是它的卖点</figcaption></figure>
-    <figure class="shot"><img src="https://play-lh.googleusercontent.com/JzgCFA8iNoACs4REQl_HdPIqpcy3pBJNsCOT5F2xY75LGHSAv3ZPddQOQHURIbt3bjXjMUX3E45AzcFCgKXu6o4=w1600-h900" alt="Meeting Record：现场录音 + 实时转写 + 说话人标注，会后原地出纪要" loading="lazy"/><figcaption><span class="fig-num">图 03</span>Meeting Record：现场录音 + 实时转写 + 说话人标注，会后原地出纪要</figcaption></figure>
-    <figure class="shot"><img src="https://play-lh.googleusercontent.com/9FRZqi14LnE0l-2yewHswfM6RHtBVuMgtfu8xdnKmKoVA5nDoi3Oa55gqO3wIpTSKppA2TuExuZbycWOsImU-FM=w1600-h900" alt="Customize Note Templates：30+ 模板把「怎么写」变成「选哪个」" loading="lazy"/><figcaption><span class="fig-num">图 04</span>Customize Note Templates：30+ 模板把「怎么写」变成「选哪个」</figcaption></figure>
-    <figure class="shot"><img src="https://play-lh.googleusercontent.com/HJXkryQZ-QyWYP_Jam3NYKk81HsE2a8uQGL5TJlcsdwqyr0AS1BAV0I-hqiMzvtPx_LrUp6la1nPPHm0puSc6g=w1600-h900" alt="Note Assistant：对着自己的素材提问，笔记变成可对话的库" loading="lazy"/><figcaption><span class="fig-num">图 05</span>Note Assistant：对着自己的素材提问，笔记变成可对话的库</figcaption></figure>
-    <figure class="shot"><img src="https://play-lh.googleusercontent.com/Z9NKuEMx3YZirLH0dFAxZSt4jGEMBUyIRCn1W8KFc2P_mf02z8pqrfjCYEXlBvHC4Cgc7o8bRqpVFTsI657HMw=w1600-h900" alt="AI-Powered Second Brain：官方对自身定位的最后一层包装" loading="lazy"/><figcaption><span class="fig-num">图 06</span>AI-Powered Second Brain：官方对自身定位的最后一层包装</figcaption></figure>
+    <figure class="shot"><img src="https://capacities.io/_ipx/w_1200&q_75/landing-page-screenshots/art-deco-hero.jpg" alt="官网首图：它把知识管理拍成了画廊，不是在展示功能表" loading="lazy"/><figcaption><span class="fig-num">图 01</span>官网首图：它把知识管理拍成了画廊，不是在展示功能表</figcaption></figure>
+    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/book-properties.jpg" alt="一本书的 object 页：作者、状态、评分都是字段——它的护城河候选就在这张图里" loading="lazy"/><figcaption><span class="fig-num">图 02</span>一本书的 object 页：作者、状态、评分都是字段——它的护城河候选就在这张图里</figcaption></figure>
+    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/daily-note-graph-view.jpg" alt="每日笔记 + 图谱：今天写的东西自己挂到关系网里，这是它的核心循环" loading="lazy"/><figcaption><span class="fig-num">图 03</span>每日笔记 + 图谱：今天写的东西自己挂到关系网里，这是它的核心循环</figcaption></figure>
+    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/inbox-for-thoughts.jpg" alt="「今天就是收件箱」：碎片先进每日笔记，以后再升级成 object" loading="lazy"/><figcaption><span class="fig-num">图 04</span>「今天就是收件箱」：碎片先进每日笔记，以后再升级成 object</figcaption></figure>
+    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/research/backlinks-mentions.jpeg" alt="反向链接与未链接提及：它主张「按你怎么想去找，而不是按你怎么归档去找」" loading="lazy"/><figcaption><span class="fig-num">图 05</span>反向链接与未链接提及：它主张「按你怎么想去找，而不是按你怎么归档去找」</figcaption></figure>
+    <figure class="shot"><img src="https://capacities.io/_ipx/f_webp&q_80&s_1200x800/team/team-wide-2.jpg" alt="官方自述团队 7 人、完全独立自营（whats-next 2026-09-08 原文）" loading="lazy"/><figcaption><span class="fig-num">图 06</span>官方自述团队 7 人、完全独立自营（whats-next 2026-09-08 原文）</figcaption></figure>
   </div>
 </section>
 
@@ -488,31 +489,31 @@
     <div class="info-card">
       <h4>主要用户分层</h4>
       <ul>
-        <li><strong>会议密集的职场人</strong> — PM、销售、咨询：一天三场会，靠纪要跟进而非回听录音，要的是「扫一眼就能行动」。</li>
-        <li><strong>学生与研究者</strong> — 把 PDF、讲义、YouTube 讲座、白板照片混在一起整理，要的是结构化笔记与复习材料（闪卡、思维导图、康奈尔笔记都是现成的模板）。</li>
-        <li><strong>做内容输出的人</strong> — 实测（燃冰）判断：真正的主力不是收藏癖，而是「面向流量做输出」的人——素材进来，很快要变成一条帖子、一份稿子。</li>
+        <li><strong>换过三四个笔记软件、还没找到系统的知识工作者</strong> — PH 评论里的迁移链很清楚：Evernote → Notion → Roam → Obsidian → Capacities。这批人不是没工具，是被「搭系统」耗光了耐心。实测（燃冰）：对象就是书、项目、人、每日笔记、灵感五类，一打开就知道干嘛。</li>
+        <li><strong>研究者、写作者、终身学习者（个人为主）</strong> — 官方对比页把 Best For 写成 researchers / writers / lifelong learners，落在功能上是阅读笔记、会议、项目、人脉这几条线。实测（燃冰）：输入书名《深度工作》，它自动补齐作者等结构化信息，不用手打。</li>
+        <li><strong>想给 AI 喂干净上下文的个人用户</strong> — Pro 里有 AI Chat Connectors（ChatGPT / Claude / Cursor 可直接建改 object）和 REST API 2.0。实测（燃冰）的原话判断是：它的字段设计本身可以当 personal agent 的结构化样本学。注意这批人是「用得起 Pro」的人，免费版拿不到 AI。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>触发 & 场景</h4>
-      <p><strong>触发时刻：</strong> 会议刚结束 / 看完一条长视频 / 收到一份 PDF 要先读完再回</p>
-      <p><strong>使用频次：</strong> 每周多次（按素材流，不按日历）</p>
-      <p><strong>使用场景：</strong> 手机端录制 + 桌面端整理 + Apple Watch 随手记；官网称跨 web、iPhone、Android、iPad、Apple Watch、Chrome 实时同步。</p>
+      <p><strong>触发时刻：</strong> 两个时刻：一是又一次把笔记从 A 搬到 B 之后；二是开始用 AI，发现自己的笔记库根本没法喂给模型</p>
+      <p><strong>使用频次：</strong> 记录与回顾是每天（每日笔记）；对象关系网是被动积累，不需要日常维护</p>
+      <p><strong>使用场景：</strong> 读书笔记、会议纪要、项目推进、人脉维护、灵感碎片、给 AI 当上下文库</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
     <div class="jtbd-row">
       <div class="who">功能层</div>
-      <div class="job">把形态各异的素材（录音、视频、PDF、截图、链接）压成一份能扫、能搜、能对话的结构化笔记，省掉「听一遍 + 抄一遍」。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+      <div class="job">把读过、见过、聊过的东西存成有类型的东西，需要时能找到 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">情感层</div>
-      <div class="job">不想事后回听两小时录音，也不想在会议里因为低头记笔记而错过现场。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+      <div class="job">「我不想再当自己笔记系统的项目经理」——配置和维护本身是一种隐形劳动 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">社交层</div>
-      <div class="job">散会十分钟内能发纪要、能说清行动项，看起来比同事更靠得住。 <br><em>"我想要别人把我看成 ___。"</em></div>
+      <div class="job">看上去是个有体系的人（而不是装了一屏 App 的人） <br><em>"我想要别人把我看成 ___。"</em></div>
     </div>
   </div>
 </section>
@@ -529,50 +530,50 @@
   <div class="loop">
     <div class="loop-step">
       <div class="kicker">触发 · Trigger</div>
-      <div class="what">有素材要消化</div>
-      <div class="why">会议、视频、PDF、网页链接——它不要求你「打开 App 写点什么」，只要求你「丢东西进来」。</div>
+      <div class="what">触发</div>
+      <div class="why">今天要读一本书 / 要开一个会 / 想到一个点子</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">行动 · Action</div>
-      <div class="what">导入或录制</div>
-      <div class="why">录音、上传、粘链接、拍图；AI 自动转写并按模板结构化。</div>
+      <div class="what">动作</div>
+      <div class="why">在每日笔记里写下碎片，或者直接建一个 object（书 / 会议 / 人），填几个字段</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">奖赏 · Reward</div>
-      <div class="what">拿到一份能扫的笔记</div>
-      <div class="why">摘要、要点、行动项自动分组（PH 官方回复确认行动项、决策、下一步会被识别并分段）。</div>
+      <div class="what">奖励</div>
+      <div class="why">打开那个人或那本书，今天写的东西已经在它下面；反向链接自己长出来了</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">回访 · Return</div>
-      <div class="what">下次又有素材</div>
-      <div class="why">产出越多，越倾向下次还丢给它；这是「素材流」型回访，不是「日记」型回访。</div>
+      <div class="what">回流</div>
+      <div class="why">第二天的每日笔记空了，但关系网更厚了；攒得越久，越舍不得换（也越难换）</div>
     </div>
   </div>
-  <div class="loop-note">"它教用户的不是记笔记，是「别自己整理」——把整理交给模型，用户只负责采集。"</div>
+  <div class="loop-note">"这个循环教用户的是：结构不是设计出来的，是写出来的。所以它真正的产品不是编辑器，是那套「先有类型、后有内容」的默认值。"</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>获取循环</h4>
-      <p>PH 六次发布（2025-02-27 至 2026-08-20，Apple Watch 那次互动最高 63 / 313）+ 几十个 Free Tools 单点落地页做搜索长尾 [推断] + App Store / Google Play 双端自然量 + 官网 MCP 入口吸引开发者。</p>
+      <p>官方未披露渠道结构。可核实的三条：① 六张对比页吃长尾搜索（capacities vs obsidian / evernote / notion 这类意图离付费最近）；② 官网直接对着 Notion 与 Obsidian 的用户喊话，why 页整页是「你搭了一堆没用的数据库」的共鸣稿；③ PH 三次发布 + 4.8 分长期挂着。</p>
     </div>
     <div class="info-card">
       <h4>激活 · Aha 时刻</h4>
-      <p>实测（燃冰）：把外部看到的东西一键变成自己的 inbox——转录即入库，比同类更贴合当下「先收再想」的习惯。</p>
+      <p>官方押的 aha 是「上传 PDF 它自己落到 PDF 那堆」；实测（燃冰）真实触发的 aha 是另一件事——输入书名，字段自己填好了，第一次不用手打结构化信息</p>
     </div>
     <div class="info-card">
       <h4>留存驱动</h4>
       <ul>
-        <li>素材流本身：会议、课程、视频每周都有，一有素材就回访。</li>
-        <li>额度账本：转写分钟与作品额度是可感知的进度条，用得快的人为「别断」而续订。</li>
-        <li>跨设备铺设：Apple Watch + 手机 + 桌面 + Chrome，多点接触让人难以彻底卸载。</li>
+        <li>对象关系网随时间变厚：写得越久，打开一个人就能看到全部上下文，换工具等于放弃这张网</li>
+        <li>每日笔记养成的日频习惯，是它最稳的一条留存（评论里高频出现「brain dump 完以后再整理」）</li>
+        <li>导出与导入都在免费档（定价页原文：Import and export to Markdown, CSV, and more — 三个档位都含），所以锁定不靠数据，靠习惯与关系网</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>裂变 / 网络效应</h4>
-      <p>弱。产品内没有协作邀请与分享页，传播靠会议纪要外发（导出的笔记链接/文件）与 PH、App Store 的自然曝光；PH 评论里看不到「我拉了同事进来」这类话。</p>
+      <p>弱传播，但有明确形态：查看权限（view-only sharing）在免费档，天然是分享入口；真正被传播的是截图式的「我的 object 页长这样」。它不做邀请返利。</p>
     </div>
   </div>
 </section>
@@ -587,31 +588,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">首页 / Inbox</span><div class="desc">打开就是「丢东西进来」的入口：八种输入摆在一屏，不用先建文件夹。</div></div>
-    <div class="surface"><span class="name">笔记详情页</span><div class="desc">转录、摘要、要点、行动项与模板分行呈现，下面接 Note Assistant。</div></div>
-    <div class="surface"><span class="name">录制页（Meeting Record）</span><div class="desc">现场录音 + 实时转写 + 说话人标注，会后原地生成纪要。</div></div>
-    <div class="surface"><span class="name">模板选择页（Customize Note Templates）</span><div class="desc">30+ 专业模板：SWOT、面试、学习笔记、跟进邮件——把「怎么写」变成「选哪个」。</div></div>
-    <div class="surface"><span class="name">Free Tools 工具箱</span><div class="desc">几十个单点工具（YouTube 摘要、闪卡、思维导图、康奈尔笔记、OCR…），既是 SEO 面也是付费漏斗的前端。</div></div>
-    <div class="surface"><span class="name">AI Devices</span><div class="desc">硬件入口（录音设备、电子墨水笔记本）；实测（燃冰）判断这是它真正收钱的另一条腿。</div></div>
+    <div class="surface"><span class="name">每日笔记（Today）</span><div class="desc">默认首页兼收件箱：今天的所有输入先落这里，和日历并排</div></div>
+    <div class="surface"><span class="name">Object 页（书 / 人 / 会议 / 项目）</span><div class="desc">产品的真正主场：属性 + 正文 + 反向链接 + 相关对象，一个东西只存一次</div></div>
+    <div class="surface"><span class="name">Spaces（空间）</span><div class="desc">个人 / 工作分仓，免费版就不限数量</div></div>
+    <div class="surface"><span class="name">查询与集合（Queries / Collections）</span><div class="desc">Pro 功能：按类型、标签、语义把对象重新组织成视图——回顾层</div></div>
+    <div class="surface"><span class="name">图谱与反向链接</span><div class="desc">把关系网画出来；对个人是情绪价值，对 AI 是检索入口</div></div>
+    <div class="surface"><span class="name">AI 面板与 Explore 对话</span><div class="desc">Pro 功能：划词翻译/摘要、属性自动填充、图片 OCR、跨库问答</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
   <div class="entity-row">
-    <span class="entity">Note（一篇笔记，含转录与摘要）</span>
-    <span class="entity">Transcript（带时间戳与说话人的原文）</span>
-    <span class="entity">Template（30+ 结构化模板）</span>
-    <span class="entity">Source / 素材（录音、文件、链接、图片）</span>
-    <span class="entity">Workspace / Team（席位与团队模板）</span>
+    <span class="entity">Object（任何有类型的东西）</span>
+    <span class="entity">Object Type（自定义类型 + 属性）</span>
+    <span class="entity">Daily Note（每天一页）</span>
+    <span class="entity">Space（空间）</span>
+    <span class="entity">Collection / Query（集合与查询）</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>信息架构逻辑</h4>
-      <p>它的轴既不是时间也不是文件夹，是「素材」：进来先变成 Source，再变成 Note，再被模板压成结构。所以首页不是空白页而是收件口——这和以「今天」为轴的日记型产品是两种哲学：那种要你写，这种要你喂。</p>
+      <p>没有文件夹，也没有数据库要你设计。第一层是「这是什么类型」，第二层是「它有哪些属性」，第三层是「它连到谁」。这三层是预置的，用户只是在往里填——这就是它和 Notion（要你设计库）、Obsidian（要你设计文件夹）最根本的差别。</p>
     </div>
     <div class="info-card">
       <h4>导航 & 交互模型</h4>
-      <p>实测（燃冰）：导航清晰、一眼看得懂，2 分钟上手不用教程，两种登录（Google / Apple）。代价是入口过多——几十个 Free Tools 与主产品之间靠「用完了去升级」连接，而不是靠一套统一的信息架构。</p>
+      <p>主路径只有两个：@ 引用一个对象、/ 插入一个块。学会这两个，产品就通了；学不会也不会卡死，因为注册流程里有引导。实测（燃冰）：全程没有「下一步该点哪」的时刻。</p>
     </div>
   </div>
 </section>
@@ -623,13 +624,13 @@
     <h3>设计语言 & 手艺细节</h3>
     <span class="pill">「品味」到底体现在哪</span>
   </div>
-  <p class="section-intro">把「整理」从用户手里拿走，只留下「喂素材」这一个动作；每多一种输入，用户就少一次心理准备。</p>
+  <p class="section-intro">它所有的手艺都指向一件事：把「先配置、后使用」的顺序倒过来——先给你能用的结构，配置变成使用过程中的副产品。</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">一个入口吃八种输入</span><div class="body">录音、音视频、PDF、图片 OCR、YouTube、网页、电话、Apple Watch——不要求用户先想清楚这是什么类型。</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">转录直接长成结构</span><div class="body">官方在 PH 回复确认：会自动识别行动项、决策与下一步并分组为结构化段落，用户不必自己排版。</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">模板是填空，不是空白</span><div class="body">30+ 模板（SWOT、面试、跟进邮件）把「怎么写」变成「选哪个」，这是它比裸转录工具快的原因。</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">设备铺到手腕上</span><div class="body">Apple Watch 一键录音、回手机自动同步——把「采集」这一步的距离压到最短。</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">免费工具箱当门面</span><div class="body">几十个单点工具做成独立落地页，既接搜索流量，也让用户注册前就体验到 AI 能力。</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">对象类型 + 属性继承</span><div class="body">定义一次类型，同类型的所有对象共享属性；给类型加一个字段，已有对象全部获得。这是它对抗 Notion「每个库都要单独设计」的核心手法</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">反向链接默认开启</span><div class="body">不用插件、不用写查询，提到谁，谁下面就有一条。对比页原话：Backlinks by default，No query to write</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">每日笔记当收件箱</span><div class="body">把「先决定放哪」这个动作从入口拿掉：今天写的东西先落当天那一页，以后再升级成 object。WhatsApp / Telegram / 邮件都能往里投</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">预置示例与流程内引导</span><div class="body">每个类型自带默认案例，用官方文档教你怎么用。实测（燃冰）：使用说明嵌在注册流程里，所以打开到写出第一篇只有 1 分钟</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">全部内建，不做插件</span><div class="body">白板、查询、日历、任务、AI 全是官方内建（whats-not-next 明确写不做插件）。代价是长尾需求没人接，收益是一致性和速度</div></div></div>
   </div>
 </section>
 
@@ -641,27 +642,27 @@
     <span class="pill">产品的手感</span>
   </div>
 
-  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间：1 分钟（实测，主链路）</span></div>
-  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷：低（八种输入无需选类型、模板即填空；但工具箱入口过多容易散）</span></div>
-  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点：转录即入库 + Apple Watch 采集 + 行动项自动分组</span></div>
-  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任：AES-256 静态加密、TLS 1.2+、托管 Google Cloud、GDPR/CCPA、声明不拿用户内容训练模型；但计费与退款有一条实名硬伤</span></div>
-  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦：免费额度不够会议量、抢话时说话人失准、模板与视觉结构有限、计费退款流程</span></div>
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间：1 分钟（实测）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷：低（实测：全程没卡）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜感：中高（实测：书名自动补字段）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任机制：不用 AI 就不共享数据（文档原文）</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">上手难度：低；难的是迁移</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>关键惊喜时刻</h4>
       <ul>
-        <li>转录即入库：外部素材一键变自己的 inbox（实测（燃冰）认为这是最像智能的一刻）。</li>
-        <li>Apple Watch 采集：手腕上按下就录，回手机已转写并摘要（PH 原话 capturing thoughts on the wrist … genuinely convenient）。</li>
-        <li>行动项自动分组：官方在 PH 回复确认会识别行动项、决策与下一步并结构化，省掉会后排版。</li>
+        <li>实测（燃冰）：输入书名《深度工作》，它自己把结构化信息填好了，不用手打——这是产品最像「智能」的一刻，而且发生在免费流程里</li>
+        <li>实测（燃冰）：注册流程本身就是引导，不需要看文档、不需要找教程</li>
+        <li>免费档给无限 object、无限自定义类型、全平台同步、导入导出、只读分享（定价页三档对比可核实）——它把「整理」彻底白送</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>用户可能卡壳的地方</h4>
       <ul>
-        <li>免费额度对会议多的人不够：PH 评论两次点名 the free tier isn't quite enough for the number of meetings on my calendar。</li>
-        <li>说话人标注在抢话时失准：PH 汇总原话 speaker labeling can slip in overlapping conversations。</li>
-        <li>模板与视觉结构有限，叠加计费退款硬伤：PH 汇总点名 templates and visual structure are limited；1★ 案例为官网付款后申请退款被指向 App Store 退款链接（官方已回复退款）。</li>
+        <li>实测（燃冰）：把已有内容搬进来会遇到类型不匹配——它的对象类型是它定义的，你的旧笔记没有这些字段</li>
+        <li>免费版摸不到 AI：定价表里 Basic 那一行 AI 是 Not included。奔着「AI 笔记」来的人会在第一次想用 AI 时撞墙</li>
+        <li>实测（燃冰）原话判断：想自己定制一些东西，它不合适。自由度被换掉了，这是设计选择不是缺陷</li>
       </ul>
     </div>
   </div>
@@ -675,10 +676,10 @@
     <span class="pill">怎么赚钱</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">收入模型</span><h5>五档订阅 + 额度制 + 硬件</h5><p>定价页原价：Free $0；Pro $11.99/月（年付 $79.99 约合 $6.66/月，1200 转写分钟 + 300 作品额度）；Plus $18.99/月（年付 $129.99）；Unlimited $24.99/月（年付 $189.99，600 额度、无限存储、CRM 集成）；Teams $20/席/月（年付 $180/席，2 席起）。三档付费均含 7 天免费试用，年付最多省 45%。另有两款硬件（AI Devices；实测记录为录音设备与电子墨水笔记本），价格与销量未披露。</p></div>
-    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费到哪里为止</h5><p>实测（燃冰）：墙在免费工具箱用完后进入 7 天试用，再进入订阅；免费版够日常，但产生依赖后不够——AI 功能内置不外放，真正限量的是「发布作品额度」与「私人空间额度」。</p></div>
-    <div class="biz-card"><span class="tag">变现入口</span><h5>变现入口：额度账本</h5><p>不做功能阉割，做额度上限：转写分钟（付费档 1200/月）、作品额度（300~600）、存储与 CRM；用得快就撞墙，撞墙就升级。</p></div>
-    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>体验和变现打架吗？</h5><p>打架，而且对它不利：免费工具箱越好用，用户越早撞额度；AI 成本又逼它必须限额度。于是「好用」和「够用」在同一处对撞——PH 评论里「免费档不够」出现两次，就是这条缝。</p></div>
+    <div class="biz-card"><span class="tag">收入模型</span><h5>免费核心 + Pro 订阅 + AI 加购（Plus）</h5><p>定价页（港区，2026-11 采集）：Basic 免费永久；Pro HK$77.99/月、Believer HK$98.99/月（月付价），年付 -16%；Plus 加购 HK$66.67/月（年付），给更大的 AI 额度，用超了可再买 top-up。官方对比页统一用美元口径：Pro $9.99/月（按年付）。Believer 的差别是「支持团队 + 新功能内测」，不是功能更多。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>边界：智能与回顾</h5><p>免费给的是「结构 + 存储」：无限 object / 空间 / 自定义类型、全平台同步、离线、导入导出、只读分享、从 WhatsApp / Telegram / 邮件捕获。Pro 才给「调用 + 回顾」：AI 助手、智能查询、任务、日历集成、语义检索、版本历史、未链接提及、白板、Readwise / Kindle 导入、公开 API、图片与 PDF 分析。（依据：定价页三档对比表）</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>把整理白送，把调用收钱</h5><p>它没有像同类那样按存储或对象数量限免费档，反而把最容易被骂的容量做成无限。收钱的两层都很「用起来之后才有感觉」：AI（想让它替我读）和查询/日历/任务（想让它替我安排）。这个切法的好处是免费用户永远用得下去，坏处是「AI 笔记」这个招牌与免费体验有落差。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>基本对齐，有一处结构性张力</h5><p>对齐的部分：免费档不阉割核心承诺（结构、同步、导出都在），用户越用关系网越厚，越有理由升级。张力有两处：① AI 是它最响的卖点，却完全在付费墙后，第一次想用必然撞墙；② 官方明说不做端到端加密，而用 AI 就会把数据共享给模型供应商（文档原文）——愿意付费的个人用户，必须同时接受这两件事。</p></div>
   </div>
 </section>
 
@@ -689,29 +690,29 @@
     <h3>竞品全景 & 定位对比</h3>
     <span class="pill">定位矩阵</span>
   </div>
-  <p class="section-intro">名单两处来源：PH 的 Similar Products 点了五家（Granola 4.8/57、Voicenotes 4.7/31、Speech to Note 5.0/24、Superpowered 4.6/57、Jamie 5.0/26），评论里用户实际拿来比的是 Voicenotes 与 Jamie。下面四家是我的判断，不是功能打分排名；竞品定价本次未采集，标「未核实」。</p>
+  <p class="section-intro">以下对比是我的主观判断，不是评分或测量。AI 内置度这一列按「官方是否内置」评，不按社区插件评。</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
         <tr>
           <th>维度</th>
-          <th>HyNote AI</th>
-          <th>Granola</th>
-          <th>Voicenotes</th>
-          <th>Jamie</th>
-          <th>Speech to Note</th>
+          <th>Capacities</th>
+          <th>Obsidian</th>
+          <th>Notion</th>
+          <th>Tana</th>
+          <th>Anytype</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>输入广度</th><td class="own">八种（录音、音视频、PDF、图片 OCR、YouTube、网页、电话、Apple Watch）</td><td>会议为主，桌面端录音 + 纪要</td><td>语音笔记为主，输入形态更窄</td><td>纯会议音频接入</td><td>单点：语音转文字</td></tr>
-        <tr><th>输出形态</th><td class="own">摘要 + 要点 + 行动项 + 30+ 模板 + 可对话</td><td>纪要 + 模板，偏会议场景</td><td>摘要 + 标签，偏快速记录</td><td>会议摘要，纵深更强</td><td>纯文本稿</td></tr>
-        <tr><th>平台与硬件</th><td class="own">web / iPhone / Android / iPad / Apple Watch / Chrome + 两款硬件</td><td>桌面优先，Mac 为中心</td><td>移动端为主</td><td>桌面与网页</td><td>网页为主</td></tr>
-        <tr><th>价格</th><td class="own">Free $0；Pro 年付约 $6.66/月；Unlimited 年付约 $15.83/月；Teams $15/席/月；付费档 7 天试用</td><td>有免费档；具体价格本次未核实</td><td>有免费档；具体价格本次未核实</td><td>付费为主；具体价格本次未核实</td><td>单点低价；具体价格本次未核实</td></tr>
+        <tr><th>数据所有权</th><td class="own">低（云端，无 E2EE）</td><td>极高（本地 md 文件）</td><td>低（云端）</td><td>低（云端）</td><td>极高（本地加密 + P2P）</td></tr>
+        <tr><th>开箱结构</th><td class="own">极高（不用搭）</td><td>无（要自己搭）</td><td>中（要设计库）</td><td>中高（supertag 仍要学）</td><td>中（有类型，但要自己配）</td></tr>
+        <tr><th>AI 内置度</th><td class="own">中（全在 Pro 之后）</td><td>无内置（靠社区插件）</td><td>高（Notion AI）</td><td>中（有 AI，偏工作流）</td><td>低</td></tr>
+        <tr><th>上手曲线</th><td class="own">低（实测 1 分钟）</td><td>高（慢）</td><td>中</td><td>最高</td><td>中高</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>本产品的赢面:</strong> 广度。同一份「散乱素材」，Granola 只吃会议音频、Speech to Note 只吃语音、Jamie 只做会议摘要，而它能一次吃掉会议录音 + 那份 PDF + 那条 YouTube + 白板照片，还都落进同一个可对话的笔记里。实测（燃冰）1 分钟出可用结果，正是这条广度换来的。</div>
-  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 纵深与信任。用户若只做会议纪要，Jamie / Granola 的专注就赢；一旦追求更快更轻，Voicenotes 就赢；而计费退款那条 1★ 案例说明它的服务纵深还撑不住企业采购。</div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 开箱结构与上手曲线。这是它唯一敢在 slogan 上写的东西：Stop building your system。实测（燃冰）印证了——注册流程里就有引导，1 分钟写出第一篇，全程没有「下一步点哪」的时刻。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 数据所有权与自由度。Anytype 与 Obsidian 把「文件归你」做成了默认值；Obsidian 的生态规模是它结构上放弃的东西（Capacities 自己的对比页写 Obsidian 有 2,700+ 社区插件，而 Obsidian 社区站 2026-11 的计数是 10,194 个——对比页的数字会过期，这本身就是个提示）。团队协作则被 Notion 全拿走，且官方明确不打算抢。</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -725,25 +726,25 @@
     <div class="info-card">
       <h4>主要获取渠道</h4>
       <ul>
-        <li>Product Hunt 六次发布（2025-02-27 至 2026-08-20），单次互动最高 63 / 313</li>
-        <li>几十个 Free Tools 单点工具落地页（YouTube 摘要、SWOT、闪卡、思维导图、OCR…）接搜索长尾 [推断]</li>
-        <li>App Store 与 Google Play 双端自然量 + Apple Watch 端侧入口</li>
+        <li>六张官方对比页吃长尾搜索（/compare/obsidian、evernote、notion、tana、heptabase、anytype 全部 200）</li>
+        <li>Reddit 与 Discord 口碑（官网自述 10,000+ 社区成员），why 页直接引用 r/capacitiesapp 的用户原话</li>
+        <li>Product Hunt 三次发布（2023-05-30 / 2023-07-12 / 2024-07-25），长期挂 4.8 分</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>主要增长循环</h4>
       <ul>
-        <li><strong>工具箱 SEO → 注册 → 额度耗尽 → 订阅</strong> — [推断] 单点工具页承接搜索意图（把长视频变摘要、把 PDF 变笔记），免费跑一次就把人带进产品，额度一断就转订阅。</li>
-        <li><strong>会议纪要外发 → 同事自下载 → 团队席位</strong> — [推断] 纪要外发给同事是最自然的传播动作，但产品内没有协作邀请机制，这条路目前只通向「同事自己下载」，还没通向 Teams 席位。</li>
+        <li><strong>迁移者 → 新用户</strong> — 对比页 + 官方迁移指南（docs 里有 Obsidian import guide / switching guide）。它专门接「从别处搬过来」的人，这条链路离付费最近，因为搬家的人已经付过一次学费。</li>
+        <li><strong>社区 → 模板与截图</strong> — Discord 1 万人、Reddit 分版，传播物是「我的 object 页长这样」。它没有插件市场，所以生态的载体是模板和截图，而不是代码。</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>横向</h5><ul><li>从笔记扩到硬件（AI Devices：录音设备、电子墨水笔记本）</li><li>[推断] 从 App 扩到 MCP / agent 接口（hynote.ai/mcp）</li></ul></div>
-    <div class="growth-col"><h5>纵向</h5><ul><li>会议与销售跟进（纪要 + 行动项 + 跟进邮件模板）</li><li>学习与考试（YouTube 讲座、PDF、闪卡、康奈尔笔记、思维导图）</li></ul></div>
-    <div class="growth-col"><h5>平台</h5><ul><li>有 MCP Server 入口，但没有第三方插件市场或模板市场（官网无此类入口）</li><li>[推断] 开放接口目前是单向的「能被查」，还不是「能被写」的平台</li></ul></div>
+    <div class="growth-col"><h5>横向</h5><ul><li>全平台客户端：Web、Mac、Windows、Linux、iOS、Android（定价页数据档一行写全）</li><li>AI Chat Connectors：让 ChatGPT / Claude / Cursor 直接读写你的 object（定价页 Pro 行）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>个人知识管理：研究者、写作者、终身学习者（官方对比页 Best For 原话）</li><li>团队与协作：官方明确不做（whats-not-next：Collaboration & Team plans — on hold）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>公开 REST API 2.0 + TypeScript SDK（Pro 档），第三方可以读写成对象</li><li>没有插件市场：whats-not-next 明写 Plugins 不在计划内，扩展性只能走 API</li></ul></div>
   </div>
 </section>
 
@@ -756,6 +757,7 @@
   </div>
   <p class="section-intro">本篇按旧框架（八维+九字段）完成，应用层六维从第 007 篇起开始填。</p>
   <p class="section-intro">本片判为 **中间态**。拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态。（依据：人工名单）</p>
+  <p class="section-intro"><strong>证据等级 A</strong> · 本篇有一手实测支撑。</p>
 
   <div class="info-grid">
     <div class="info-card">
@@ -792,37 +794,37 @@
     <h3>他们真正在优化什么指标</h3>
     <span class="pill">[推断] 北极星 + 护栏</span>
   </div>
-  <p class="section-intro">没有任何公开运营指标。以下是可核实事实 + [推断]，用来说明「它该看什么」，不代表它真在看。</p>
+  <p class="section-intro">官方不披露活跃、付费转化与流失，下面三张卡是可核实数字 + 明确标注的推断，不用假精度。</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">北极星</span>
-      <h5>每周被喂进产品的素材数（Source 数）[推断]</h5>
-      <p>[推断] 它的循环是「素材流」而不是「日记习惯」，所以「喂了多少素材」比 DAU 更贴价值主张；素材一停，留存立刻掉。</p>
+      <h5>周活跃 space 数 [推断]</h5>
+      <p>推断依据：它的价值只在「每天打开写一点」时发生（每日笔记是唯一日频入口）；官网只露出 5 万活跃知识工作者这个大数，没有日活/周活口径</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 1</span>
-      <h5>首日导入素材数 ≥2 的用户占比</h5>
-      <p>单次导入只是尝鲜，两次以上才说明用户把它当成日常入口，这决定它能否从工具变习惯。</p>
+      <h5>Pro 付费订阅数 [推断]</h5>
+      <p>推断依据：官方说自己是 fully independent、团队 7 人（whats-next 原文），收入结构里 Pro 是主梁；按 $9.99/月 反推，团队规模与订阅量互相约束</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 2</span>
-      <h5>免费额度耗尽率（首月）</h5>
-      <p>额度是它唯一的付费触发点，耗尽率直接等于「付费意愿的可达面」。</p>
+      <h5>AI 额度消耗与 Plus 加购率 [推断]</h5>
+      <p>推断依据：Plus 加购（HK$66.67/月，年付）是它唯一的二次变现杠杆，定价页专门写了 top-up 与 auto top-up，说明这项已经被当成收入线在设计</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 3</span>
-      <h5>7 天试用转付费率</h5>
-      <p>三档付费共用一个 7 天试用，这一条决定四档定价是否站得住。</p>
+      <h5>每日笔记创建数 [推断]</h5>
+      <p>推断依据：每日笔记是核心循环的入口，也是它和 Obsidian/Notion 最不一样的地方；这个数的趋势比 object 总数更能说明产品有没有被用起来</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">护栏指标</span>
-      <h5>说话人识别错误率与退款投诉数</h5>
-      <p>前者是被用户反复点名的质量问题（抢话场景），后者是唯一一条实名硬伤差评；两者一起塌，增长全部白费。</p>
+      <h5>移动端崩溃与同步失败率 [推断]</h5>
+      <p>推断依据：App Store 实采 40 条里 1-3 星占多数，落点全在分享面板坏数月、同步要重启、iPad 布局，「Desktop is Lifechanging, iOS is Barely Functional」是标题级原话——这条体验崩了，桌面端做得再好也会被差评拖住</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">盲区</span>
-      <h5>没有公开留存曲线、毛利率，也没有「每分钟 AI 成本」口径 [推断]</h5>
-      <p>[推断] 它卖额度、成本却是推理账单；只看收入不看单位成本，越增长越难看的利润会被藏起来——实测（燃冰）的最大短板判断正落在这里。</p>
+      <h5>迁移失败率</h5>
+      <p>实测（燃冰）判断：最大短板是用户把旧内容搬进来时类型对不上。这类失败在后台大概率只被记成「导入成功」，因为对象确实建出来了，只是字段是空的</p>
     </div>
   </div>
 </section>
@@ -837,20 +839,20 @@
   <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">免费额度撑不住会议量</span><span class="sev">高</span></div>
-      <div class="body">PH 评论两次点名免费档不够用；实测（燃冰）：免费版够日常，但产生依赖后不够。它把付费触发点放在额度上，就等于把「好用」和「够用」做成同一件事。</div>
+      <div class="head"><span class="title">搬家时类型对不上</span><span class="sev">高</span></div>
+      <div class="body">实测（燃冰）：它的对象类型是它定义的，你的旧笔记没有这些字段，所以「搬进来」不等于「用起来」。这是它「开箱即用」承诺的反面：对新用户开箱，对老用户不通用。</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">抢话时说话人标注会滑</span><span class="sev">高 · High</span></div>
-      <div class="body">PH 汇总原话 speaker labeling can slip in overlapping conversations；官宣称最多支持 10 人识别，但真实会议里的重叠发言是它的软肋。</div>
+      <div class="head"><span class="title">移动端不是同一个产品</span><span class="sev">高 · High</span></div>
+      <div class="body">App Store 3★ 标题原话「Desktop is Lifechanging, iOS is Barely Functional」；同批评论里还有「share from an app via sharesheet 已经坏了几个月」「同步要重启 App」「iPad 上不能建 object」。而 capture 恰恰是移动端唯一的用途。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">模板与视觉结构有限</span><span class="sev">中</span></div>
-      <div class="body">PH 汇总原话 templates and visual structure are limited；一位评论者直接要求更多商务模板（图表、结构化图）。它把「怎么写」变成「选哪个」，可选的那层还不够厚。</div>
+      <div class="head"><span class="title">想定制就不合适</span><span class="sev">中</span></div>
+      <div class="body">实测（燃冰）原话：如果用户想定制一些东西，它不合适。没有插件、没有高级自动化与公式（whats-not-next 明列），所以重度用户的天花板很低——它不是给 tinkerer 的。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">计费与退款流程</span><span class="sev">中 · Medium</span></div>
-      <div class="body">1★ 案例：官网付款后申请退款，被指去 App Store 退款链接（实际非 App Store 购买）；在站点上点 upgrade 未确认即再次扣款。官方已回复退款，但流程信任已经受损。</div>
+      <div class="head"><span class="title">免费版零 AI，与招牌不符</span><span class="sev">中 · Medium</span></div>
+      <div class="body">定价表可核实：Basic 档 AI 一行是 Not included。外部讨论里它常被当成「AI 笔记」，第一次想用 AI 就是付费墙。这不是设计缺陷，但它是预期管理问题——文案卖的是 studio，用户听到的是 AI。</div>
     </div>
   </div>
 </section>
@@ -862,16 +864,16 @@
     <h3>风险矩阵</h3>
     <span class="pill">严重程度 × 发生概率</span>
   </div>
-  <p class="section-intro">风险按「可能性 × 影响」排序；严重度是我的判断，不是官方披露。</p>
+  <p class="section-intro">只列有公开依据的风险；概率与严重度是我的判断，不做量化。</p>
   <table class="risk-table">
     <thead>
       <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>AI 成本随成功上升</strong></td><td>Business</td><td class="sev-high">High</td><td>High</td><td>按场景分配免费额度（会议 vs 学习），小模型做初筛、大模型只用于模板生成</td></tr>
-      <tr><td><strong>品类被系统级录音与基础模型吞掉</strong></td><td>Strategy</td><td class="sev-high">High</td><td>Medium</td><td>把 MCP 双向化，占住「agent 的记忆层」而不是「更好的笔记 App」</td></tr>
-      <tr><td><strong>计费与退款信任事件</strong></td><td>Product</td><td class="sev-med">Medium</td><td>Medium</td><td>退款自助化 + 扣费前二次确认，把 1★ 案例的复现成本压到最低</td></tr>
-      <tr><td><strong>多品牌多名字导致资产分散</strong></td><td>Product</td><td class="sev-med">Medium</td><td>High</td><td>App Store 同一 ID 下三次改名（AI Notebook → AI Note Taker → HyNote）、PH 发布六次；把资产收敛到单一品牌叙事</td></tr>
+      <tr><td><strong>移动端体验断层拖住口碑</strong></td><td>产品</td><td class="sev-med">中（判断）</td><td>App Store 40 条中 1-3 星占多数，落点集中在分享面板、同步、iPad 布局</td><td>把移动端当 capture 专用件做，只保「3 秒记下」一条硬指标（我的建议）</td></tr>
+      <tr><td><strong>隐私叙事有结构性缺口</strong></td><td>合规</td><td class="sev-med">中（判断）</td><td>whats-not-next 明写不做端到端加密；用 AI 时部分数据共享给模型供应商（官方文档原文）</td><td>把「不用 AI 就不共享」做成可见开关与年检报告，用透明换信任（我的建议）</td></tr>
+      <tr><td><strong>通用 agent 自己长出对象层</strong></td><td>竞争</td><td class="sev-high">中高（判断）</td><td>ChatGPT / Claude / Cursor 已可通过 Connectors 直接建改它的对象（定价页原文），通道反向也成立</td><td>抢做 schema 与写入协议的事实标准，从「界面」退到「底座」（我的建议）</td></tr>
+      <tr><td><strong>单一订阅价 + 7 人团队的天花板</strong></td><td>市场</td><td class="sev-med">中（判断）</td><td>自述团队 7 人、完全独立自营；Pro 单一价格档，5 万活跃 × $9.99 的规模上限可见</td><td>把 Plus 加购做成真正的第二收入线，或对 API/团队外的企业场景开放（我的建议）</td></tr>
     </tbody>
   </table>
 </section>
@@ -887,28 +889,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">改进 · 1</div>
-      <h5>（我的判断）把 MCP 做成双向笔记层</h5>
-      <div class="desc">How：agent 可读也可写，把会议结论直接写回笔记。Why：这是它唯一不跟模型厂商抢的位置，也是唯一可能穿越「系统级录音」冲击的位置。</div>
+      <h5>迁移即服务</h5>
+      <div class="desc">（我的判断）它的公开短板就是「搬进来之后类型对不上」。做一次性迁移 + 类型映射（把 Notion/Obsidian 的旧结构映射到它的对象类型），成本极低、需求确定，而且这些人已经证明愿意付学费。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 2</div>
-      <h5>（我的判断）补洞察层，从摘要走到判断</h5>
-      <div class="desc">实测（燃冰）说它给「决策建议」，但机制仍是摘要。把「这份材料改变了我哪个判断」做成固定输出，才是别人抄不走的差异。</div>
+      <h5>把字段设计做成可复用资产</h5>
+      <div class="desc">（我的判断）它的对象类型是一套现成的 schema：书、人、会议、项目。实测（燃冰）的直接反应是「这套结构值得学，我要让我的 AI 用它」。官方把它当默认值，对外却是零文档化的资产——做成模板包、行业版本（投研/咨询/医生），是它不必写代码就能开的新收入口。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 3</div>
-      <h5>（我的判断）把硬件与订阅绑成套餐</h5>
-      <div class="desc">两款硬件是它唯一别人抄不动的入口（手腕采集）。买设备送额度、额度到期转订阅，比再堆十个免费工具值钱。</div>
+      <h5>结构体检</h5>
+      <div class="desc">（我的判断）用户不知道自己哪些对象 AI 读不懂。做一个「缺字段 / 缺链接 / 缺上下文」的检查清单，把它从「好看的笔记」推向「可被 agent 使用的知识库」。这件事不依赖模型能力，只依赖它已有的对象模型。</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">战略转向</div>
-      <h5>赌注：广度守入口，硬件守品类</h5>
-      <div class="desc">用八种输入把「素材」吃干，让用户不必选 App；再用 Apple Watch 与两款硬件把「采集」压到物理最近的一步。这条路不跟模型厂商比模型，也不跟 Granola / Jamie 比纵深。</div>
+      <h5>从「笔记软件」变成「agent 的结构化记忆层」</h5>
+      <div class="desc">（我的判断）它真正的差异化不是 AI，是它已经替 agent 做完的那层清洗：人、书、会议、项目都被抽成了带字段的对象。押注应该是把这个结构变成 agent 可读写的默认 schema（API 2.0 + Connectors 已经在路上），而不是追着模型能力做功能。</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 登月构想</div>
-      <h5>终局：让「记笔记」这个动作消失</h5>
-      <div class="desc">如果采集端铺到手腕与口袋、整理端交给模型，用户真正需要的不是笔记 App 而是一个「我的上下文库」。它的形态已经接近这个终点，问题在于敢不敢把这层库开放成接口。</div>
+      <h5>让它的对象规范成为个人 AI 的默认结构</h5>
+      <div class="desc">（我的判断）如果 agent 记账、记人、记项目都按它的字段来写，那 Capacities 就从「一个 App」变成「个人 AI 的 schema 层」——类比不是 Notion，是数据库的连接器。它的 7 人团队做不了模型，但做得了标准；一旦标准被采用，迁移方向就反过来了。</div>
     </div>
   </div>
 </section>
@@ -923,15 +925,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>为什么它赢</h5>
-      <p>入口广度、1 分钟主链路、Apple Watch 采集、免费工具箱的获客面——四条都被实测与评论同时证实。</p>
+      <p>开箱结构与对象模型：不用搭、一打开就有类型，实测 1 分钟出第一篇</p>
     </div>
     <div class="final-col break">
       <h5>在哪里断裂</h5>
-      <p>要纵深的人（纯会议纪要）、要更轻更快的人（轻量语音笔记）、要企业级服务的人（计费退款事件）、要极致便宜的人（免费额度不够）。</p>
+      <p>移动端（capture 断裂）与迁移（类型对不上）；外加「想定制就不合适」这道天花板</p>
     </div>
     <div class="final-col moat">
       <h5>长期护城河</h5>
-      <p>薄。转写与摘要是公共能力，模板是工程量，硬件是唯一有物理门槛的一层；数据归属几乎为零——导出即走。</p>
+      <p>它的护城河是「别人的系统你不想要」这件事，不是技术。对象模型好抄，让用户相信「这次不用再搭了」不好抄——但这也意味着它挡不住通用 agent 从上游吃掉对象层。</p>
     </div>
   </div>
 </section>
@@ -942,20 +944,20 @@
     <h3>对标竞品地图</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">先给一个探测结果，因为它本身就是结论的一半。Product Hunt 的 <strong>Similar Products</strong> 只点了五家，全在「会议纪要」货架上：Granola 4.8（57）、Voicenotes 4.7（31）、Speech to Note 5.0（24）、Superpowered 4.6（57）、Jamie 5.0（26）。而它自己首页导航里的 Compare 指向的是 <strong>Otter / Fireflies / NotebookLM</strong> 那一派——说明它认的对手和平台给它标的对手不是同一批。</p>
-<p class="section-intro"><strong>我的判断</strong>：这五家里只有 Voicenotes 与 Jamie 是真对手，因为评论里用户自己就在比这两个（"Voicenotes is lighter and faster"、"Jamie seems great if all you care about is meeting summaries"）。Granola 与 Speech to Note 抢的是单点，NotebookLM 抢的是「把资料变知识库」那一层。真正的威胁不在这张表上——是手机与电脑系统自带的录音转写。</p>
+  <p class="section-intro">先给一个探测结果，因为它是结论的一部分。2026-11-11 逐个打开路径：<strong>/compare</strong>、<strong>/compare/obsidian</strong>、<strong>/compare/evernote</strong>、<strong>/compare/notion</strong>、<strong>/compare/tana</strong>、<strong>/compare/heptabase</strong>、<strong>/compare/anytype</strong> 全部 200；而 <strong>/vs</strong>、<strong>/alternatives</strong>、<strong>/switch</strong> 全部 404。</p>
+<p class="section-intro">也就是说，它把「打谁」写进了 URL 结构里：六个竞品是它自己点名要打的，其余打法（against / vs / switch 这类常见换用词）它一个都没建。这件事本身就是判断依据——它只做「存量迁移者的比较」，不做「泛替代品」。<strong>我的判断</strong>：对比页的读者不是正在选工具的人，而是已经有一库笔记、正在找理由搬家的人。</p>
 <table class="risk-table">
-<thead><tr><th>谁</th><th>Product Hunt 评分</th><th>抢的是哪一段</th></tr></thead>
+<thead><tr><th>谁</th><th>抢的是哪一段</th><th>它更近的地方</th></tr></thead>
 <tbody>
-<tr><td><strong>Granola</strong></td><td>4.8（57）</td><td>Mac 桌面端的会议纪要，重体验轻广度</td></tr>
-<tr><td><strong>Voicenotes</strong></td><td>4.7（31）</td><td>更轻更快的语音笔记</td></tr>
-<tr><td><strong>Jamie</strong></td><td>5.0（26）</td><td>只做会议摘要，做深</td></tr>
-<tr><td><strong>Speech to Note</strong></td><td>5.0（24）</td><td>单点语音转文字，价格敏感人群</td></tr>
-<tr><td><strong>Superpowered</strong></td><td>4.6（57）</td><td>会议记录 + 团队协作</td></tr>
-<tr><td><strong>Otter / Fireflies / NotebookLM</strong></td><td>—</td><td>官网 Compare 页自认的对手：会议室机器人与知识库</td></tr>
+<tr><td><strong>Notion</strong></td><td>团队知识库与协作</td><td>多人、权限、企业采购（它明确不抢）</td></tr>
+<tr><td><strong>Obsidian</strong></td><td>本地文件与自由度</td><td>数据所有权、插件生态（它明确不做）</td></tr>
+<tr><td><strong>Evernote</strong></td><td>上一代的收集习惯</td><td>存量用户与剪藏，迁移意愿最高</td></tr>
+<tr><td><strong>Tana</strong></td><td>supertag 的工作流型笔记</td><td>重流程用户的查询能力</td></tr>
+<tr><td><strong>Heptabase</strong></td><td>白板式学习与研究</td><td>可视化思考，适合研究者</td></tr>
+<tr><td><strong>Anytype</strong></td><td>本地加密的对象空间</td><td>隐私叙事与 P2P</td></tr>
 </tbody>
 </table>
-<p class="section-intro">G2 这次采集失败（0 条，见证据索引），所以「差评迁移去向」这一栏本报告不给结论——样本不足，我不编。竞品定价本次未采集，表中不写价格。</p>
+<p class="section-intro">PH 的 Similar Products 给的是另一套名单（Obsidian、Craft.do、Bear、Reflect、Tana）——<strong>用户视角的相似不等于官方视角的对手</strong>：官方挑的是「能被打成配置负担重」的对手，用户挑的是「看起来一样轻」的工具。</p>
 </section>
 
 <section id="s17">
@@ -964,18 +966,18 @@
     <h3>竞品技术底座</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">一句话一家，看底座选择换来了什么、锁死了什么：</p>
+  <p class="section-intro">四个对比维度看底座，一句话一家：</p>
 <table class="risk-table">
 <thead><tr><th>产品</th><th>底座选择</th><th>锁住了什么</th><th>锁死了什么</th></tr></thead>
 <tbody>
-<tr><td><strong>HyNote AI</strong></td><td>云端多模态管线（AES-256 + TLS 1.2+ + Google Cloud）+ 30+ 模板 + 额度制 + 两款硬件</td><td>输入广度、跨端采集（Apple Watch）、即开即用的结构化</td><td>自带模型/自带 key、数据归属（导出即走）、企业级服务纵深</td></tr>
-<tr><td><strong>Granola</strong></td><td>桌面端优先的会议笔记，重本地体验</td><td>开会的体感与排版</td><td>多模态素材、移动与穿戴端</td></tr>
-<tr><td><strong>Voicenotes</strong></td><td>轻量语音笔记，输入窄</td><td>速度与轻</td><td>复杂工作流与长文素材</td></tr>
-<tr><td><strong>Jamie</strong></td><td>只做会议音频接入与摘要</td><td>纵深与准确度叙事</td><td>广度，任何非会议素材</td></tr>
-<tr><td><strong>Otter / Fireflies</strong></td><td>会议室机器人 + 团队协作</td><td>团队流程与合规</td><td>无机器人场景、个人轻量使用</td></tr>
+<tr><td><strong>Capacities</strong></td><td>云端对象存储 + 全内建功能 + 无插件</td><td>开箱一致性与速度</td><td>隐私叙事、长尾扩展（无 E2EE、无插件）</td></tr>
+<tr><td><strong>Obsidian</strong></td><td>本地 Markdown 文件 + 社区插件</td><td>可迁移、可被 agent 直接读写</td><td>开箱即用（一切要自己搭）</td></tr>
+<tr><td><strong>Notion</strong></td><td>云端块 + 数据库</td><td>团队协作与权限</td><td>个人场景的配置成本</td></tr>
+<tr><td><strong>Tana</strong></td><td>supertag 大纲 + 查询</td><td>重流程工作流</td><td>学习曲线最陡</td></tr>
+<tr><td><strong>Anytype</strong></td><td>本地优先 + P2P + E2E + 开源</td><td>隐私与所有权</td><td>同步稳定性与生态速度</td></tr>
 </tbody>
 </table>
-<p class="section-intro"><strong>[推断] 护城河结论</strong>：HyNote 的底座是「广度」，而广度是最容易被复制的一层——八种输入是工程量，不是壁垒。它唯一有物理门槛的是硬件（手腕采集）；唯一有可能长出网络效应的是会议纪要外发，但它没有做协作邀请，那条路目前是断的。</p>
+<p class="section-intro"><strong>我的判断</strong>：Capacities 的底座选择是「用不做换一致性」。它放弃了三个可扩展性入口（插件、E2EE、协作），换来的是「打开就知道干什么」。这不是能力不足，是刻意的取舍——whats-not-next 把这三件事都写成了公开立场。</p>
 </section>
 
 <section id="s18">
@@ -984,10 +986,10 @@
     <h3>可迁移的机会</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">三条，都是我的判断，不是它的路线图：</p>
-<p class="section-intro"><strong>（我的判断）一、把 MCP Server 从「能查」做成「双向」。</strong>官网已经有 hynote.ai/mcp。现在 agent 最多能读它的笔记；一旦能写，会议结论就能直接落回笔记库，它从「一个 App」变成「一层记忆」。这是唯一不跟模型厂商抢的位置。</p>
-<p class="section-intro"><strong>（我的判断）二、补洞察层，从摘要走到判断。</strong>实测（燃冰）说它「给到决策建议」，但打开看机制还是摘要与要点。把「这份材料改变了我哪个判断」做成固定输出，才是别人抄不走的差异——摘要人人都有，判断没有。</p>
-<p class="section-intro"><strong>（我的判断）三、把硬件与订阅绑成套餐。</strong>两款硬件（录音设备、电子墨水笔记本）是它唯一别人抄不动的入口：手腕与桌面采集是物理距离最近的一步。买设备送额度、额度用完转订阅，比再堆十个免费工具值钱得多。</p>
+  <p class="section-intro">三条我认为可以直接拿走的做法，都不需要重写代码：</p>
+<p class="section-intro"><strong>1. 官方对比页 + 官方「不做什么」页，是零成本的信任与 GEO 资产。</strong>它两件事都做了：六个 /compare 页吃长尾搜索，/whats-not-next 把「我们不做什么」写成公开清单。后者尤其少见——它把路线外的东西变成承诺，同时替用户做完了筛选。任何 to-C 工具都能抄这一套。</p>
+<p class="section-intro"><strong>2. 它的公开短板就是生意：迁移时的类型映射。</strong>实测（燃冰）的最大感受是「搬进来类型对不上」。做一次性迁移服务（Notion / Obsidian → 它的对象类型），吃到的是意愿最强的一批用户。</p>
+<p class="section-intro"><strong>3. 它的字段设计本身就是资产。</strong>书、人、会议、项目这四类对象的属性集，是现成的 schema。实测时的直接反应是「这套结构值得学，喂给自己的 AI」。官方把它当内部默认值，对外零文档化——这是一个没被产品化的机会。</p>
 </section>
 
 <section id="s19">
@@ -996,35 +998,42 @@
     <h3>流量与变现拆解</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">定价事实先摆清：五档，Free $0；Pro $11.99/月（年付 $79.99，约合 $6.66/月，1200 转写分钟 + 300 作品额度）；Plus $18.99/月（年付 $129.99）；Unlimited $24.99/月（年付 $189.99）；Teams $20/席/月（年付 $180/席，2 席起）。三档付费均含 7 天试用，年付最多省 45%。另有两款硬件，价格与销量未披露。</p>
-<p class="section-intro">三问框架走一遍：</p>
-<table class="risk-table">
-<thead><tr><th>问题</th><th>答案</th><th>依据</th></tr></thead>
-<tbody>
-<tr><td><strong>谁付钱</strong></td><td>有输出压力的个人，其次是小团队采购</td><td>四档个人订阅 + Teams 两席起；官网自述 2,000+ 团队</td></tr>
-<tr><td><strong>为什么付</strong></td><td>为「额度别断」付，不为功能解锁付</td><td>定价差在转写分钟、作品额度、存储与 CRM，功能表基本一致</td></tr>
-<tr><td><strong>能付多久</strong></td><td>取决于它比系统自带转录贵出的那部分值不值</td><td>实测（燃冰）会留下：很实惠，内置大模型叠加这么多功能但比大模型省钱</td></tr>
-</tbody>
-</table>
-<p class="section-intro"><strong>流量结构 [推断]</strong>：两条腿。一条是 PH 六次发布 + App Store / Google Play 自然量（面向普通用户），另一条是几十个 Free Tools 单点落地页（面向搜索意图，比如「YouTube 视频转摘要」）。前者做声量，后者做长尾转化——这条链没有公开数据，只能标推断。</p>
-<p class="section-intro"><strong>最脆的一根梁</strong>：它卖的是额度，成本是推理账单。免费工具箱越好用，用户越快撞额度；额度给得越宽松，毛利越薄。这个结构不改，增长本身会让报表更难看。</p>
+  <p class="section-intro">钱从哪来：从「买了三四个笔记软件、还没找到系统」的知识工作者兜里出。这批人付费意愿已被验证（他们为上一款工具付过费），痛点是配置疲劳，不是功能缺失。</p>
+<p class="section-intro">凭什么拿到：<strong>对比页吃意图最靠近付费的长尾搜索</strong>（capacities vs obsidian / evernote / notion）＋ Reddit / Discord 的口碑（官网自述 1 万+ 社区成员）＋ PH 三次发布长期挂 4.8 分。它没有投广告的证据，全部是搜索与口碑。</p>
+<p class="section-intro">变现三层：Basic（免费）→ Pro / Believer（订阅，官网对比页口径 $9.99/月 年付）→ Plus（AI 额度加购，HK$66.67/月 年付，可再买 top-up）。<strong>最脆的一根梁是「AI 在付费墙后」</strong>：它对外被当成 AI 笔记，免费版却零 AI，第一次想用 AI 就是转化点——这是转化率最高、也最容易流失的一刻。</p>
+<p class="section-intro"><strong>我的判断</strong>：这套结构里真正聪明的是「整理白送、调用收钱」。容量和对象数量做到无限，把抱怨最多的维度从免费档拿掉；收钱的两层都只在「用起来之后」才有感觉。缺点是无法靠免费版建立「它很智能」的预期。</p>
+</section>
+
+<section id="s20">
+  <div class="section-head">
+    <span class="num">20</span>
+    <h3>官方「不做」清单与替代路径</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p class="section-intro">/whats-not-next（2026-11 可访问）把不做的事写成了公开清单，原文归类如下：平板手写、公式与高级自动化、闪卡与间隔重复、RTL 语言、<strong>协作与团队版（on hold）</strong>、对象继承、<strong>端到端加密</strong>、终身订阅、<strong>插件</strong>。这份清单的价值在于：它不是「暂缺」，是「路线外」，用户不必等。</p>
+<p class="section-intro">替代路径（离开它怎么走）：导出侧三个档位都支持 Markdown / CSV（定价页原文 Import and export to Markdown, CSV, and more，全档含），所以搬走不靠它批准；API 2.0 与 TypeScript SDK（Pro）让对象可以批量取出。想回去 Obsidian 的人拿得到 md，想去 Notion 的人拿得到表格。</p>
+<p class="section-intro"><strong>我的判断</strong>：不做 E2EE 与不做插件，是同一个取舍的两面——它们都会拖慢一致性与速度。这个取舍在「个人 + 云端 + AI」的组合里是合理的；但它同时意味着，凡把隐私当第一需求的用户，注定流向 Anytype 或 Obsidian，这不是产品体验能挽回的部分。</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://www.producthunt.com/products/hynote-ai" target="_blank" rel="noopener">Product Hunt 产品页（4.8 / 39 条评论、1.7K 关注、6 次发布、Similar Products 五家）</a></li>
-    <li><a href="https://www.producthunt.com/products/hynote-ai/reviews" target="_blank" rel="noopener">Product Hunt 评论原文（好评原话与 1★ 实名退款案例，官方回复）</a></li>
-    <li><a href="https://www.producthunt.com/products/hynote-ai/launches" target="_blank" rel="noopener">Product Hunt 发布记录（2025-02-27 AI Notebook 起，至 2026-08-20 HyNote for Mac，共六次）</a></li>
-    <li><a href="https://hynote.ai/" target="_blank" rel="noopener">官网首页（1M+ 用户 / 2,000+ 团队 / 八种输入 / 50+ 语言 / 30+ 模板 / AES-256 / Google Cloud / GDPR·CCPA / 不拿内容训练模型）</a></li>
-    <li><a href="https://hynote.ai/pricing" target="_blank" rel="noopener">官网定价页（Free / Pro / Plus / Unlimited / Teams 五档原价与 7 天试用）</a></li>
-    <li><a href="https://hynote.ai/pricing" target="_blank" rel="noopener">官网定价页 FAQ（语言支持范围：网页端六种语言、移动端更多；Teams 两席起）</a></li>
-    <li><a href="https://hynote.ai/mcp" target="_blank" rel="noopener">官网 MCP 入口（MCP Server）</a></li>
-    <li><a href="https://apps.apple.com/us/app/hynote-ai-note-taker-summary/id6478655348" target="_blank" rel="noopener">App Store 条目（同一 ID 6478655348 下三个历史名称：AI Notebook / AI Note Taker / HyNote）</a></li>
-    <li><a href="https://play.google.com/store/apps/details?id=ai.notes.notebook" target="_blank" rel="noopener">Google Play 条目（包名 ai.notes.notebook；本报告六张配图取自其商店截图）</a></li>
-    <li><a href="https://www.g2.com/products/hynote-ai/reviews" target="_blank" rel="noopener">G2 评论页（本次采集失败，0 条，仅作入口，不用于任何结论）</a></li>
-    <li><a href="file:实测.md" target="_blank" rel="noopener">实测记录（20 分钟四段式，署名 实测（燃冰），2026-11-13）</a></li>
-    <li><a href="file:_raw.md" target="_blank" rel="noopener">采集原文（2026-11-12 自动抓取，未加工）</a></li>
+    <li><a href="https://capacities.io/" target="_blank" rel="noopener">官网首页</a></li>
+    <li><a href="https://capacities.io/why-capacities" target="_blank" rel="noopener">官网 why 页（Stop building your system）</a></li>
+    <li><a href="https://capacities.io/pricing" target="_blank" rel="noopener">定价页（Basic / Pro / Believer / Plus，港区 2026-11 采集）</a></li>
+    <li><a href="https://capacities.io/compare" target="_blank" rel="noopener">官方对比页目录</a></li>
+    <li><a href="https://capacities.io/compare/obsidian" target="_blank" rel="noopener">官方对比：vs Obsidian</a></li>
+    <li><a href="https://capacities.io/compare/evernote" target="_blank" rel="noopener">官方对比：vs Evernote</a></li>
+    <li><a href="https://capacities.io/compare/notion" target="_blank" rel="noopener">官方对比：vs Notion</a></li>
+    <li><a href="https://capacities.io/compare/tana" target="_blank" rel="noopener">官方对比：vs Tana</a></li>
+    <li><a href="https://capacities.io/compare/heptabase" target="_blank" rel="noopener">官方对比：vs Heptabase</a></li>
+    <li><a href="https://capacities.io/compare/anytype" target="_blank" rel="noopener">官方对比：vs Anytype</a></li>
+    <li><a href="https://capacities.io/whats-next" target="_blank" rel="noopener">What's next（2026-09-08，AI 立场与团队规模）</a></li>
+    <li><a href="https://capacities.io/whats-not-next" target="_blank" rel="noopener">What's not next（官方不做清单）</a></li>
+    <li><a href="https://docs.capacities.io/" target="_blank" rel="noopener">官方文档（AI 能力与导入指南）</a></li>
+    <li><a href="https://www.producthunt.com/products/capacities" target="_blank" rel="noopener">Product Hunt（4.8 分，实采 66 条评论）</a></li>
+    <li><a href="https://www.g2.com/products/capacities/reviews" target="_blank" rel="noopener">G2（仅 1 条评论，样本不足）</a></li>
+    <li><a href="https://apps.apple.com/app/id1670188548" target="_blank" rel="noopener">App Store（4.28 / 116 评分，实采 40 条，版本 1.72.13）</a></li>
   </ul>
 </section>
 

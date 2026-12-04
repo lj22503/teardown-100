@@ -58,7 +58,7 @@ def cmd_next(_):
         data = json.loads(out.strip().splitlines()[-1])
     except Exception:
         fail("选题器输出不是 JSON：" + out[-300:])
-    done = os.path.exists(os.path.join(ROOT, data.get("dir", "_"), "teardown-zh.html")) if data.get("dir") else True
+    done = bool(__import__("glob").glob(os.path.join(ROOT, data.get("dir", "_"), "teardown-zh*.html"))) if data.get("dir") else True
     emit({"ok": True, "step": "next", "state": data.get("state"),
           "no": data.get("no"), "name": data.get("name"), "slug": data.get("slug"),
           "dir": data.get("dir"), "message": data.get("message"),

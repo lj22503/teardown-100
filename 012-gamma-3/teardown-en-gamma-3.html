@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product Teardown · Reflect — Principal PM Analysis</title>
+<title>Product Teardown · Gamma — Principal PM Analysis</title>
 <!--
   Product Teardown Report Template · Product Teardown Skill
   - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
@@ -330,8 +330,8 @@
 
 <div class="report-tools" role="toolbar" aria-label="Report tools">
   <div class="lang-tools" role="group" aria-label="Language">
-    <a href="teardown-en.html" class="lang-btn active" aria-label="English version">EN</a>
-    <a href="teardown-zh.html" class="lang-btn " aria-label="中文版本">中文</a>
+    <a href="teardown-en-gamma-3.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-gamma-3.html" class="lang-btn " aria-label="中文版本">中文</a>
   </div>
   <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
   <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
@@ -344,20 +344,20 @@
 <div class="meta-strip">
   <span>Product Teardown · Principal PM Analysis</span>
   <span class="dot"></span>
-  <span>Generated 2026-11-12</span>
+  <span>Generated 2026-11-24</span>
   <span class="dot"></span>
-  <span>Product: Reflect</span>
+  <span>Product: Gamma</span>
 </div>
 
-<h1>Reflect<span class="tag">Opens straight into today's note - it does not sell features, it sells a zero-decision first minute</span></h1>
+<h1>Gamma<span class="tag">It does not sell slides. It sells a thought turning into something presentable, with taste built into the workflow and human judgement kept as checkpoints.</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">Category</div><div class="value">Notes / Personal knowledge management (PKM)</div></div>
-  <div class="cell"><div class="label">Users</div><div class="value">No public user numbers (nothing on the site as of 2026-11); the only verifiable proof is Product Hunt 4.8 from 45 reviews and 1.2K followers</div></div>
-  <div class="cell"><div class="label">Model</div><div class="value">Single-tier subscription (the site's own line: One plan one price, $10) plus free Mac app and paid iPhone/iPad subscription; AI runs on the user's own API key and is billed by the provider</div></div>
-  <div class="cell"><div class="label">Stage</div><div class="value">In transition: encrypted cloud notes since 2022, now moving to an open-source local build (Reflect Open, MIT), with Classic still maintained - two products side by side</div></div>
+  <div class="cell"><div class="label">Category</div><div class="value">AI presentations / visual storytelling (ai-presentation · docs-decks-sites)</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">Two figures coexist, both quoted as published: the site claims a community of more than 100 million users; Gamma's own document page quotes founder Grant Lee (2025-11-10) with 70 million+ users worldwide and about 30 million gammas created monthly (over a million a day). The same page states over $100M ARR, profitable since 2023, more cash than raised, fewer than 50 people, and a $68M Series B led by a16z at a $2.1B valuation. The site number is the marketing figure; no reconciliation attempted here.</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Freemium plus credit-based subscriptions: Free, Plus, Pro, Ultra for individuals, enterprise and business seats by quote; credits are the universal unit.</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Scaled and mature: a complete paywall (Free / Plus / Pro / Ultra / custom enterprise), outsourced models with in-house product, and roughly $100M ARR reported with fewer than 50 people - growth comes from template density and distribution, not headcount.</div></div>
 </div>
 
 <nav class="toc">
@@ -382,54 +382,54 @@
     <li><a href="#s14">14. Opportunities & Redesign</a></li>
     <li><a href="#s15">15. Final PM Verdict</a></li>
       <li><a href="#s16">16. Competitive map</a></li>
-    <li><a href="#s17">17. Competitor technical substrate</a></li>
-    <li><a href="#s18">18. Transferable opportunities</a></li>
+    <li><a href="#s17">17. Competitor technical base</a></li>
+    <li><a href="#s18">18. Transferable opportunities (my judgement)</a></li>
     <li><a href="#s19">19. Traffic and monetisation</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>Assumptions:</strong> Known: Product Hunt rating and review text, the site's feature and pricing wording, the GitHub repo and README, third-party checks on pricing and on the encryption implementation. Inferred (marked [inference]): active user scale, retention curve, trial-to-paid rate, internal priorities during the transition. Not tested: feeding contradictory material to see whether it fails fluently - that part of the 20-minute test was not done, so this report draws no conclusion on it.
+  <strong>Assumptions:</strong> Known with sources: positioning and capability list from the site, pricing tiers and credit allowances, the model vendor list, the scale and funding statements, and the 20-minute hand test on 2026-11-23. Inferred (marked [inferred]): template convergence erodes the good-looking premium; enterprise buying hinges on compliance and traceability rather than generation quality; Chinese scenarios are the localisation gap. Missing this round: both review sources failed (Product Hunt and G2), the pricing page itself returned 403 so prices come from a public summary of that page rather than a line-by-line read, and TTV, Chinese typesetting quality and the API were not tested.
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM Verdict</div>
-    <h2>It is not competing on the feature list, it is competing on the first minute - and after that minute, a free Obsidian is waiting behind it.</h2>
-    <div class="sub">Reflect rose on Product Hunt in 2022 as a quiet, fast, end-to-end encrypted networked notebook (4.8 from 45 reviews), with I use it every single day as the recurring line. In 2026 it pushed its chips onto an open-source local build: free on Mac, notes are local Markdown, AI runs on your own key. The problem is that what it cut (plugins, structure, ecosystem) is exactly what Obsidian gives away, while what it owns (the zero-config first minute) is being diluted by the transition itself.</div>
+    <h2>It turned taste into an assembly line and left judgement as a human station - the wall is not generation, it is the density of scenarios and templates.</h2>
+    <div class="sub">It is not one-prompt-to-deck: the job is split into nodes and a person confirms at several of them. Models are bought in; the product lives in orchestration and templates. So the threat is not a model being caught up, but taste becoming a default in every general tool.</div>
   </div>
   <div class="stars">
-    <div class="row">★★★☆☆</div>
-    <div class="label">3.5 / 5 · Strategic strength</div>
+    <div class="row"></div>
+    <div class="label">- / 5 · Strategic strength</div>
   </div>
 </section>
 
 <div class="tldr">
   <div class="kicker">If you only read three things —</div>
   <ul>
-    <li><strong>Great in the first minute</strong> — It opens into today: no new-note button, no vault, no template choice. Hands-on (RanBing) reached output in 10 minutes, with a first usable result in about 5.</li>
-    <li><strong>Painful in week two</strong> — The paywall is not triggered by a feature, it is triggered by the 14-day trial ending (Classic has no free tier; a third-party check in 2026-10 lists $10/month, billed annually). What you buy is continue using it, not an extra capability.</li>
-    <li><strong>Betting on the next paradigm</strong> — Local .md plus a CLI (reflect today / search / show) plus your own AI key makes the notebook a file layer that agents can read and write. Nobody competes there, but no user numbers prove it either.</li>
+    <li><strong>Taste is the only irreplaceable thing</strong> — The first reaction in the hand test was not that it generates, but that it looks good: built-in scenarios and layouts raise the floor, where the old choice was paying a designer or shipping something ugly.</li>
+    <li><strong>The barrier is workflow design, not the model</strong> — The models are Claude, ChatGPT + DALL-E, Gemini, Flux and others, per the site FAQ. The asset is the orchestration, the templates and the interaction - that is the part rivals cannot copy quickly.</li>
+    <li><strong>The weakest beam: an early quota brake and a weak Chinese scenario</strong> — In the hand test, asking for 20 generated items produced 10 and pushed straight to paid. The paywall stands very early, which converts but also leaks trust; and English-first templates leave Chinese layout to the user.</li>
   </ul>
 </div>
 
 <!-- KEY SIGNALS -->
 <section id="metrics" class="numbers">
-<div class="num-card">
+  <div class="num-card">
     <div class="label">Time to value</div>
-    <div class="big">10 <small>min</small></div>
-    <div class="desc">Hands-on (RanBing): 10 minutes to produce something, about 5 of them to the first usable result; setup is signing up and setting a password, not reading docs</div>
+    <div class="big">Not measured</div>
+    <div class="desc">The hand test logged the sequence only (understand the scenario, open the workspace, order via dialog, get a draft, edit until presentable) with no stopwatch, so it is not converted into minutes</div>
   </div>
   <div class="num-card">
-    <div class="label">Core loop frequency [inference]</div>
-    <div class="big">Daily</div>
-    <div class="desc">Basis: daily notes are the only default entry and it opens into today; calendar and backlinks grow passively and need no upkeep</div>
+    <div class="label">Free allowance</div>
+    <div class="big">400<small> credits at signup</small></div>
+    <div class="desc">Pricing summary: Free $0 with 400 credits and 10 slides per prompt; Plus US$9 a month (108 annually) with 1,500 credits a month and 100 slides</div>
   </div>
   <div class="num-card">
-    <div class="label">Moat score [my score]</div>
-    <div class="big">2<small>/10</small></div>
-    <div class="desc">Interaction 5, data ownership 3, AI 2, ecosystem 1, switching cost 3, weighted to 2. Subjective score, not a measurement</div>
+    <div class="label">Moat score</div>
+    <div class="big">6<small>/10</small></div>
+    <div class="desc">My score, not a measurement; points lost on outsourced models, template convergence and Chinese scenarios</div>
   </div>
 </section>
 
@@ -443,17 +443,17 @@
   <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">Reflect is a note app built on daily notes and backlinks, minimal to the point of needing almost no configuration. It rose on Product Hunt in 2022 as an encrypted cloud notebook and moved in 2026 to Reflect Open: MIT licensed, notes are Markdown in a folder you pick, optional AI runs on your own API key.</div>
+      <div class="quote">Gamma turns a written thought into something publishable: presentations, documents, websites, social visuals and images, with PPTX / PDF / PNG / Google Slides round-tripping, 25+ connectors and a public API.</div>
       <h4>Core user promise</h4>
-      <p>The site's own words: Think better with Reflect; Never miss a note, idea or connection.</p>
+      <p>Stop paying a designer, or losing nights to layout, just to look presentable - describe the thing and let its scenarios and workflow carry the taste.</p>
     </div>
     <div class="info-card">
       <h4>Category & positioning</h4>
-      <p>On the PKM shelf it sits between Obsidian and the system Notes app: one layer less than Obsidian (no vault, no plugin decisions), one layer more than system notes (backlinks, a queryable AI). [inference] Its real rival is not anyone on the feature table, it is the moment a user decides not to tinker this time.</p>
+      <p>It stands in visual storytelling, not slideware. The category name matters: admit being a slide tool and you are compared with Office install base and with tools that cost a few dozen yuan a year; claim visual storytelling and the comparison becomes designer hours, agency quotes and content headcount.</p>
       <h4 style="margin-top:14px;">Assumptions</h4>
       <ul>
-        <li>[inference] User scale: the 2026-11 site shows no user numbers at all, and Product Hunt 4.8 from 45 reviews is the only verifiable social proof; against Obsidian's 5.52M monthly actives (third-party figure, see appendix 17) the gap is obvious, so I write no user numbers.</li>
-        <li>[inference] Transition window: the site only says Classic is still maintained and Classic subscribers get one year of the iOS app free; from rewrite plus legacy maintenance plus two sync models (encrypted cloud vs local files) I read this as a transition, not a category expansion.</li>
+        <li>[inferred] The denser the templates, the lower the marginal premium on looking good, so price must be defended by brand customisation and process traceability - structural reasoning, no data.</li>
+        <li>[inferred] Enterprise decisions hinge on SSO, SOC 2, data controls and traceability rather than generation quality - based on the site listing those as enterprise capabilities, not on interviews.</li>
       </ul>
     </div>
   </div>
@@ -468,12 +468,12 @@
   </div>
   <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://github.com/user-attachments/assets/6da0e0d2-3f25-4fc4-850c-b764548c3abe" alt="First image in the official repo README: opens into today's note, dates run down the left" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>First image in the official repo README: opens into today's note, dates run down the left</figcaption></figure>
-    <figure class="shot"><img src="https://reflect.app/home/assets/CeFGtz8K-video-preview.png" alt="Homepage video preview: Think better with Reflect" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>Homepage video preview: Think better with Reflect</figcaption></figure>
-    <figure class="shot"><img src="https://reflect.app/home/assets/C5Mbiirh-og-image.jpeg" alt="Official share image: Notes with an AI assistant" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Official share image: Notes with an AI assistant</figcaption></figure>
-    <figure class="shot"><img src="https://reflect.app/home/assets/DOmRluyP-logo.png" alt="Official mark" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>Official mark</figcaption></figure>
-    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span></figcaption></figure>
-    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span></figcaption></figure>
+    <figure class="shot"><img src="https://static.gamma.app/images/gamma-banner-8d71c455.png" alt="Gamma site banner (official static asset served from static.gamma.app)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>Gamma site banner (official static asset served from static.gamma.app)</figcaption></figure>
+    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-1.webp" alt="Homepage hero frame 1: a paragraph into a coherent visual system" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>Homepage hero frame 1: a paragraph into a coherent visual system</figcaption></figure>
+    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-4.webp" alt="Homepage hero frame 4: the same content in another form" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Homepage hero frame 4: the same content in another form</figcaption></figure>
+    <figure class="shot"><img src="https://static.gamma.app/images/homepage/ai-generated-images-085cdd63.webp" alt="AI image scenario shown on the homepage" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>AI image scenario shown on the homepage</figcaption></figure>
+    <figure class="shot"><img src="https://static.gamma.app/images/homepage/social-media-visuals-689d0888.webp" alt="Social visual scenario shown on the homepage" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>Social visual scenario shown on the homepage</figcaption></figure>
+    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-10.webp" alt="Homepage hero frame 10: producing across many scenarios" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>Homepage hero frame 10: producing across many scenarios</figcaption></figure>
   </div>
 </section>
 
@@ -488,31 +488,31 @@
     <div class="info-card">
       <h4>Primary user segments</h4>
       <ul>
-        <li><strong>Daily-logging knowledge workers</strong> — Reporters, PMs, consultants: meeting notes, calendar and a personal CRM in one place, recalled by date rather than by folder.</li>
-        <li><strong>People pushed away by Notion or Obsidian complexity</strong> — They want backlinks without first learning vaults and plugins. A Product Hunt reviewer: thought I required a very heavy feature set.</li>
-        <li><strong>Privacy-minded Apple users</strong> — Classic is end-to-end encrypted, Open keeps files local; both ship only for Mac and iPhone/iPad.</li>
+        <li><strong>Consultants</strong> — Three proposals a week, each must look sharp and must not look like a stock template; the first group named in the hand test. They buy speed plus professional appearance.</li>
+        <li><strong>Product and marketing</strong> — One piece of content must become a deck, a landing page and social posts; the second and third groups in the hand test. They buy one input, many output formats.</li>
+        <li><strong>Education and internal reporting</strong> — Courseware, training material, quarterly reviews; the site lists education, sales and startup pitches as scenarios. Price sensitive, but usage is steady.</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Trigger & context</h4>
-      <p><strong>Trigger moment:</strong> A minute before a meeting / a paragraph worth keeping / a person you need to follow up with</p>
-      <p><strong>Frequency:</strong> Daily</p>
-      <p><strong>Context:</strong> Mostly Mac desktop plus iPhone capture. Hands-on (RanBing): official signed distribution is Mac only (iOS via TestFlight) and GitHub releases add unsigned Windows/Linux builds, so I could not get through on my Windows machine - the hardest gate for me.</p>
+      <p><strong>Trigger moment:</strong> Presenting tomorrow, nothing ready today</p>
+      <p><strong>Frequency:</strong> Event driven but frequent: weekly reviews, proposals, quarterly reports, 2 to 8 times a month</p>
+      <p><strong>Context:</strong> Mostly desktop browser workspace; output flows back into PowerPoint, email, WeChat and websites</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done</h4>
     <div class="jtbd-row">
       <div class="who">Functional</div>
-      <div class="job">Put what happened today (meetings, reading, thinking) somewhere default, then find it later by date and links instead of sorting it on Friday night. <br><em>"When ___, I want to ___, so I can ___."</em></div>
+      <div class="job">Turn a thought into something sendable <br><em>"When ___, I want to ___, so I can ___."</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">Emotional</div>
-      <div class="job">Stop making me the project manager of a note system - I do not want an architecture decision before I open the app. <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+      <div class="job">Stop fearing that ugly output makes me look bad <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">Social</div>
-      <div class="job">Be seen as the colleague with clean notes who can pull up last meeting's decision on the spot, not the plugin tinkerer. <br><em>"I want others to see me as ___."</em></div>
+      <div class="job">Be seen as someone whose communication looks professional <br><em>"I want others to see me as ___."</em></div>
     </div>
   </div>
 </section>
@@ -529,50 +529,50 @@
   <div class="loop">
     <div class="loop-step">
       <div class="kicker">Trigger</div>
-      <div class="what">Open the app</div>
-      <div class="why">No home screen: it lands on today's date, with no create-new step.</div>
+      <div class="what">Must present</div>
+      <div class="why">An occasion that requires external expression - a review, a proposal, a pitch, a class</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Action</div>
-      <div class="what">Write, and link with [[</div>
-      <div class="why">Typing creates links; calendar and contacts fill in who and when.</div>
+      <div class="what">Explain and confirm</div>
+      <div class="why">Describe the need, pick scenario and style, review the outline, review the layout, confirm or rewrite node by node, then export or publish</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Reward</div>
-      <div class="what">Look back and see a net</div>
-      <div class="why">Backlinks and the graph turn fragments into structure - the magic that reviews keep naming.</div>
+      <div class="what">Something sendable</div>
+      <div class="why">A finished artifact you can put on screen or send as a link, not a draft</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Return</div>
-      <div class="what">Tomorrow's empty note</div>
-      <div class="why">The blank page is the recall mechanism: it does not nag, it waits.</div>
+      <div class="what">Deposit</div>
+      <div class="why">Brand themes, templates and past projects stay in the workspace, so the next deck starts from last time - switching cost becomes a retention reason</div>
     </div>
   </div>
-  <div class="loop-note">"It does not teach note-taking, it teaches write first, structure grows later - a timeline replaces a taxonomy."</div>
+  <div class="loop-note">"It teaches a standard for what a good deck looks like, not a tool - use it long enough and your taste is calibrated by it."</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>Acquisition loop</h4>
-      <p>Four Product Hunt launches (2022-04, 2022-07, 2023-01, 2023-11, including #2 Bootstrapped and Crowdfunded Product of the Year) plus a Wall of love page that quotes tweets verbatim; the 2026 open-source turn added a GitHub channel (MIT, Releases).</p>
+      <p>Template and scenario pages harvest search long tail, generated work carries the origin, viewers ask what made it, and they come back as users.</p>
     </div>
     <div class="info-card">
       <h4>Activation · Aha moment</h4>
-      <p>Hands-on (RanBing): not the AI moment but the calendar - every date laid out on one page, which works as a wayfinding device. But precisely because there is no folder concept, I found no second entry point.</p>
+      <p>The first time the output does not look like AI layout but like something you can present - the hand test reaction was simply that it looks good.</p>
     </div>
     <div class="info-card">
       <h4>Retention drivers</h4>
       <ul>
-        <li>The daily note as a time anchor: today shows up even if you write nothing.</li>
-        <li>Backlinks get more valuable with use, and the links themselves are switching cost.</li>
-        <li>[inference] Responsiveness of a small team: Product Hunt reviewers say responsive development team 12 times, and that kind of user waits for updates.</li>
+        <li>Brand themes and workspace assets accumulate</li>
+        <li>The scenario library gets familiar; switching means relearning</li>
+        <li>PPTX export satisfies the day job - not locking formats lowers the psychological barrier</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Virality / network effects</h4>
-      <p>Weak: no share page, no collaboration invite inside the product. The Wall of love is marketing, not built-in distribution, and almost no reviewer mentions bringing other people in.</p>
+      <p>Weak social virality, strong artifact spillover: the output is an ad slot, but sharing-as-acquisition is not an explicit mechanism. The forced brand mark on free plans is the only guaranteed exposure.</p>
     </div>
   </div>
 </section>
@@ -587,31 +587,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">Today's note</span><div class="desc">The only default entry point; open and write.</div></div>
-    <div class="surface"><span class="name">Calendar / timeline</span><div class="desc">Every date on one screen, for jumping and reviewing.</div></div>
-    <div class="surface"><span class="name">Graph</span><div class="desc">Shows what the links grew into; called out by name in reviews.</div></div>
-    <div class="surface"><span class="name">Search and ask your notes</span><div class="desc">Cmd-K searches notes, backlinks and tags; Cmd-J asks questions and answers cite source notes.</div></div>
-    <div class="surface"><span class="name">Settings: sync, API key, private flag</span><div class="desc">Hands privacy and model-provider choice back to the user.</div></div>
-    <div class="surface"><span class="name">CLI (reflect today / search / show)</span><div class="desc">An entry point for scripts and agents; the README points to docs/cli.md.</div></div>
+    <div class="surface"><span class="name">Conversational generation</span><div class="desc">Entry: say what you need and get an outline and draft; the hand test noted the dialog carries scenario guidance that helps beginners</div></div>
+    <div class="surface"><span class="name">Card editor</span><div class="desc">Main workspace: smart layout and free editing are switchable, so the person decides the grain</div></div>
+    <div class="surface"><span class="name">Brand and theme</span><div class="desc">From Pro: custom branding, fonts and colours, so output looks like the company made it</div></div>
+    <div class="surface"><span class="name">Multi-format output</span><div class="desc">One piece becomes a deck, a document, a site, social visuals, images - the site writes this path as the core pitch</div></div>
+    <div class="surface"><span class="name">Import, export, connectors</span><div class="desc">Lossless PDF and PPTX import; export to PPTX / PDF / PNG / Google Slides; 25+ connectors into existing asset sources</div></div>
+    <div class="surface"><span class="name">Publish and share</span><div class="desc">Custom domains (10 on Pro, 100 on Ultra) plus analytics, so output can go live as a website</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
   <div class="entity-row">
-    <span class="entity">Note (one Markdown file)</span>
-    <span class="entity">Daily note (the default landing page)</span>
-    <span class="entity">Person (surfaced by calendar, contacts and [[ links)</span>
-    <span class="entity">Project / topic (an ordinary note promoted by links)</span>
-    <span class="entity">Tag (# tag, indexed for search)</span>
+    <span class="entity">Gamma (one artifact that is deck, doc and site at once)</span>
+    <span class="entity">Card (the smallest content unit, drag to reorder)</span>
+    <span class="entity">Theme / brand (the container that unifies visuals)</span>
+    <span class="entity">Credits (the pricing unit for AI actions)</span>
+    <span class="entity">Workspace (boundary for team assets and permissions)</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>IA logic</h4>
-      <p>One axis only: time. Everything hangs under a date and reaches sideways through [[ links; no folders, no database, no sidebar tree. That is where zero-config comes from, and where weak structure comes from - Obsidian lets you build the system, Reflect decides for you that the only system is a timeline.</p>
+      <p>The information architecture is artifact-first, not feature-first: one gamma is a document, a deck and a site at the same time, and format is decided at export. That order - content before form - is the structural difference from slide tools that open with a layout choice.</p>
     </div>
     <div class="info-card">
       <h4>Navigation & interaction model</h4>
-      <p>Only three moves: page through dates, Cmd-K to search, click a backlink. Hands-on (RanBing): you never wonder what to do next, but you also never find a show-everything-by-project entry.</p>
+      <p>The interaction is talk first, typeset later: the dialog collects context, produces an outline, produces cards, and the person edits cards. The hand test noted deliberate human-judgement nodes inside the pipeline rather than one-click output, which is why it does not feel like a slot machine.</p>
     </div>
   </div>
 </section>
@@ -623,13 +623,13 @@
     <h3>Design Language & Craft Signals</h3>
     <span class="pill">What craft actually means</span>
   </div>
-  <p class="section-intro">Take the decisions away and leave only writing - every detail removes one choice.</p>
+  <p class="section-intro">The principle is taste as a default and judgement left to the human, which is why it does not chase full automation but turns every human choice into a station in the flow.</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">Opens into today</span><div class="body">No new-note button, no blank canvas: the first screen is already a cursor waiting.</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">Calendar flattened to one page</span><div class="body">Dates are not a tree, they are a screen of cells; the detail that landed hardest in the hands-on test.</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">AI on your own key</span><div class="body">Explicitly optional, key supplied by the user, billed by the provider; private notes can be excluded with private: true.</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">Notes are Markdown in a folder</span><div class="body">The Mac app is free, sync via iCloud Drive or Git, and export needs nobody's permission.</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">Legacy users are not abandoned</span><div class="body">Classic is still maintained and Classic subscribers get a year of iOS free; the site says move whenever you are ready.</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Scenario guidance</span><div class="body">No blank canvas: it first asks what occasion you are making something for; the hand test says this helps beginners</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Smart layout plus free edit</span><div class="body">By default you never touch pixels, but full control is there when you want it, and you can switch grain mid-project</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Multi-model routing</span><div class="body">The FAQ lists Claude, ChatGPT + DALL-E, Gemini, Flux, Recraft, Playground, Ideogram, Luma and Leonardo - pick per step, which is engineering rather than belief</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Lossless round trip</span><div class="body">PDF and PPTX keep their structure, admitting that users still report back into Office instead of forcing a move</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Asset deposit</span><div class="body">Themes, templates and past projects are reusable, so the second deck is faster and delivery cost falls over time</div></div></div>
   </div>
 </section>
 
@@ -641,27 +641,27 @@
     <span class="pill">Feel of the product</span>
   </div>
 
-  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value: 10 minutes (hands-on)</span></div>
-  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Cognitive load: low (no vault, no plugins, no template choice)</span></div>
-  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight: a calendar on one page, plus AI answers that cite source notes</span></div>
-  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust: end-to-end encryption in Classic (XChaCha20-Poly1305 per third-party review), local files plus a private flag in Open</span></div>
-  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction: trial wall, Windows only via unsigned builds, two product lines during the transition</span></div>
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val">Time to value: not measured this round (the hand test logged the sequence: understand the scenario, open the workspace, order via dialog, get a draft, edit until presentable)</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:28%"></div></div><span class="val">Cognitive load: low (the dialog carries scenario guidance, so nobody learns layout first; the hard part is knowing what effect you want, not where the button is)</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:82%"></div></div><span class="val">Delight: taste insurance, one draft many formats, output that can ship</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:60%"></div></div><span class="val">Trust: model sources are public (each vendor listed in the FAQ), and the enterprise tier lists SSO, SOC 2 documents and data controls. The gap: both review sources failed this round (Product Hunt 403, G2 scrape failure), so there is no third-party rating cited here.</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:58%"></div></div><span class="val">Friction: quota wall, template convergence, Chinese scenarios</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>Key delight moments</h4>
       <ul>
-        <li>The calendar puts every date on one page and removes the act of searching (hands-on, RanBing).</li>
-        <li>AI answers carry links back to source notes instead of inventing a paragraph (README: answers cite source notes).</li>
-        <li>Private notes are explicitly excluded from AI, and the privacy note lives in the product, not only in the terms.</li>
+        <li>Never a blank page: scenarios and templates lift the floor to not-ugly</li>
+        <li>Same content, other formats: deck, doc, site, social in one pass</li>
+        <li>Directly publishable - the hand test said it looks good, no designer pass needed</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Where users likely struggle</h4>
       <ul>
-        <li>Charged after a 14-day trial, Classic is one plan one price $10 with no free tier (third-party check, 2026-10); hands-on (RanBing): this is exactly why I would not stay.</li>
-        <li>Platform gate: signed packages are Mac only, iOS runs on TestFlight, and Windows/Linux are unsigned builds in GitHub releases - where my main machine stopped (hands-on, RanBing).</li>
-        <li>Two products exist at once - encrypted Classic and local-Markdown Open - and telling them apart is left to the user (site wording).</li>
+        <li>An early quota brake: 400 free credits, 10 slides per prompt, and asking for 20 in the hand test yielded 10 before the paywall</li>
+        <li>Taste convergence: the denser the templates, the easier it is to spot that something was made in Gamma</li>
+        <li>Chinese and local scenarios: English-first layouts and assets leave Chinese typesetting and local cases to the user</li>
       </ul>
     </div>
   </div>
@@ -675,10 +675,10 @@
     <span class="pill">How it makes money</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">Revenue model</span><h5>Single-tier subscription plus platform price spread</h5><p>The pricing block on the site says one plan one price, $10; a 2026-10 third-party check lists $10/month billed annually with no free tier. In Reflect Open the Mac app is free while iPhone/iPad needs a subscription, with local pricing only on the App Store. AI carries no margin: users bring their own key, and the site says AI usage is billed separately by your provider.</p></div>
-    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Where free ends</h5><p>Hands-on (RanBing): the wall is the end of the 14-day trial, not any feature trigger; paying buys continue using it rather than unlocking a capability. That is why I think the pricing is hard to defend.</p></div>
-    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>Monetisation entry: a countdown</h5><p>No credits, no seats, no AI add-on - one timeline runs out and you decide. Simple to decide, but there is no gradual get-hooked-first layer.</p></div>
-    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Do experience and monetisation fight?</h5><p>They do. It sells not having to think, then forces one pricing decision; Obsidian is free and Capacities has a free tier at that exact moment, and that thought is where users leave.</p></div>
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Credit subscriptions plus seats</h5><p>Four individual tiers (Plus US$9/month, Pro US$18/month, Ultra US$90/month at annual billing, i.e. US$108 / 216 / 1080 a year) plus business and enterprise priced per member; credits are consumed per action and billing is per account, so more members means more seats.</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>The wall is how much one prompt can produce and whether the brand mark goes away</h5><p>Free: 400 credits at signup, max 10 slides per prompt, branded. Plus: 1,500 credits a month, 100 slides per prompt, branding removed, advanced image models. Pro: 4,000 a month, custom branding, analytics and advanced sharing, 10 custom domains. Ultra: 20,000 a month, the most advanced text, image and video models, 100 domains, early access.</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The entry point does not give the job away: 400 credits is enough to try, not enough to ship</h5><p>Free credits only cover learning the product, and the 10-slide cap sits exactly at can-look-but-cannot-deliver; the natural move at the first block is to upgrade to Plus.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Experience and monetisation mostly align, but they collide exactly at the first delivery</h5><p>Aligned: paid unlocks what you feel immediately (branding, slide caps, domains). The tension showed plainly in the hand test - asking for 20 items delivered 10, so the bill arrives before the user has verified fit. Quotas buy conversion at the cost of first-payment trust.</p></div>
   </div>
 </section>
 
@@ -689,29 +689,29 @@
     <h3>Competitor Landscape</h3>
     <span class="pill">Positioning matrix</span>
   </div>
-  <p class="section-intro">The list comes from two places: Similar Products on the Product Hunt page (Craft.do, Capacities, Tana, Bear, HyNote AI) and the migration paths in reviews (Evernote, Roam, Craft, Obsidian, Reflect). [inference] Notion is left out of the main table because reviewers mostly mention it as the thing they tried and dropped. Everything below is my judgement, not a score.</p>
+  <p class="section-intro">Missing piece first: the Product Hunt product page returned 403 and the G2 scrape failed, so neither review source is available. This map is therefore positioned from official pages rather than from users' substitute lists, and competitor pricing pages were not read one by one, so no unread prices appear.</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
         <tr>
           <th>Dimension</th>
-          <th>Reflect</th>
-          <th>Obsidian</th>
-          <th>Capacities</th>
-          <th>Tana</th>
-          <th>Craft.do</th>
+          <th>Gamma</th>
+          <th>Canva (Magic Studio)</th>
+          <th>Beautiful.ai</th>
+          <th>Microsoft PowerPoint + Copilot</th>
+          <th>Chinese tools such as AiPPT</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>Data substrate and ownership</th><td class="own">Local Markdown folder (Open) / encrypted cloud (Classic)</td><td>Local Markdown plus community plugins</td><td>Cloud typed objects (person, book, meeting, project)</td><td>Cloud supertags plus a query language</td><td>Cloud document blocks plus templates</td></tr>
-        <tr><th>First-minute barrier</th><td class="own">Opens into today, zero configuration</td><td>Must understand vaults, plugins, config</td><td>Guidance inside signup, about one minute</td><td>Steepest curve; supertags first</td><td>Templates make it quick</td></tr>
-        <tr><th>Extensibility</th><td class="own">No plugins or template market; CLI plus AI on your own key</td><td>4,350+ plugins (third-party figure)</td><td>No plugins; REST API and AI connectors</td><td>No plugins; custom nodes and queries</td><td>No plugins; official integrations</td></tr>
-        <tr><th>Price</th><td class="own">One tier at $10/month; Mac free, iOS subscription; no free tier</td><td>App free, Sync $4/month (third-party figure)</td><td>Free tier; Pro about $9.99/month annual</td><td>Free tier; paid monthly</td><td>Free tier; paid monthly</td></tr>
+        <tr><th>Main arena</th><td class="own">Deck, doc, site and social from one draft</td><td>All-purpose design workspace; decks are one cell</td><td>Business presentations, focused on layout that never breaks</td><td>The incumbent's installed workflow</td><td>Topic in, deck out, for Chinese scenarios</td></tr>
+        <tr><th>Technical base</th><td class="own">Multi-model routing with in-house orchestration and templates, no single-model lock-in</td><td>Own design engine plus multiple generative models</td><td>Smart Slides, a rules-based layout engine</td><td>Microsoft model stack plus OpenAI capability</td><td>Template library plus third-party model APIs</td></tr>
+        <tr><th>Distribution</th><td class="own">Artifact spillover and the long tail of about 30 million public gammas a month</td><td>Installed base of design users, team collaboration, asset library</td><td>Team decks, sales and consulting flows</td><td>Office install base and M365 subscriptions, zero migration cost</td><td>Chinese internet and WeChat ecosystem, low price, fast decision</td></tr>
+        <tr><th>Price visibility</th><td class="own">Four subscription tiers plus credits, fully public and computable</td><td>Free plus subscription, public (prices not read one by one here)</td><td>Subscription tiers public (not read here)</td><td>Priced inside the M365 subscription</td><td>Free quota plus membership (not read here)</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>Where the product wins:</strong> The first minute. For the same intend-to-note-something, Reflect is zero decisions (it opens into today) while Obsidian is three (create vault, pick folder, think about a template). The 10-minute hands-on result came from that zero-decision layer.</div>
-  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Week two. As soon as users ask can I filter by project, can I install a plugin, can I use it free, Reflect can only answer no, no, and pay.</div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> One: taste density and scenario coverage. Two: one input, many output formats. Three: human judgement as pipeline stations instead of one click. Four: multi-model routing, so it does not ride a single capability curve.</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Incumbents win on not switching tools; Chinese tools win on local templates and price; Beautiful.ai wins on layout certainty. Gamma sits in between - better looking than incumbents, more polished than local tools, broader than specialists.</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -725,25 +725,25 @@
     <div class="info-card">
       <h4>Likely acquisition channels</h4>
       <ul>
-        <li>Product Hunt: four launches (2022-04 to 2023-11), including #2 Bootstrapped and Crowdfunded Product of the Year</li>
-        <li>Twitter wall of love: the site quotes @seanrose, @delk and others as landing-page material</li>
-        <li>GitHub and open source since 2026: MIT, Releases, CLI docs</li>
+        <li>Template and scenario pages harvest search long tail (public gamma pages are widely indexed)</li>
+        <li>Product communities and creator word of mouth (the PH page exists; the rating scrape failed, so no score is cited)</li>
+        <li>Education and expert case spillover (teachers, consultants, pitch decks carry the origin)</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Primary growth loops</h4>
       <ul>
-        <li><strong>Word of mouth to ranking to new users</strong> — A small team ships fast (responsive development team appears 12 times in reviews), so existing users re-upvote on Product Hunt and the ranking keeps feeding new users.</li>
-        <li><strong>Open source to developers to [inference] agent use</strong> — [inference] Reflect Open trades MIT and a CLI for developer trials, turning a note app into a local file layer agents can use. Whether that converts to revenue is not disclosed anywhere.</li>
+        <li><strong>Template SEO</strong> — Millions of public gammas created monthly are themselves indexed long-tail pages, so content grows on its own</li>
+        <li><strong>Artifact spillover</strong> — Finished work is projected, forwarded and embedded; every viewer is a candidate user, and the free-plan brand mark closes the loop tighter</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>Horizontal</h5><ul><li>From notes into meetings and a personal CRM (calendar and contacts integration)</li><li>[inference] From app into CLI and agent interfaces (reflect today / search / show)</li></ul></div>
-    <div class="growth-col"><h5>Vertical</h5><ul><li>Writers and researchers (long-form writing with linked review)</li><li>Privacy-sensitive users (E2EE, or local files with a private flag)</li></ul></div>
-    <div class="growth-col"><h5>Platform</h5><ul><li>No plugin market, no template market: no such entry on the site and no published plan for one</li><li>[inference] The open-source repo is its only platform-shaped asset</li></ul></div>
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>From decks to documents, websites, social visuals and images</li><li>From individuals to team workspaces, brand assets and hosted custom domains</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Consulting proposals, sales material, fundraising pitches</li><li>Courseware and training material, internal quarterly reviews</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Public API: put gamma generation inside other systems</li><li>25+ connectors and round-tripping: attach to existing asset sources and the Office ecosystem</li></ul></div>
   </div>
 </section>
 
@@ -754,33 +754,34 @@
     <h3>Application six-dim</h3>
     <span class="pill">how well the model is used</span>
   </div>
-  <p class="section-intro">This piece used the older framework; the six-dim review starts from entry 007.</p>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
   <p class="section-intro">Classified as **中间态**. 拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态 (basis: 人工名单)</p>
+  <p class="section-intro"><strong>Evidence grade A</strong> · 本篇有一手实测支撑。</p>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>① What step it replaces</h4>
-      <p>—</p>
+      <p>It replaces making a presentable draft: that used to be done by hand with poor taste, then a designer or a professional. Now the scenario library and workflow carry the taste and raise the floor. Hand test: it used to cost money and still look bad; at a monthly fee it is worth it at year-end close.</p>
     </div>
     <div class="info-card">
       <h4>② Who does the dirty work</h4>
-      <p>—</p>
+      <p>It takes taste, layout, imagery, templates and export; it hands back two things: task context (nothing starts without it) and goal judgement (choices and calls stay with the person). Hand test view: what is handed back is not the real barrier of this category, it is the judgement of whoever owns the resources.</p>
     </div>
     <div class="info-card">
       <h4>③ Is the output usable</h4>
-      <p>—</p>
+      <p>Directly usable and directly publishable - the hand test said it looks good. What you change is the goal rather than the format, and the grain is switchable between smart layout and fully free editing.</p>
     </div>
     <div class="info-card">
       <h4>④ How errors are caught</h4>
-      <p>—</p>
+      <p>The fallback is rules-based: the base is a series of workflows, and after the instruction it tightens the instruction through interaction, confirming when a premise looks wrong. It guards whether intent is clear, not whether facts are true - this card does not believe it has a mechanism for the latter.</p>
     </div>
     <div class="info-card">
       <h4>⑤ Cost of one error</h4>
-      <p>—</p>
+      <p>Mistakes are cheap: generated output is fully editable. The real cost is quota - asking for 20 items on the free trial produced 10 and moved straight into payment.</p>
     </div>
     <div class="info-card">
       <h4>⑥ What replaces it</h4>
-      <p>—</p>
+      <p>Doubao can cover part of it, but the hand test concluded a good tool is hard to replace with a merely adequate one. Replaceable, at a real cost.</p>
     </div>
   </div>
 </section>
@@ -792,37 +793,37 @@
     <h3>What Metrics They Actually Optimize For</h3>
     <span class="pill">[Inferred] north-star + guardrails</span>
   </div>
-  <p class="section-intro">No operating metrics are public. Everything below is verifiable fact plus [inference], written to argue what it should watch, not to claim it does.</p>
+  <p class="section-intro">Three layers of metrics: the outcome it publishes, the inputs that drive that outcome, and one blind spot nobody measures.</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">North Star</span>
-      <h5>Days per week with a written today note [inference]</h5>
-      <p>[inference] Its promise is coming back to today every day, so writing-days beats DAU; the review line the only tool I use every single day is the user-language version of this metric.</p>
+      <h5>Gammas created per month (about 30 million, self-reported)</h5>
+      <p>It treats creation volume as the scoreboard (over a million a day) because that single number encodes activity, depth of use and the amount of indexed public work - growth and content assets are the same metric.</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 1</span>
-      <h5>Share of users who make one [[ link on day one</h5>
-      <p>Linking is its only structural action; skip it on day one and the product is used as a diary</p>
+      <h5>Free-to-first-payment conversion</h5>
+      <p>The quota wall forces conversion very early, so this ratio drives new paid volume directly.</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 2</span>
-      <h5>Share who connect their own API key [inference]</h5>
-      <p>AI is the differentiator yet needs a user-supplied key; without it the product degrades to a minimal notebook and willingness to pay drops</p>
+      <h5>Credits consumed per paid account</h5>
+      <p>Credits are both cost and upgrade trigger; accounts near the cap are the prototype for the next tier.</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 3</span>
-      <h5>14-day trial to paid conversion</h5>
-      <p>The hands-on wall sits exactly on that day, so this number decides whether the business works</p>
+      <h5>Published pages and custom domains per account</h5>
+      <p>Moving from making decks to going live turns the tool into infrastructure - the hardest retention signal.</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">Guardrail</span>
-      <h5>Sync failure rate and conflict count</h5>
-      <p>Syncing issues (twice) is the only structural complaint that rivals speed in reviews; local files plus iCloud or Git move reliability risk from the server to the user</p>
+      <h5>Churn and refunds after hitting the wall</h5>
+      <p>It monetises through an early paywall, so the guardrail should measure how many leave after being blocked, not just the conversion rate.</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">Blindspot</span>
-      <h5>No public retention curve and no public definition of churn [inference]</h5>
-      <p>[inference] With two products alive, users may move between Classic and Open, so book retention can look better than the experience</p>
+      <h5>Output quality (looking and working well) has no public measure</h5>
+      <p>A volume metric cannot separate 30 million used artifacts from 30 million abandoned drafts, and the taste and usability that decide retention are not disclosed anywhere.</p>
     </div>
   </div>
 </section>
@@ -837,20 +838,20 @@
   <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">Price: a decision when the trial ends</span><span class="sev">高 · High</span></div>
-      <div class="body">Product Hunt cons list price compared to competitors (twice) and hands-on (RanBing) would not stay, charged after 14 days point at the same thing: the wall is time, not features.</div>
+      <div class="head"><span class="title">The quota wall stands too early</span><span class="sev">高 · High</span></div>
+      <div class="body">Hand test: asking for 20 generated items delivered 10, and the next step was payment. The bill arrives before fit is established - conversion comes, trust leaks.</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">Platform: signed distribution is Mac only, Windows lives in GitHub releases</span><span class="sev">高 · High</span></div>
-      <div class="body">The download section offers Mac and iPhone/iPad only; the GitHub README says 'Windows and Linux: each release includes unsigned builds'. Hands-on (RanBing) could not get through on Windows, the hardest gate for this market.</div>
+      <div class="head"><span class="title">Taste diluted by its own templates</span><span class="sev">高 · High</span></div>
+      <div class="body">Template density is the moat and the source of sameness: the more people use it, the more recognisable the look, which pushes professionals back to custom work.</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">Structure: a timeline and no folders</span><span class="sev">中 · Medium</span></div>
-      <div class="body">Product Hunt summary: its backlink-first structure does not suit people who think in folders; hands-on (RanBing): no way to see everything by project.</div>
+      <div class="head"><span class="title">Chinese and local scenarios are second class</span><span class="sev">中 · Medium</span></div>
+      <div class="body">English-first layouts, assets and cases; Chinese typesetting, government and state-owned styles and local asset libraries must be supplied by the user, and the hand test gave no positive confirmation on Chinese output.</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">Sync: reliability outsourced to the user</span><span class="sev">中 · Medium</span></div>
-      <div class="body">Product Hunt cons list syncing issues (twice); the site frames your choice as a virtue, which for people who do not want to tinker is a defect.</div>
+      <div class="head"><span class="title">The ceiling follows someone else's release calendar</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Models are bought in (Claude, ChatGPT, Gemini, Flux and others), so new capability arrives when vendors ship. It also absorbs routing and cost on the user's behalf, yet pricing and rate limits are not fully in its hands.</div>
     </div>
   </div>
 </section>
@@ -862,16 +863,16 @@
     <h3>Risk Matrix</h3>
     <span class="pill">Severity × Likelihood</span>
   </div>
-  <p class="section-intro">Risks are ordered by likelihood times impact; severity is my judgement, not a disclosure.</p>
+  <p class="section-intro">Four risks placed by likelihood times impact; each entry carries identifiable evidence and a mitigations that can actually be executed.</p>
   <table class="risk-table">
     <thead>
       <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Two products alive at once; users cannot tell which one they are on</strong></td><td>Product</td><td class="sev-med">Medium</td><td>High</td><td>Make Classic to Open a single explicit migration instead of a long dual-track</td></tr>
-      <tr><td><strong>No free tier, so users leave when the trial ends</strong></td><td>Business</td><td class="sev-high">High</td><td>High</td><td>Keep a read-only or capped free layer to restore the get-hooked-first stage</td></tr>
-      <tr><td><strong>Platform gap: Windows and Android only have unsigned or missing paths</strong></td><td>Platform</td><td class="sev-med">Medium</td><td>High</td><td>Web plus CLI already cover part of it, but state the supported boundary instead of letting users discover it</td></tr>
-      <tr><td><strong>The category gets absorbed by AI IDEs [inference]</strong></td><td>Strategy</td><td class="sev-high">High</td><td>Medium</td><td>Position as the note layer for agents (local files plus CLI) rather than a better note app</td></tr>
+      <tr><td><strong>Outsourced models and routing cost</strong></td><td>Technology</td><td class="sev-high">High</td><td>Medium</td><td>Run models in parallel (already done), compress cost per step, and shift the premium from model capability to templates and process</td></tr>
+      <tr><td><strong>The quota wall damages first-payment trust</strong></td><td>Business</td><td class="sev-medium">Medium</td><td>High</td><td>Show expected credit cost and remaining capacity before generation; give a one-time grace at the first block instead of a paywall prompt</td></tr>
+      <tr><td><strong>Template convergence dilutes the good-looking premium</strong></td><td>Product</td><td class="sev-medium">Medium</td><td>Medium</td><td>Move brand themes, custom fonts and colours to lower tiers; sell freedom from templates rather than more templates</td></tr>
+      <tr><td><strong>Squeezed by incumbents and cheap local tools</strong></td><td>Competition</td><td class="sev-medium">Medium</td><td>High</td><td>Defend the two things incumbents cannot turn quickly - multi-format output and taste density - and localise Chinese scenarios before someone else does</td></tr>
     </tbody>
   </table>
 </section>
@@ -887,28 +888,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">Improvement · 1</div>
-      <h5>(my judgement) Make opens-into-today the default memory layer for agents</h5>
-      <div class="desc">How: give reflect today / search / show a stable contract and stable output. Why: it is the only part another tool can use as infrastructure, worth more than ten more UI features.</div>
+      <h5>Build a Chinese and local-scenario layout layer</h5>
+      <div class="desc">The lightest cut: package Chinese typesetting rules (weight hierarchy, punctuation, leading, chart labels) and the layouts used in government, state-owned and education settings as a directly callable template pack, on top of or inside tools like Gamma. Why: Chinese is one of the largest single content markets, and these platforms are English-first, so the localisation gap is where premium pricing lives.</div>
     </div>
     <div class="opp-card">
       <div class="kicker">Improvement · 2</div>
-      <h5>(my judgement) Give Windows and Chinese-language users a signed path</h5>
-      <div class="desc">Hands-on (RanBing) stalled because Windows only gets unsigned builds; signing the Windows build and stating the support boundary in one line costs far less than ten more features.</div>
+      <h5>Turn the judgement stations into a reviewable process</h5>
+      <div class="desc">The most valuable cut: the task is already split into confirmation nodes, but those nodes are not traceable, approvable or reversible. What enterprises actually buy is who changed what, and at which step - build that and the product moves from deck tool to compliance-grade channel for external communication.</div>
     </div>
     <div class="opp-card">
       <div class="kicker">Improvement · 3</div>
-      <h5>(my judgement) Turn built-in prompts into kits</h5>
-      <div class="desc">One kit each for meetings, interviews and retros, plus a what to write next suggestion, moving AI from optional to default.</div>
+      <h5>Make the atomic capability a socket for others</h5>
+      <div class="desc">The heaviest cut: break content-to-format into callable atoms (outline, layout, imagery, multilingual) and embed them through API, connectors or agents into other workflows - the road Gamma wants to take is also the position someone else can occupy first.</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">Strategic shift</div>
-      <h5>The bet: local files and a CLI first</h5>
-      <div class="desc">Make notes a file layer agents read and write, winning being called before being opened. It fits the open-source choice and avoids a head-on fight over plugin ecosystems.</div>
+      <h5>From generation tool to the organisation's external expression layer</h5>
+      <div class="desc">Turn one input into four publishable things - deck, document, site, social - and govern brand rules, approvals and versions. Whoever owns the external expression entry point no longer races on which model is stronger: models are consumables, the expression layer is the asset.</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 Moonshot</div>
-      <h5>Endgame: make the note app disappear</h5>
-      <div class="desc">If an agent manages your .md, what you want is not an app but today's context. Reflect's minimal shape is already that endpoint; the question is whether it dares become a protocol.</div>
+      <h5>Make expression persona a portable core</h5>
+      <div class="desc">Train a company's brand, past drafts, tone and judgement preferences into a portable expression persona, so any format or language still sounds like the same organisation. At that point the unit of competition shifts from a single deck to expressional consistency across an organisation, and the ceiling rises into collaboration and knowledge management.</div>
     </div>
   </div>
 </section>
@@ -923,15 +924,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>Why it wins</h5>
-      <p>First-minute experience, the privacy story, and a small team that users say responds - all three confirmed by both reviews and the hands-on test.</p>
+      <p>Taste insurance, one draft many formats, multi-model routing, and a free entry low enough to try immediately.</p>
     </div>
     <div class="final-col break">
       <h5>Where it breaks</h5>
-      <p>Anyone who needs structure, plugins, free pricing or a Windows build that just works gets nothing from it.</p>
+      <p>The quota wall hurts first-payment trust; Chinese and local scenarios are thin; taste converges; the ceiling follows external models.</p>
     </div>
     <div class="final-col moat">
       <h5>Long-term moat</h5>
-      <p>Thin. Local Markdown is a commodity substrate, backlinks are a commodity pattern, and AI is someone else's model on the user's own key; the only defensible thing is the opens-into-today habit.</p>
+      <p>The moat is template density and process design, not the model: 6/10 - catchable, but only with time and many real drafts.</p>
     </div>
   </div>
 </section>
@@ -942,53 +943,25 @@
     <h3>Competitive map</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Start with a probe result, because it is part of the finding. The Similar Products block on Product Hunt names only five neighbours, all on the notes-and-writing shelf: Craft.do 4.6 (37), Capacities 4.8 (66), Tana Outliner 4.8 (55), HyNote AI 4.8 (39), Bear 4.6 (34). <strong>Obsidian is not among them</strong> - the local-file camp is not on its own rival list.</p>
-<p class="section-intro"><strong>My judgement</strong>: none of those five is the real rival. Craft and Capacities are wider on the feature table, HyNote takes the transcription entry, Bear takes the Markdown-pretty camp; the one that actually takes users away is the free local-file app that was never listed. At least four of the eight full reviews describe migrating in from Obsidian, Roam, Bear or Evernote; the outbound direction was not captured, but how is this different from Obsidian was my own first reaction after the hands-on test.</p>
-<table class="risk-table">
-<thead><tr><th>Who</th><th>Product Hunt score</th><th>Which slice it takes</th></tr></thead>
-<tbody>
-<tr><td><strong>Craft.do</strong></td><td>4.6 (37)</td><td>Template-driven, document-first users</td></tr>
-<tr><td><strong>Capacities</strong></td><td>4.8 (66)</td><td>Users who want objects and relations</td></tr>
-<tr><td><strong>Tana Outliner</strong></td><td>4.8 (55)</td><td>Heavy-workflow users who want supertags and queries</td></tr>
-<tr><td><strong>HyNote AI</strong></td><td>4.8 (39)</td><td>Meeting users who only want free local transcription</td></tr>
-<tr><td><strong>Bear</strong></td><td>4.6 (34)</td><td>Markdown writers who refuse a system</td></tr>
-<tr><td><strong>Obsidian (unlisted)</strong></td><td>n/a</td><td>Anyone who wants local files, plugins and free</td></tr>
-</tbody>
-</table>
-<p class="section-intro">The G2 capture failed this time (zero rows, see evidence index), so this report draws no conclusion on where unhappy users migrate - the sample is insufficient and I will not invent one.</p>
+  <p class="section-intro">Missing piece first: the Product Hunt page returned 403 and the G2 scrape failed, so <strong>neither review source is available</strong>. This map is positioned from official pages, not from users' substitute lists, and competitor pricing pages were not read one by one, so no unread price appears.</p><table class="risk-table"><thead><tr><th>Who</th><th>Fights for the same need</th><th>Fights on the same link</th><th>Where users actually move</th></tr></thead><tbody><tr><td>Canva (Magic Studio)</td><td>One tool for every asset</td><td>Design to deck to social, one asset library</td><td>The biggest substitute: anyone already paying will not buy a deck-only tool</td></tr><tr><td>Beautiful.ai</td><td>Business decks whose layout never breaks</td><td>The layout rules engine</td><td>Stays with people who value certainty over taste; the rest drift to Gamma</td></tr><tr><td>PowerPoint + Copilot</td><td>People who will not switch tools</td><td>The installed Office workflow</td><td>The enterprise default, held by install base and the M365 bill</td></tr><tr><td>AiPPT and other Chinese tools</td><td>Topic in, deck out, in Chinese</td><td>Template library plus low price</td><td>Price-sensitive and Chinese-first users, with little reason to move up</td></tr></tbody></table><p>The real positional gap: Gamma is the only one treating deck, document, site and social as one job, while incumbents each hold one cell. It is also the easiest to hollow out from below by good-enough local tools.</p>
 </section>
 
 <section id="s17">
   <div class="section-head">
     <span class="num">17</span>
-    <h3>Competitor technical substrate</h3>
+    <h3>Competitor technical base</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">One line each: what the substrate buys and what it locks out.</p>
-<table class="risk-table">
-<thead><tr><th>Product</th><th>Substrate choice</th><th>What it secures</th><th>What it forecloses</th></tr></thead>
-<tbody>
-<tr><td><strong>Reflect (Open)</strong></td><td>Local Markdown folder, rebuildable SQLite index, AI on your own key</td><td>Data ownership, zero configuration, readable by CLI and agents</td><td>Plugin ecosystem, structured queries, native Windows or Android</td></tr>
-<tr><td><strong>Reflect (Classic)</strong></td><td>Cloud with client-side XChaCha20-Poly1305 (third-party review)</td><td>The privacy story, out-of-the-box multi-device sync</td><td>Server-side search and collaboration, cost scale effects</td></tr>
-<tr><td><strong>Obsidian</strong></td><td>Local Markdown plus community plugins (third-party: 4,350+ plugins, 5.52M monthly actives)</td><td>Portability, extensibility, free</td><td>Working out of the box (you build everything)</td></tr>
-<tr><td><strong>Capacities</strong></td><td>Cloud typed objects, all built in, no plugins</td><td>Consistency out of the box, object model</td><td>Privacy narrative, long-tail extension</td></tr>
-<tr><td><strong>Tana</strong></td><td>Cloud supertags plus a query language</td><td>Workflow freedom</td><td>Steepest learning curve</td></tr>
-<tr><td><strong>Craft.do</strong></td><td>Cloud document blocks plus templates</td><td>Layout and collaboration</td><td>Data ownership, systematic thinking</td></tr>
-</tbody>
-</table>
-<p class="section-intro"><strong>[inference] Moat conclusion</strong>: Reflect's substrate choice trades ecosystem for the first minute. It bets most people do not want to build a system; the price is that it can never deepen a moat through ecosystem - local Markdown is common ground that anyone can stand on.</p>
+  <p class="section-intro">Comparing technical bases is not about whose model is stronger, but who turns an unstable input into a stable output.</p><ul><li><strong>Gamma</strong>: multi-model routing (Claude / ChatGPT + DALL-E / Gemini / Flux / Recraft / Playground / Ideogram / Luma / Leonardo, per the FAQ) plus in-house orchestration, templates and a card layout engine, plus format round-tripping. The seam is model rotation: every new model means another round of prompt and cost tuning.</li><li><strong>Canva</strong>: the design engine is the base; generative models fill gaps; strength is the asset library and collaboration.</li><li><strong>Beautiful.ai</strong>: Smart Slides is a rule system constraining content into layouts that cannot break - stable, not free.</li><li><strong>Copilot</strong>: capability lives in the Office file model and tenant permissions - compliant by construction, rarely striking.</li></ul><p>[inferred] The moat is not parameter count; it is the engineering that keeps one piece of content coherent across four formats, which comes from templates and a rendering pipeline, not from model generations.</p>
 </section>
 
 <section id="s18">
   <div class="section-head">
     <span class="num">18</span>
-    <h3>Transferable opportunities</h3>
+    <h3>Transferable opportunities (my judgement)</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Three, all my judgement rather than its roadmap:</p>
-<p class="section-intro"><strong>(my judgement) One: make opens-into-today the default memory layer for agents.</strong> The CLI already exists (reflect today, search, show). Freeze the output contract of those three commands so any agent can read today, search the past, and fetch one note; the notebook then becomes infrastructure instead of an app. It is the only ground Obsidian is not already standing on.</p>
-<p class="section-intro"><strong>(my judgement) Two: give non-Apple users a stated entry.</strong> Hands-on (RanBing) was blocked by not owning a Mac, yet Open is essentially a folder of Markdown, and a web app over a local directory runs on Windows today. What is missing is not capability but one sentence about how far Windows is supported.</p>
-<p class="section-intro"><strong>(my judgement) Three: turn built-in prompts into kits.</strong> It ships a fixed list of prompts (meeting takeaways, action items, rewriting, summaries) whose value is being pre-written. Make it three kits - meetings, interviews, retros - plus a what to write today suggestion, and AI moves from optional to default.</p>
+  <p class="section-intro">Three directions ordered by investment, each with a why-you line.</p><ol><li><strong>A Chinese and local-scenario layout layer</strong> (lightest): Chinese typesetting rules and the layouts used in government, state-owned and education settings as a callable template pack on top of tools like Gamma. Why: these platforms are English-first, so the localisation gap is where premium pricing lives.</li><li><strong>Judgement stations as a reviewable process</strong> (most valuable): the task is already split into confirmation points but has no trace, approval or rollback. Enterprises buy who changed what at which step; build that and the tool becomes a compliance channel.</li><li><strong>Atomic capability as a socket</strong> (heaviest): outline, layout, imagery and multilingual as callable pieces embedded through API, connectors or agents into other workflows - the road Gamma wants is the position someone else can take first.</li></ol><p>Lightest? The first. Most valuable? The second. Hardest to catch up with? The third.</p>
 </section>
 
 <section id="s19">
@@ -997,35 +970,28 @@
     <h3>Traffic and monetisation</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Pricing facts first: the pricing block on the site says <strong>one plan one price</strong>, $10; a third-party check in 2026-10 lists $10/month billed annually with <strong>no free tier</strong>. In Reflect Open the Mac app is free and iPhone/iPad needs a subscription, with local pricing only on the App Store. AI carries no margin: bring your own key, and the site says AI usage is billed separately by your provider.</p>
-<p class="section-intro">The three questions:</p>
-<table class="risk-table">
-<thead><tr><th>Question</th><th>Answer</th><th>Basis</th></tr></thead>
-<tbody>
-<tr><td><strong>Who pays</strong></td><td>Apple-ecosystem individuals, not company procurement</td><td>Mac and iPhone/iPad only; no seats, no team plan, no invoicing story</td></tr>
-<tr><td><strong>Why they pay</strong></td><td>For not having to think, and for encryption or local files - not for features</td><td>Top positive words: speed (13), minimalist interface (6); top negative: price (2), syncing (2)</td></tr>
-<tr><td><strong>How long they keep paying</strong></td><td>It wobbles the moment someone asks how is this different from Obsidian</td><td>Hands-on (RanBing): would not stay past the 14-day charge, felt no different from Obsidian</td></tr>
-</tbody>
-</table>
-<p class="section-intro"><strong>Traffic structure [inference]</strong>: four Product Hunt launches and a wall of tweets are the past tense. The new variable in 2026 is GitHub (MIT, Releases, CLI), which moves acquisition from note hobbyist communities to developer communities - smaller, but far easier to pull into agent scenarios. No public data on that chain yet, so it stays an inference.</p>
+  <p class="section-intro">Whose budget, for how long, and why you - in one pass.</p><p><strong>Whose budget</strong>: money that used to go to designers, deck agencies and content teams, essentially replacing the labour of making an idea look good; on the enterprise side, it replaces scattered layout and asset purchasing.</p><p><strong>For how long</strong>: the window is narrowing. General models are turning generate a presentable draft into a baseline, so the remaining premium has to come from taste standards, scenario density and process traceability. Its own published numbers ($100M ARR, 70M+ users, 30M gammas a month) say the window is open today - and the bigger the numbers, the more clearly the capability is becoming ubiquitous.</p><p><strong>Why you</strong>: four layers - template and scenario density, multi-format output surface, multi-model routing that lifts the quality ceiling, and the search long tail of public work. The weakest beam is the early quota wall: asking for 20 items produced 10, so the bill arrives before the user has confirmed fit.</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://www.producthunt.com/products/reflect-notes" target="_blank" rel="noopener">Product Hunt product page (4.8 from 45 reviews, 1.2K followers, four launches, Similar Products)</a></li>
-    <li><a href="https://www.producthunt.com/products/reflect-notes/reviews" target="_blank" rel="noopener">Product Hunt review text (8 full reviews; zero 1-2 star reviews captured)</a></li>
-    <li><a href="https://reflect.app/" target="_blank" rel="noopener">Homepage (Reflect Open, one plan one price $10, Wall of love)</a></li>
-    <li><a href="https://github.com/team-reflect/reflect-open" target="_blank" rel="noopener">GitHub repository (MIT, Releases)</a></li>
-    <li><a href="https://github.com/team-reflect/reflect-open/blob/master/README.md" target="_blank" rel="noopener">GitHub README (features, CLI, optional AI with four key providers, iCloud/Git sync)</a></li>
-    <li><a href="https://github.com/team-reflect/reflect-open/blob/master/docs/privacy.md" target="_blank" rel="noopener">Privacy notes (private flag and external service boundary)</a></li>
-    <li><a href="https://github.com/team-reflect/reflect-open/blob/master/docs/cli.md" target="_blank" rel="noopener">CLI docs (reflect today / search / show)</a></li>
-    <li><a href="https://github.com/team-reflect/reflect-open/releases" target="_blank" rel="noopener">Releases (Mac distribution)</a></li>
-    <li><a href="https://www.g2.com/products/reflect-notes/reviews" target="_blank" rel="noopener">G2 reviews page (capture failed, zero rows, listed as an entry point only, used for no conclusion)</a></li>
-    <li><a href="https://toolradar.com/tools/reflect/pricing" target="_blank" rel="noopener">Third-party pricing check (2026-10, $10/month, no free tier)</a></li>
-    <li><a href="https://techyorker.com/products/reflect/pricing/" target="_blank" rel="noopener">Third-party pricing recap ($10/month billed annually, no free tier)</a></li>
-    <li><a href="https://rottenwifi.com/services/reflect/" target="_blank" rel="noopener">Third-party technical write-up (local Markdown folder with a rebuildable SQLite index, own API key)</a></li>
-    <li><a href="https://www.university-365.com/post/reflect-reflect-notes-end-to-end-encrypted-networked-note-taking-with-an-ai-layer-scored-5-3-on" target="_blank" rel="noopener">Third-party encryption review (XChaCha20-Poly1305, client-side)</a></li>
+    <li><a href="https://gamma.app/zh-cn" target="_blank" rel="noopener">Site home (visual storytelling positioning, agentic model routing, PPT/PDF import and export, 25+ connectors, five output types, footer (c) 2026 Gamma Tech, Inc.)</a></li>
+    <li><a href="https://gamma.app/pricing" target="_blank" rel="noopener">Pricing page (Free 400 credits, Plus / Pro / Ultra tiers and credit allowances, slide caps, custom domains; the page itself returns 403 to direct requests, so tiers and amounts come from its public summary)</a></li>
+    <li><a href="https://help.gamma.app/" target="_blank" rel="noopener">Help centre (credits, export, workspace and brand theme documentation)</a></li>
+    <li><a href="https://gamma.app/docs/The-Lorimer-Ventures-Builder-List-gvwjmcduhtbewck" target="_blank" rel="noopener">Official gamma document with Gamma's own numbers ($100M+ ARR, profitable since 2023, 70M+ users, 30M gammas a month, $68M Series B at $2.1B led by a16z, fewer than 50 people; attributed to Grant Lee, 2025-11-10)</a></li>
+    <li><a href="https://www.producthunt.com/products/gamma-3" target="_blank" rel="noopener">Product Hunt product page (scrape failed: 403 on direct request, browser backend would not start; no rating or review is cited)</a></li>
+    <li><a href="https://www.producthunt.com/products/gamma-3/reviews" target="_blank" rel="noopener">Product Hunt reviews (same failure; local record in gamma-3-评论.md)</a></li>
+    <li><a href="https://www.g2.com/products/gamma-3/reviews" target="_blank" rel="noopener">G2 product page (scrape failed; local record in gamma-3-G2评论.md)</a></li>
+    <li><a href="https://static.gamma.app/images/gamma-banner-8d71c455.png" target="_blank" rel="noopener">Shot 1 source: official site banner asset</a></li>
+    <li><a href="https://static.gamma.app/images/homepage/hero-slide-1.webp" target="_blank" rel="noopener">Shots 2, 3, 6 source: homepage hero frames</a></li>
+    <li><a href="https://static.gamma.app/images/homepage/ai-generated-images-085cdd63.webp" target="_blank" rel="noopener">Shot 4 source: homepage AI image scenario artwork</a></li>
+    <li><a href="https://static.gamma.app/images/homepage/social-media-visuals-689d0888.webp" target="_blank" rel="noopener">Shot 5 source: homepage social visual artwork</a></li>
+    <li><a href="https://www.canva.com/magic-studio/" target="_blank" rel="noopener">Competitor Canva Magic Studio</a></li>
+    <li><a href="https://www.beautiful.ai/" target="_blank" rel="noopener">Competitor Beautiful.ai (Smart Slides)</a></li>
+    <li><a href="https://www.microsoft.com/microsoft-365/copilot" target="_blank" rel="noopener">Competitor Microsoft 365 Copilot (PowerPoint generation)</a></li>
+    <li><a href="https://www.aippt.cn/" target="_blank" rel="noopener">Competitor AiPPT (Chinese, topic to deck)</a></li>
+    <li><a href="https://gamma.app/zh-cn" target="_blank" rel="noopener">Hand test record (2026-11-23, 20 minutes, raw six-dimension sheet; local 实测.md)</a></li>
   </ul>
 </section>
 

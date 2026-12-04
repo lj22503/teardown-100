@@ -40,9 +40,16 @@ def dir_of(r):
     return "%03d-%s" % (int(r["no"]), r["slug"])
 
 
+def report_path(dir_path):
+    """返回该目录下的中文报告路径（兼容新旧命名）"""
+    import glob as _g
+    hits = sorted(_g.glob(os.path.join(dir_path, "teardown-zh*.html")))
+    return hits[0] if hits else None
+
+
 def done(r):
     d = os.path.join(ROOT, dir_of(r))
-    return os.path.exists(os.path.join(d, "teardown-zh.html"))
+    return report_path(d) is not None
 
 
 def load_skipped():

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>产品拆解 · Gamma — Principal PM 深度分析</title>
+<title>产品拆解 · HyNote AI — Principal PM 深度分析</title>
 <!--
   Product Teardown Report Template · Product Teardown Skill
   - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
@@ -330,8 +330,8 @@
 
 <div class="report-tools" role="toolbar" aria-label="报告工具栏">
   <div class="lang-tools" role="group" aria-label="语言切换">
-    <a href="teardown-en.html" class="lang-btn " aria-label="英文版本">EN</a>
-    <a href="teardown-zh.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+    <a href="teardown-en-hynote-ai.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-hynote-ai.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
   </div>
   <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
   <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
@@ -344,20 +344,20 @@
 <div class="meta-strip">
   <span>产品拆解 · Principal PM 分析</span>
   <span class="dot"></span>
-  <span>生成于 2026-11-24</span>
+  <span>生成于 2026-11-13</span>
   <span class="dot"></span>
-  <span>产品：Gamma</span>
+  <span>产品：HyNote AI</span>
 </div>
 
-<h1>Gamma<span class="tag">它卖的不是 PPT，是「一段想法直接变成能给人看的东西」——把审美做成工作流，把人类判断嵌进管道。</span></h1>
+<h1>HyNote AI<span class="tag">永远不要再做笔记了——它把「整理」拿走，只留下「喂素材」这一个动作</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">品类</div><div class="value">AI 演示文稿 / 视觉叙事平台（ai-presentation · docs-decks-sites）</div></div>
-  <div class="cell"><div class="label">用户规模</div><div class="value">两个口径并存，都按原文写：官网首页自述「超过 1 亿用户的社区」；Gamma 自家文档页引用创始人 Grant Lee 2025-11-10 的数字——全球 7000 万以上用户、每月新建约 3000 万个 gamma（每天 100 万以上）。同一页还写着 ARR 超过 1 亿美元、2023 年起盈利、账上现金多于累计融资、团队不到 50 人、6800 万美元 B 轮由 a16z 领投、估值 21 亿美元。官网数字更高，属营销口径，本卡不做换算。</div></div>
-  <div class="cell"><div class="label">商业模式</div><div class="value">Freemium + 积分制订阅：Free、Plus、Pro、Ultra 四档（个人），企业/商业版按席位定制；积分（credits）是通用计价单位。</div></div>
-  <div class="cell"><div class="label">阶段</div><div class="value">规模化成熟期：付费墙完整（免费 / Plus / Pro / Ultra / 企业定制），模型外采、产品自研，团队不到 50 人即做到 1 亿美元 ARR 量级（据其公开自述），说明增长不靠堆人，靠模板密度与分发。</div></div>
+  <div class="cell"><div class="label">品类</div><div class="value">AI 笔记 / 会议转录</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官网自述 1M+ 用户、2,000+ 团队（未见第三方核实）；可核实的是 Product Hunt 4.8 分 / 39 条评论、1.7K 关注、六次发布记录</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">免费档引流 + 四档订阅（Pro / Plus / Unlimited / Teams）+ 两款硬件；主要卖额度（转写分钟与作品数）</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成长期前期：2024 年上线，2025-02 起在 Product Hunt 反复上新（共六次），2026-08 推出主打本地转写的 Mac 版；同一 App Store ID 下换过三次名字（AI Notebook → AI Note Taker → HyNote）</div></div>
 </div>
 
 <nav class="toc">
@@ -383,53 +383,53 @@
     <li><a href="#s15">15. 终局判断</a></li>
       <li><a href="#s16">16. 对标竞品地图</a></li>
     <li><a href="#s17">17. 竞品技术底座</a></li>
-    <li><a href="#s18">18. 可迁移的机会（我的判断）</a></li>
+    <li><a href="#s18">18. 可迁移的机会</a></li>
     <li><a href="#s19">19. 流量与变现拆解</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>前提假设：</strong> 已知（有来源）：官网定位与能力清单、定价档位与积分额度、模型来源清单、规模与融资自述、以及 2026-11-23 的 20 分钟实测。推断（我的判断，标 [推断]）：模板同质化会稀释溢价；企业采购的决策点在合规与留痕而非生成质量；中文场景是本地化缺口。缺口（本次没拿到）：Product Hunt 与 G2 两个评论源全部失败，没有任何第三方评分与原话；定价页本身被 Cloudflare 403，价格取自官网定价页的公开摘要而非逐行读取；TTV、中文排版效果、API 实测均未测。
+  <strong>前提假设：</strong> 已知：官网功能清单与五档定价原价、PH 评分与评论原文、六次发布记录、App Store 与 Google Play 商店条目、官网 MCP 入口。推断（已标 [推断]）：付费转化率、硬件营收占比、免费工具箱的流量结构、竞品定价。未测：T2 矛盾材料边界——实测（燃冰）判定它不做判断类工作，本报告不给结论。另：星标与护城河分均为我的评分，不是测量。
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM 判断</div>
-    <h2>它把「审美」做成了流水线，把「判断」留成了人工节点——墙不在生成，在场景与模板的密度。</h2>
-    <div class="sub">它不是一次 prompt 出一份稿，而是把任务拆成多个节点，每个节点都让人确认一次；模型是外采的，产品能力长在编排与模板上。所以它的威胁不是模型被追平，而是「审美」这件事被通用工具变成默认值。</div>
+    <h2>它把「输入」做到极宽、把「洞察」留白：好卖、好用，但护城河很薄。</h2>
+    <div class="sub">HyNote 用八种输入（录音、音视频、PDF、图片 OCR、YouTube、网页、电话、Apple Watch）把「素材」这件事吃干，再用 30+ 模板把素材压成能用的笔记；实测（燃冰）主链路 1 分钟出可用结果、2 分钟上手、导航一眼看懂。问题在于它卖的能力——转写、摘要、模板——都由模型供给，自己的差异只剩「入口多」，而入口多意味着 AI 账单随规模线性上涨。</div>
   </div>
   <div class="stars">
-    <div class="row"></div>
-    <div class="label">— / 5 · 战略强度</div>
+    <div class="row">★★★☆☆</div>
+    <div class="label">3.5 / 5 · 战略强度</div>
   </div>
 </section>
 
 <div class="tldr">
   <div class="kicker">如果你只看三件事 —</div>
   <ul>
-    <li><strong>审美是它唯一不可替代的东西</strong> — 实测第一感受不是「能生成」，是「它很好看」：内置的场景与版式把下限抬起来了，原来要么花钱找设计师、要么自己做得很难看。</li>
-    <li><strong>门槛在设计工作流，不在模型</strong> — 模型是 Claude、ChatGPT + DALL·E、Gemini、Flux 等外采组件（官网 FAQ 自述）；它自己的资产是流程编排、模板与交互，这才是别人难追的部分。</li>
-    <li><strong>最脆的那根梁：配额刹车与中文场景</strong> — 实测生成 20 张只落 10 张，直接被推去付费——付费墙立得早，口碑风险也在这儿；另外英文优先的模板与排版，中文场景要自己补。</li>
+    <li><strong>入口极宽</strong> — 八种输入一个盒子，Apple Watch 都能录；实测（燃冰）主链路 1 分钟出可用结果，流程不用想。</li>
+    <li><strong>AI 在主干上，不在旁边</strong> — 不做 AI，转录出来的一万字没人看。所以它是 embedded，不是 optional——这一点和自带 key 的笔记产品正好相反。</li>
+    <li><strong>护城河是薄的</strong> — 转写与摘要是可替换的模型能力，模板是工程量；成本却随成功上升。这就是实测（燃冰）那句「好但没护城河」的结构性原因。</li>
   </ul>
 </div>
 
 <!-- KEY SIGNALS -->
 <section id="metrics" class="numbers">
-  <div class="num-card">
+<div class="num-card">
     <div class="label">价值到达时间</div>
-    <div class="big">未测</div>
-    <div class="desc">实测只记流程（看懂场景 → 进工作台 → 对话下单 → 出初稿 → 改到能发），未计时，不换算成分钟</div>
+    <div class="big">1 <small>分钟</small></div>
+    <div class="desc">实测（燃冰）：主链路 1 分钟出可用结果，上手 2 分钟、不用读教程；前置只有选择 Google 或 Apple 登录</div>
   </div>
   <div class="num-card">
-    <div class="label">免费额度</div>
-    <div class="big">400<small> 积分（注册即赠）</small></div>
-    <div class="desc">定价页摘要：Free $0 含 400 积分、单次最多 10 页；Plus US$9/月（年缴 108）1,500 积分/月、100 页</div>
+    <div class="label">核心循环频次 [推断]</div>
+    <div class="big">按素材</div>
+    <div class="desc">推断依据：没有「今日」这种日历锚点，触发来自会议、视频、PDF 等素材；一周多次，数随工作密度波动</div>
   </div>
   <div class="num-card">
-    <div class="label">护城河评分</div>
-    <div class="big">6<small>/10</small></div>
-    <div class="desc">我的评分，不是测量；扣分在模型外采、模板同质化与中文场景</div>
+    <div class="label">护城河评分 [我的评分]</div>
+    <div class="big">3<small>/10</small></div>
+    <div class="desc">交互 6、数据归属 2、AI 3、生态 3、迁移成本 2，加权 3。主观评分，不是测量</div>
   </div>
 </section>
 
@@ -443,17 +443,17 @@
   <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">Gamma 是一个「输入一段想法、输出可对外发布的成品」的平台：演示、文档、网站、社媒图文、图片都能出，导入导出支持 PPTX / PDF / PNG / Google 幻灯片，另有 25+ 连接器与公共 API。</div>
+      <div class="quote">HyNote AI 是一款 AI 笔记与转录应用：把会议录音、音视频文件、PDF、图片、YouTube、网页、电话与 Apple Watch 八种素材导进来，用抽象式摘要与 30+ 专业模板产出可检索、可对话的笔记。官网自述 1M+ 用户 / 2,000+ 团队，定价从 $0 到 $24.99/月，另有 Teams 席位与两款硬件。</div>
       <h4>核心用户承诺</h4>
-      <p>别再为「做得好看」这件事付费给设计师或熬夜排版——把想法说清楚，剩下的交给它的场景与工作流。</p>
+      <p>官网首屏原话：Never take notes again；2026-08 Mac 版发布语：Free local transcription that is 100% Private。</p>
     </div>
     <div class="info-card">
       <h4>品类 & 定位</h4>
-      <p>它站的位置是「视觉叙事」，不是「幻灯片」。这个类别命名很关键：一旦承认自己只是 PPT 工具，就要和 Office 装机量、和几十块一年的国产工具比价；说自己是「视觉叙事平台」，比价对象就变成设计师工时、外包报价和内容团队的人头。</p>
+      <p>它站在两排货架中间：左边是会议转录（Granola、Voicenotes、Jamie、Otter），右边是多模态知识库（NotebookLM 一类）。[推断] 它真正抢的是「只想开一个 App 把所有素材丢进去」的那一瞬间，不是某个具体功能。</p>
       <h4 style="margin-top:14px;">前提假设</h4>
       <ul>
-        <li>[推断] 模板密度越高，「好看」的边际溢价越低，最终要靠品牌定制与流程留痕守住价格——无数据支撑，仅有结构推理。</li>
-        <li>[推断] 企业版真正的决策点是 SSO、SOC 2、数据控制与留痕，而不是生成质量——依据是官网把这几项单独列为企业能力，未做访谈验证。</li>
+        <li>[推断] 用户规模：1M+ 与 2,000+ Teams 均为官网自述，未见第三方核实；PH 4.8 / 39 条与 1.7K 关注是唯一可核实的公开社会证明。</li>
+        <li>[推断] 硬件收入：实测（燃冰）观察到官网 AI Devices 入口下有两款设备（录音设备、电子墨水笔记本），价格与销量官网未披露、本次未采集，故不写占比。</li>
       </ul>
     </div>
   </div>
@@ -468,12 +468,12 @@
   </div>
   <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://static.gamma.app/images/gamma-banner-8d71c455.png" alt="Gamma 官网横幅（取自 gamma.app 官方静态资源 static.gamma.app）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>Gamma 官网横幅（取自 gamma.app 官方静态资源 static.gamma.app）</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-1.webp" alt="首页 hero 轮播第 1 帧：一段话 → 一套成套的视觉" loading="lazy"/><figcaption><span class="fig-num">图 02</span>首页 hero 轮播第 1 帧：一段话 → 一套成套的视觉</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-4.webp" alt="首页 hero 轮播第 4 帧：同一份内容的不同形态" loading="lazy"/><figcaption><span class="fig-num">图 03</span>首页 hero 轮播第 4 帧：同一份内容的不同形态</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/ai-generated-images-085cdd63.webp" alt="AI 生成图像的场景展示（官网首页配图）" loading="lazy"/><figcaption><span class="fig-num">图 04</span>AI 生成图像的场景展示（官网首页配图）</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/social-media-visuals-689d0888.webp" alt="社媒视觉场景展示（官网首页配图）" loading="lazy"/><figcaption><span class="fig-num">图 05</span>社媒视觉场景展示（官网首页配图）</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-10.webp" alt="首页 hero 轮播第 10 帧：多场景批量产出" loading="lazy"/><figcaption><span class="fig-num">图 06</span>首页 hero 轮播第 10 帧：多场景批量产出</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/el-79U98qjVBYuVm43VjtWpbtSOEcItbQzjdWgNsZLx-fwY06E1qLcuBzszAocaiw6uS9uDs8jQRScmDnWCOfA=w1600-h900" alt="商店首图：Never take notes again.（官方一句话定位，与实测（燃冰）的定位判断一致）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>商店首图：Never take notes again.（官方一句话定位，与实测（燃冰）的定位判断一致）</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/2s2FSS0tt-m214GhISNF5p84-j_crwOhawZ7ByDYNDuHWW0UIAM5SXA0MpPCbXdQma2yzSCIIas29Eq_dwQ0sQ=w1600-h900" alt="内容详情页：Audio、Image、YouTube Video 混装在一份笔记里——输入广度就是它的卖点" loading="lazy"/><figcaption><span class="fig-num">图 02</span>内容详情页：Audio、Image、YouTube Video 混装在一份笔记里——输入广度就是它的卖点</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/JzgCFA8iNoACs4REQl_HdPIqpcy3pBJNsCOT5F2xY75LGHSAv3ZPddQOQHURIbt3bjXjMUX3E45AzcFCgKXu6o4=w1600-h900" alt="Meeting Record：现场录音 + 实时转写 + 说话人标注，会后原地出纪要" loading="lazy"/><figcaption><span class="fig-num">图 03</span>Meeting Record：现场录音 + 实时转写 + 说话人标注，会后原地出纪要</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/9FRZqi14LnE0l-2yewHswfM6RHtBVuMgtfu8xdnKmKoVA5nDoi3Oa55gqO3wIpTSKppA2TuExuZbycWOsImU-FM=w1600-h900" alt="Customize Note Templates：30+ 模板把「怎么写」变成「选哪个」" loading="lazy"/><figcaption><span class="fig-num">图 04</span>Customize Note Templates：30+ 模板把「怎么写」变成「选哪个」</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/HJXkryQZ-QyWYP_Jam3NYKk81HsE2a8uQGL5TJlcsdwqyr0AS1BAV0I-hqiMzvtPx_LrUp6la1nPPHm0puSc6g=w1600-h900" alt="Note Assistant：对着自己的素材提问，笔记变成可对话的库" loading="lazy"/><figcaption><span class="fig-num">图 05</span>Note Assistant：对着自己的素材提问，笔记变成可对话的库</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/Z9NKuEMx3YZirLH0dFAxZSt4jGEMBUyIRCn1W8KFc2P_mf02z8pqrfjCYEXlBvHC4Cgc7o8bRqpVFTsI657HMw=w1600-h900" alt="AI-Powered Second Brain：官方对自身定位的最后一层包装" loading="lazy"/><figcaption><span class="fig-num">图 06</span>AI-Powered Second Brain：官方对自身定位的最后一层包装</figcaption></figure>
   </div>
 </section>
 
@@ -488,31 +488,31 @@
     <div class="info-card">
       <h4>主要用户分层</h4>
       <ul>
-        <li><strong>咨询 / 顾问</strong> — 一周三份提案、每份都要好看且不能撞模板；实测点名的第一类人。它们买的是「表达速度 + 专业观感」。</li>
-        <li><strong>产品与营销</strong> — 同一份内容要同时变演示、落地页、社媒图文；实测点名的第二、三类人，买的是「一次输入多形态输出」。</li>
-        <li><strong>教育与内部汇报</strong> — 课件、培训材料、季度汇报；官网把教育、销售、创业 pitch 都列成场景，这一层对价格敏感但用量稳定。</li>
+        <li><strong>会议密集的职场人</strong> — PM、销售、咨询：一天三场会，靠纪要跟进而非回听录音，要的是「扫一眼就能行动」。</li>
+        <li><strong>学生与研究者</strong> — 把 PDF、讲义、YouTube 讲座、白板照片混在一起整理，要的是结构化笔记与复习材料（闪卡、思维导图、康奈尔笔记都是现成的模板）。</li>
+        <li><strong>做内容输出的人</strong> — 实测（燃冰）判断：真正的主力不是收藏癖，而是「面向流量做输出」的人——素材进来，很快要变成一条帖子、一份稿子。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>触发 & 场景</h4>
-      <p><strong>触发时刻：</strong> 明天要讲、今天还没稿</p>
-      <p><strong>使用频次：</strong> 事件驱动但高频：周会、提案、季度汇报，每月 2 到 8 次（按场景类型估）</p>
-      <p><strong>使用场景：</strong> 桌面端为主（浏览器内工作台），产出常回流到 PPT / 邮件 / 微信 / 官网</p>
+      <p><strong>触发时刻：</strong> 会议刚结束 / 看完一条长视频 / 收到一份 PDF 要先读完再回</p>
+      <p><strong>使用频次：</strong> 每周多次（按素材流，不按日历）</p>
+      <p><strong>使用场景：</strong> 手机端录制 + 桌面端整理 + Apple Watch 随手记；官网称跨 web、iPhone、Android、iPad、Apple Watch、Chrome 实时同步。</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
     <div class="jtbd-row">
       <div class="who">功能层</div>
-      <div class="job">把想法变成一份能直接发出去的成品 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+      <div class="job">把形态各异的素材（录音、视频、PDF、截图、链接）压成一份能扫、能搜、能对话的结构化笔记，省掉「听一遍 + 抄一遍」。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">情感层</div>
-      <div class="job">不再担心「做得难看」丢面子 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+      <div class="job">不想事后回听两小时录音，也不想在会议里因为低头记笔记而错过现场。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">社交层</div>
-      <div class="job">被看成表达专业、审美在线的人 <br><em>"我想要别人把我看成 ___。"</em></div>
+      <div class="job">散会十分钟内能发纪要、能说清行动项，看起来比同事更靠得住。 <br><em>"我想要别人把我看成 ___。"</em></div>
     </div>
   </div>
 </section>
@@ -529,50 +529,50 @@
   <div class="loop">
     <div class="loop-step">
       <div class="kicker">触发 · Trigger</div>
-      <div class="what">要讲</div>
-      <div class="why">有一个必须对外表达的场合——汇报、提案、路演、课程</div>
+      <div class="what">有素材要消化</div>
+      <div class="why">会议、视频、PDF、网页链接——它不要求你「打开 App 写点什么」，只要求你「丢东西进来」。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">行动 · Action</div>
-      <div class="what">说清楚 + 点确认</div>
-      <div class="why">描述需求 → 选场景与风格 → 大纲 → 布局 → 逐节点确认或改写 → 导出/发布</div>
+      <div class="what">导入或录制</div>
+      <div class="why">录音、上传、粘链接、拍图；AI 自动转写并按模板结构化。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">奖赏 · Reward</div>
-      <div class="what">能发的东西</div>
-      <div class="why">一份可以直接投屏、可以直接发链接的成品，而不是半成品草稿</div>
+      <div class="what">拿到一份能扫的笔记</div>
+      <div class="why">摘要、要点、行动项自动分组（PH 官方回复确认行动项、决策、下一步会被识别并分段）。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">回访 · Return</div>
-      <div class="what">沉淀</div>
-      <div class="why">品牌主题、模板、历史项目留在工作区里，下次从「上次那套」开始，切换成本反过来变成留人理由</div>
+      <div class="what">下次又有素材</div>
+      <div class="why">产出越多，越倾向下次还丢给它；这是「素材流」型回访，不是「日记」型回访。</div>
     </div>
   </div>
-  <div class="loop-note">"它教的不是工具，是「一份好稿长什么样」的判断标准——用久了会被它的审美驯化。"</div>
+  <div class="loop-note">"它教用户的不是记笔记，是「别自己整理」——把整理交给模型，用户只负责采集。"</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>获取循环</h4>
-      <p>模板与场景页吃搜索长尾（「XX 主题 演示」直接落到成品模板）→ 生成的作品带出处 → 看的人问「这用什么做的」→ 回流成新用户。</p>
+      <p>PH 六次发布（2025-02-27 至 2026-08-20，Apple Watch 那次互动最高 63 / 313）+ 几十个 Free Tools 单点落地页做搜索长尾 [推断] + App Store / Google Play 双端自然量 + 官网 MCP 入口吸引开发者。</p>
     </div>
     <div class="info-card">
       <h4>激活 · Aha 时刻</h4>
-      <p>第一次看到生成结果不是「AI 味排版」，是真的能上会——实测的第一反应就是「它很好看」。</p>
+      <p>实测（燃冰）：把外部看到的东西一键变成自己的 inbox——转录即入库，比同类更贴合当下「先收再想」的习惯。</p>
     </div>
     <div class="info-card">
       <h4>留存驱动</h4>
       <ul>
-        <li>品牌主题与工作区资产沉淀</li>
-        <li>场景库越用越熟，换工具要重学</li>
-        <li>导出回 PPTX 的习惯被满足——不锁死格式，反而降低了心理防线</li>
+        <li>素材流本身：会议、课程、视频每周都有，一有素材就回访。</li>
+        <li>额度账本：转写分钟与作品额度是可感知的进度条，用得快的人为「别断」而续订。</li>
+        <li>跨设备铺设：Apple Watch + 手机 + 桌面 + Chrome，多点接触让人难以彻底卸载。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>裂变 / 网络效应</h4>
-      <p>弱社交裂变、强作品外溢：生成物本身是广告位，但产品没有把「分享即拉新」做成显式机制（免费版保留品牌标识，是唯一强制的曝光）。</p>
+      <p>弱。产品内没有协作邀请与分享页，传播靠会议纪要外发（导出的笔记链接/文件）与 PH、App Store 的自然曝光；PH 评论里看不到「我拉了同事进来」这类话。</p>
     </div>
   </div>
 </section>
@@ -587,31 +587,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">对话式生成</span><div class="desc">入口：说一句需求，它给大纲与初稿；实测评价是「对话框有场景化引导，对新手有帮助」</div></div>
-    <div class="surface"><span class="name">卡片编辑</span><div class="desc">主工作台：智能布局与自由编辑可切换，颗粒度由人决定</div></div>
-    <div class="surface"><span class="name">品牌与主题</span><div class="desc">Pro 起：自定义品牌、字体配色统一，保证「像我公司做的」</div></div>
-    <div class="surface"><span class="name">多形态输出</span><div class="desc">同一份内容切演示 / 文档 / 网站 / 社媒 / 图片，官网把这条路写成核心卖点</div></div>
-    <div class="surface"><span class="name">导入导出与连接器</span><div class="desc">PDF、PPTX 导入无损还原，导出 PPTX / PDF / PNG / Google 幻灯片；25+ 连接器接既有素材源</div></div>
-    <div class="surface"><span class="name">发布与分享</span><div class="desc">自定义域名（Pro 10 个、Ultra 100 个）+ 分析面板，产出可以直接当网站上线</div></div>
+    <div class="surface"><span class="name">首页 / Inbox</span><div class="desc">打开就是「丢东西进来」的入口：八种输入摆在一屏，不用先建文件夹。</div></div>
+    <div class="surface"><span class="name">笔记详情页</span><div class="desc">转录、摘要、要点、行动项与模板分行呈现，下面接 Note Assistant。</div></div>
+    <div class="surface"><span class="name">录制页（Meeting Record）</span><div class="desc">现场录音 + 实时转写 + 说话人标注，会后原地生成纪要。</div></div>
+    <div class="surface"><span class="name">模板选择页（Customize Note Templates）</span><div class="desc">30+ 专业模板：SWOT、面试、学习笔记、跟进邮件——把「怎么写」变成「选哪个」。</div></div>
+    <div class="surface"><span class="name">Free Tools 工具箱</span><div class="desc">几十个单点工具（YouTube 摘要、闪卡、思维导图、康奈尔笔记、OCR…），既是 SEO 面也是付费漏斗的前端。</div></div>
+    <div class="surface"><span class="name">AI Devices</span><div class="desc">硬件入口（录音设备、电子墨水笔记本）；实测（燃冰）判断这是它真正收钱的另一条腿。</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
   <div class="entity-row">
-    <span class="entity">Gamma（一份作品，可当演示/文档/站点）</span>
-    <span class="entity">卡片（card，最小内容单元，可拖动重排）</span>
-    <span class="entity">主题 / 品牌（theme，统一视觉的容器）</span>
-    <span class="entity">积分（credits，AI 动作的计价单位）</span>
-    <span class="entity">工作区（workspace，团队资产与权限的边界）</span>
+    <span class="entity">Note（一篇笔记，含转录与摘要）</span>
+    <span class="entity">Transcript（带时间戳与说话人的原文）</span>
+    <span class="entity">Template（30+ 结构化模板）</span>
+    <span class="entity">Source / 素材（录音、文件、链接、图片）</span>
+    <span class="entity">Workspace / Team（席位与团队模板）</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>信息架构逻辑</h4>
-      <p>信息架构是「作品为中心」而不是「功能为中心」：一个 gamma 既是文档也是演示也是站点，形态在导出时才决定。这种「先内容后形态」的顺序，是它和传统 PPT 工具最大的结构差异——后者一上来就让你选版式。</p>
+      <p>它的轴既不是时间也不是文件夹，是「素材」：进来先变成 Source，再变成 Note，再被模板压成结构。所以首页不是空白页而是收件口——这和以「今天」为轴的日记型产品是两种哲学：那种要你写，这种要你喂。</p>
     </div>
     <div class="info-card">
       <h4>导航 & 交互模型</h4>
-      <p>交互是「先谈需求、再谈排版」：对话框收集上下文 → 出大纲 → 出卡片 → 人在卡片上改。实测的观察是，它刻意在管道里放了多个「人类判断」节点，而不是一键生成到底；这也是它为什么不像抽卡。</p>
+      <p>实测（燃冰）：导航清晰、一眼看得懂，2 分钟上手不用教程，两种登录（Google / Apple）。代价是入口过多——几十个 Free Tools 与主产品之间靠「用完了去升级」连接，而不是靠一套统一的信息架构。</p>
     </div>
   </div>
 </section>
@@ -623,13 +623,13 @@
     <h3>设计语言 & 手艺细节</h3>
     <span class="pill">「品味」到底体现在哪</span>
   </div>
-  <p class="section-intro">它的原则是「把审美变成默认值，把判断留给人」——所以它不去做全自动，而是把人的每一次选择做成流程里的一站。</p>
+  <p class="section-intro">把「整理」从用户手里拿走，只留下「喂素材」这一个动作；每多一种输入，用户就少一次心理准备。</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">场景化引导</span><div class="body">不让用户面对空白画布，先问「你要做什么场合的东西」；实测结论：对新手有帮助</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">智能布局 + 自由编辑</span><div class="body">默认不让你碰像素，要碰就给到底；同一份内容可以在两种颗粒度间来回切</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">多模型调度</span><div class="body">官网 FAQ 明列在用 Claude、ChatGPT + DALL·E、Gemini、Flux、Recraft、Playground、Ideogram、Luma、Leonardo——按环节挑模型，是工程而不是信仰</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">无损往返</span><div class="body">PDF / PPTX 导入导出保结构，等于承认用户还要回 Office 交差，不逼人搬家</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">资产沉淀</span><div class="body">主题、模板、历史项目可复用，第二份稿开始变快，履约成本随时间下降</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">一个入口吃八种输入</span><div class="body">录音、音视频、PDF、图片 OCR、YouTube、网页、电话、Apple Watch——不要求用户先想清楚这是什么类型。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">转录直接长成结构</span><div class="body">官方在 PH 回复确认：会自动识别行动项、决策与下一步并分组为结构化段落，用户不必自己排版。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">模板是填空，不是空白</span><div class="body">30+ 模板（SWOT、面试、跟进邮件）把「怎么写」变成「选哪个」，这是它比裸转录工具快的原因。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">设备铺到手腕上</span><div class="body">Apple Watch 一键录音、回手机自动同步——把「采集」这一步的距离压到最短。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">免费工具箱当门面</span><div class="body">几十个单点工具做成独立落地页，既接搜索流量，也让用户注册前就体验到 AI 能力。</div></div></div>
   </div>
 </section>
 
@@ -641,27 +641,27 @@
     <span class="pill">产品的手感</span>
   </div>
 
-  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val">价值到达时间：本次未测（实测只记流程：看懂场景 → 进工作台 → 对话下单 → 出初稿 → 改到能发）</span></div>
-  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:28%"></div></div><span class="val">认知负荷：低（对话框带场景引导，新手不用先学排版；难点在「要什么效果」而不在「按钮在哪」）</span></div>
-  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:82%"></div></div><span class="val">惊喜点：审美兜底 + 一稿多形态 + 产出可直接对外</span></div>
-  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:60%"></div></div><span class="val">信任：模型来源公开（官网 FAQ 逐家列出），企业侧有 SSO、SOC 2 文档与数据控制；短板是本次两个评论源都没抓到（Product Hunt 403、G2 抓取失败），所以没有任何第三方评分背书，本卡也不引用分数。</span></div>
-  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:58%"></div></div><span class="val">摩擦：配额墙、模板同质化、中文场景</span></div>
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间：1 分钟（实测，主链路）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷：低（八种输入无需选类型、模板即填空；但工具箱入口过多容易散）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点：转录即入库 + Apple Watch 采集 + 行动项自动分组</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任：AES-256 静态加密、TLS 1.2+、托管 Google Cloud、GDPR/CCPA、声明不拿用户内容训练模型；但计费与退款有一条实名硬伤</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦：免费额度不够会议量、抢话时说话人失准、模板与视觉结构有限、计费退款流程</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>关键惊喜时刻</h4>
       <ul>
-        <li>开场就不是白纸：场景与模板先把下限抬到「不难看」</li>
-        <li>同一份内容换形态：演示、文档、网站、社媒一次出</li>
-        <li>能直接对外发——实测原话「它很好看」，不需要再找设计师过一遍</li>
+        <li>转录即入库：外部素材一键变自己的 inbox（实测（燃冰）认为这是最像智能的一刻）。</li>
+        <li>Apple Watch 采集：手腕上按下就录，回手机已转写并摘要（PH 原话 capturing thoughts on the wrist … genuinely convenient）。</li>
+        <li>行动项自动分组：官方在 PH 回复确认会识别行动项、决策与下一步并结构化，省掉会后排版。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>用户可能卡壳的地方</h4>
       <ul>
-        <li>配额刹车立得早：免费 400 积分、单次最多 10 页，实测生成 20 张只落 10 张就被推去付费</li>
-        <li>审美同质化：模板越密，越容易被认出来「这是 Gamma 做的」</li>
-        <li>中文与本土场景：英文优先的版式与素材，中文排版、本土案例要自己补</li>
+        <li>免费额度对会议多的人不够：PH 评论两次点名 the free tier isn't quite enough for the number of meetings on my calendar。</li>
+        <li>说话人标注在抢话时失准：PH 汇总原话 speaker labeling can slip in overlapping conversations。</li>
+        <li>模板与视觉结构有限，叠加计费退款硬伤：PH 汇总点名 templates and visual structure are limited；1★ 案例为官网付款后申请退款被指向 App Store 退款链接（官方已回复退款）。</li>
       </ul>
     </div>
   </div>
@@ -675,10 +675,10 @@
     <span class="pill">怎么赚钱</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">收入模型</span><h5>积分制订阅 + 席位</h5><p>四档个人订阅（Plus US$9/月、Pro US$18/月、Ultra US$90/月，均为年缴折月价，年缴分别 US$108 / 216 / 1080）+ 企业/商业版按成员计价；积分是消耗单位，按账号计费、团队多成员即多份。</p></div>
-    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>墙在「一次能出多少」和「能不能去掉品牌」</h5><p>Free：400 积分（注册即赠）、单次最多 10 页、带品牌；Plus：1,500 积分/月、单次 100 页、去品牌、高级图片模型；Pro：4,000/月、自定义品牌、分析与高级分享、10 个自定义域名；Ultra：20,000/月、最先进模型（文本/图像/视频）、100 个域名、优先新功能。</p></div>
-    <div class="biz-card"><span class="tag">变现入口</span><h5>入口不需要免费到底：400 积分给到「够试、不够交差」</h5><p>免费额度只够摸清产品，单次上限 10 页也刚好卡在「能看不能交」；第一次被卡住时，最自然的动作就是升 Plus。</p></div>
-    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>体验与变现大体对齐，但在「第一次交差」这个点上是冲突的</h5><p>对齐的部分：付费解锁的都是体验里立刻有感的能力（去品牌、页数、域名）。张力在实测里暴露得很直白——生成 20 张只给 10 张，用户还没验证「它到底适合我吗」就先遇到账单。它用配额换转化，代价是首付费的信任。</p></div>
+    <div class="biz-card"><span class="tag">收入模型</span><h5>五档订阅 + 额度制 + 硬件</h5><p>定价页原价：Free $0；Pro $11.99/月（年付 $79.99 约合 $6.66/月，1200 转写分钟 + 300 作品额度）；Plus $18.99/月（年付 $129.99）；Unlimited $24.99/月（年付 $189.99，600 额度、无限存储、CRM 集成）；Teams $20/席/月（年付 $180/席，2 席起）。三档付费均含 7 天免费试用，年付最多省 45%。另有两款硬件（AI Devices；实测记录为录音设备与电子墨水笔记本），价格与销量未披露。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费到哪里为止</h5><p>实测（燃冰）：墙在免费工具箱用完后进入 7 天试用，再进入订阅；免费版够日常，但产生依赖后不够——AI 功能内置不外放，真正限量的是「发布作品额度」与「私人空间额度」。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>变现入口：额度账本</h5><p>不做功能阉割，做额度上限：转写分钟（付费档 1200/月）、作品额度（300~600）、存储与 CRM；用得快就撞墙，撞墙就升级。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>体验和变现打架吗？</h5><p>打架，而且对它不利：免费工具箱越好用，用户越早撞额度；AI 成本又逼它必须限额度。于是「好用」和「够用」在同一处对撞——PH 评论里「免费档不够」出现两次，就是这条缝。</p></div>
   </div>
 </section>
 
@@ -689,29 +689,29 @@
     <h3>竞品全景 & 定位对比</h3>
     <span class="pill">定位矩阵</span>
   </div>
-  <p class="section-intro">缺件先说：Product Hunt 产品页 403、G2 抓取失败，两个评论源都没拿到，所以这张地图不是从「用户的替代名单」里抄来的，而是按官网与各家公开页面上的定位摆的；竞品价格页本篇未逐一读取，凡没读到的价格一律不写。</p>
+  <p class="section-intro">名单两处来源：PH 的 Similar Products 点了五家（Granola 4.8/57、Voicenotes 4.7/31、Speech to Note 5.0/24、Superpowered 4.6/57、Jamie 5.0/26），评论里用户实际拿来比的是 Voicenotes 与 Jamie。下面四家是我的判断，不是功能打分排名；竞品定价本次未采集，标「未核实」。</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
         <tr>
           <th>维度</th>
-          <th>Gamma</th>
-          <th>Canva（Magic Studio）</th>
-          <th>Beautiful.ai</th>
-          <th>Microsoft PowerPoint + Copilot</th>
-          <th>AiPPT 等国产工具</th>
+          <th>HyNote AI</th>
+          <th>Granola</th>
+          <th>Voicenotes</th>
+          <th>Jamie</th>
+          <th>Speech to Note</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>主战场</th><td class="own">演示 + 文档 + 站点 + 社媒，一稿多形态</td><td>全域设计工作台，演示只是其中一格</td><td>商务演示，聚焦「排版不出错」</td><td>在位者的存量工作流</td><td>中文场景里「输入主题就出稿」</td></tr>
-        <tr><th>技术底座</th><td class="own">多模型调度 + 自研编排与模板，不绑单一模型</td><td>自研设计引擎 + 多家生成模型接入</td><td>Smart Slides 规则化排版引擎</td><td>微软自有模型组合 + OpenAI 能力</td><td>模板库 + 第三方大模型接口</td></tr>
-        <tr><th>分发位置</th><td class="own">作品外溢 + 每月 3000 万个公开 gamma 的长尾</td><td>设计工具存量用户、团队协作与素材库</td><td>团队演示、销售与咨询流程</td><td>Office 装机量与 M365 订阅，零迁移成本</td><td>中文互联网与微信生态，价格低、决策快</td></tr>
-        <tr><th>价格可见性</th><td class="own">四档订阅 + 积分，价格完全公开可算</td><td>免费 + 订阅公开（本篇未逐一读价）</td><td>订阅档位公开（本篇未逐一读价）</td><td>随 M365 订阅计价</td><td>免费额度 + 会员制（本篇未逐一读价）</td></tr>
+        <tr><th>输入广度</th><td class="own">八种（录音、音视频、PDF、图片 OCR、YouTube、网页、电话、Apple Watch）</td><td>会议为主，桌面端录音 + 纪要</td><td>语音笔记为主，输入形态更窄</td><td>纯会议音频接入</td><td>单点：语音转文字</td></tr>
+        <tr><th>输出形态</th><td class="own">摘要 + 要点 + 行动项 + 30+ 模板 + 可对话</td><td>纪要 + 模板，偏会议场景</td><td>摘要 + 标签，偏快速记录</td><td>会议摘要，纵深更强</td><td>纯文本稿</td></tr>
+        <tr><th>平台与硬件</th><td class="own">web / iPhone / Android / iPad / Apple Watch / Chrome + 两款硬件</td><td>桌面优先，Mac 为中心</td><td>移动端为主</td><td>桌面与网页</td><td>网页为主</td></tr>
+        <tr><th>价格</th><td class="own">Free $0；Pro 年付约 $6.66/月；Unlimited 年付约 $15.83/月；Teams $15/席/月；付费档 7 天试用</td><td>有免费档；具体价格本次未核实</td><td>有免费档；具体价格本次未核实</td><td>付费为主；具体价格本次未核实</td><td>单点低价；具体价格本次未核实</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>本产品的赢面:</strong> 一，审美密度与场景覆盖；二，一次输入多形态输出（演示/文档/网站/社媒/图片）；三，把「人类判断」做成流程节点，而不是一键到底；四，多模型调度，不把自己锁在某一家模型的能力曲线上。</div>
-  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 在位者（Copilot、Canva）赢在「不用换工具」；国产赢在中文模板与价格；Beautiful.ai 赢在「布局确定性」这一件事上的专精。Gamma 的位置在中间：比在位者好看、比国产专业、比专才全能。</div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 广度。同一份「散乱素材」，Granola 只吃会议音频、Speech to Note 只吃语音、Jamie 只做会议摘要，而它能一次吃掉会议录音 + 那份 PDF + 那条 YouTube + 白板照片，还都落进同一个可对话的笔记里。实测（燃冰）1 分钟出可用结果，正是这条广度换来的。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 纵深与信任。用户若只做会议纪要，Jamie / Granola 的专注就赢；一旦追求更快更轻，Voicenotes 就赢；而计费退款那条 1★ 案例说明它的服务纵深还撑不住企业采购。</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -725,25 +725,25 @@
     <div class="info-card">
       <h4>主要获取渠道</h4>
       <ul>
-        <li>模板与场景页吃搜索长尾（公开 gamma 页被搜索引擎大量收录）</li>
-        <li>产品社区与创作者口碑（PH 产品页存在；本次评分抓取失败，不引分数）</li>
-        <li>教育与专家场景的案例外溢（教师、顾问、创业 pitch 的成品自带出处）</li>
+        <li>Product Hunt 六次发布（2025-02-27 至 2026-08-20），单次互动最高 63 / 313</li>
+        <li>几十个 Free Tools 单点工具落地页（YouTube 摘要、SWOT、闪卡、思维导图、OCR…）接搜索长尾 [推断]</li>
+        <li>App Store 与 Google Play 双端自然量 + Apple Watch 端侧入口</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>主要增长循环</h4>
       <ul>
-        <li><strong>模板 SEO</strong> — 海量公开 gamma（每月 3000 万个新建）本身就是被搜索引擎收录的长尾页，形成内容自生长</li>
-        <li><strong>作品外溢</strong> — 成品被投屏、被转发、被嵌在别人的网页里，观看者即潜在用户；免费版品牌标识把这个环闭得更紧</li>
+        <li><strong>工具箱 SEO → 注册 → 额度耗尽 → 订阅</strong> — [推断] 单点工具页承接搜索意图（把长视频变摘要、把 PDF 变笔记），免费跑一次就把人带进产品，额度一断就转订阅。</li>
+        <li><strong>会议纪要外发 → 同事自下载 → 团队席位</strong> — [推断] 纪要外发给同事是最自然的传播动作，但产品内没有协作邀请机制，这条路目前只通向「同事自己下载」，还没通向 Teams 席位。</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>横向</h5><ul><li>从演示扩到文档、网站、社媒图文与图片</li><li>从个人扩到团队工作区、品牌资产与自定义域名托管</li></ul></div>
-    <div class="growth-col"><h5>纵向</h5><ul><li>咨询提案、销售材料、融资 pitch</li><li>教育课件与培训材料、内部季度汇报</li></ul></div>
-    <div class="growth-col"><h5>平台</h5><ul><li>公共 API：把 gamma 生成能力接进别人的系统</li><li>25+ 连接器与导入导出：接既有素材源与 Office 生态</li></ul></div>
+    <div class="growth-col"><h5>横向</h5><ul><li>从笔记扩到硬件（AI Devices：录音设备、电子墨水笔记本）</li><li>[推断] 从 App 扩到 MCP / agent 接口（hynote.ai/mcp）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>会议与销售跟进（纪要 + 行动项 + 跟进邮件模板）</li><li>学习与考试（YouTube 讲座、PDF、闪卡、康奈尔笔记、思维导图）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>有 MCP Server 入口，但没有第三方插件市场或模板市场（官网无此类入口）</li><li>[推断] 开放接口目前是单向的「能被查」，还不是「能被写」的平台</li></ul></div>
   </div>
 </section>
 
@@ -754,33 +754,34 @@
     <h3>应用层六维</h3>
     <span class="pill">模型用得好不好</span>
   </div>
-  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本篇按旧框架（八维+九字段）完成，应用层六维从第 007 篇起开始填。</p>
   <p class="section-intro">本片判为 **中间态**。拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态。（依据：人工名单）</p>
+  <p class="section-intro"><strong>证据等级 A</strong> · 本篇有一手实测支撑。</p>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>① 替掉哪一步</h4>
-      <p>替掉「做一版能给人看的稿」这一步：原来人自己做，做出来没审美，得找设计师或专业人士；现在它的场景库与工作流把审美兜住，把下限抬起来。实测原话：原来花钱也未必做好看，现在按月付费，年终结项就值得。</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>② 脏活谁干</h4>
-      <p>它啃审美、排版、配图、模板与导出；甩回两件：任务上下文（不给它就没法开工）与目标判断（把选择与判断交回给人）。实测判断：甩回的不是这个品类真正的门槛，是资源方的判断。</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>③ 出来能不能用</h4>
-      <p>能直接用，而且能直接对外发——实测原话「它很好看」。改的不是格式而是目标，且可切颗粒度：智能布局与完全自由编辑之间来回切。</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>④ 错了怎么兜</h4>
-      <p>兜底靠规则校验：底座是一串工作流，给出指令后它会用交互把指令再拧清楚，前提给错它会来跟你确认。它兜的是「意图是否清楚」，不兜「事实对不对」——后者本卡不认为它有机制。</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>⑤ 错一次多贵</h4>
-      <p>错得起：生成结果可以自己完全编辑。真正的代价是配额——实测免费试用生成 20 张只落 10 张，下一步就进付费环节。</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>⑥ 不用它的替代</h4>
-      <p>豆包能顶一部分，但实测结论是「用过好的很难平替」——差在不够好用。换得掉，但成本大。</p>
+      <p>—</p>
     </div>
   </div>
 </section>
@@ -792,37 +793,37 @@
     <h3>他们真正在优化什么指标</h3>
     <span class="pill">[推断] 北极星 + 护栏</span>
   </div>
-  <p class="section-intro">指标按三层摆：先看它自己公开承认的结果指标，再看能反推结果的输入指标，最后补一个没人量的盲点。</p>
+  <p class="section-intro">没有任何公开运营指标。以下是可核实事实 + [推断]，用来说明「它该看什么」，不代表它真在看。</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">北极星</span>
-      <h5>每月新建 gamma 数（公开自述约 3000 万/月）</h5>
-      <p>它自己把「新建数量」当成绩单（每天 100 万以上），因为这一个数同时代表活跃、使用深度和可被搜索引擎收录的公开作品量——增长与内容资产是同一个指标。</p>
+      <h5>每周被喂进产品的素材数（Source 数）[推断]</h5>
+      <p>[推断] 它的循环是「素材流」而不是「日记习惯」，所以「喂了多少素材」比 DAU 更贴价值主张；素材一停，留存立刻掉。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 1</span>
-      <h5>免费到首付的转化</h5>
-      <p>配额墙决定了转化发生在很早期，这一个比率直接决定新增付费的量级。</p>
+      <h5>首日导入素材数 ≥2 的用户占比</h5>
+      <p>单次导入只是尝鲜，两次以上才说明用户把它当成日常入口，这决定它能否从工具变习惯。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 2</span>
-      <h5>每付费账号的积分消耗</h5>
-      <p>积分既是成本也是升级触发器；消耗接近上限的人，就是下一次升级的原型用户。</p>
+      <h5>免费额度耗尽率（首月）</h5>
+      <p>额度是它唯一的付费触发点，耗尽率直接等于「付费意愿的可达面」。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 3</span>
-      <h5>每账号发布页 / 自定义域名数</h5>
-      <p>从「做稿」走到「上线」，是把工具用成基础设施的信号，留存最硬的指标。</p>
+      <h5>7 天试用转付费率</h5>
+      <p>三档付费共用一个 7 天试用，这一条决定四档定价是否站得住。</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">护栏指标</span>
-      <h5>撞墙后的流失率与退款率</h5>
-      <p>它是靠早付费墙赚钱的，护栏就该量「被墙挡住后走掉多少人」，而不是只看转化率。</p>
+      <h5>说话人识别错误率与退款投诉数</h5>
+      <p>前者是被用户反复点名的质量问题（抢话场景），后者是唯一一条实名硬伤差评；两者一起塌，增长全部白费。</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">盲区</span>
-      <h5>成品质量（好看与可用）没有公开度量</h5>
-      <p>数量指标无法区分「3000 万个被用过的作品」和「3000 万个被丢掉的草稿」；真正决定留存的审美与可用度，它没有对外披露任何口径。</p>
+      <h5>没有公开留存曲线、毛利率，也没有「每分钟 AI 成本」口径 [推断]</h5>
+      <p>[推断] 它卖额度、成本却是推理账单；只看收入不看单位成本，越增长越难看的利润会被藏起来——实测（燃冰）的最大短板判断正落在这里。</p>
     </div>
   </div>
 </section>
@@ -837,20 +838,20 @@
   <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">配额墙立得太早</span><span class="sev">高</span></div>
-      <div class="body">实测：免费试用生成 20 张只给 10 张，下一步就是付费环节。用户在「还没确认它适合我」时先遇到账单，转化会来，信任会漏。</div>
+      <div class="head"><span class="title">免费额度撑不住会议量</span><span class="sev">高</span></div>
+      <div class="body">PH 评论两次点名免费档不够用；实测（燃冰）：免费版够日常，但产生依赖后不够。它把付费触发点放在额度上，就等于把「好用」和「够用」做成同一件事。</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">审美会被自己的模板稀释</span><span class="sev">高 · High</span></div>
-      <div class="body">模板密度是它的护城河，也是它的同质化来源：用的人越多，「一看就是 Gamma」的观感越强，反而推动专业用户回到定制。</div>
+      <div class="head"><span class="title">抢话时说话人标注会滑</span><span class="sev">高 · High</span></div>
+      <div class="body">PH 汇总原话 speaker labeling can slip in overlapping conversations；官宣称最多支持 10 人识别，但真实会议里的重叠发言是它的软肋。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">中文与本土场景不是一等公民</span><span class="sev">中</span></div>
-      <div class="body">英文优先的版式、素材与案例；中文排版、政务/国企风格、本土素材库要用户自己补，实测里也没有对中文效果的正面确认。</div>
+      <div class="head"><span class="title">模板与视觉结构有限</span><span class="sev">中</span></div>
+      <div class="body">PH 汇总原话 templates and visual structure are limited；一位评论者直接要求更多商务模板（图表、结构化图）。它把「怎么写」变成「选哪个」，可选的那层还不够厚。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">能力上限跟着别人的发布走</span><span class="sev">中 · Medium</span></div>
-      <div class="body">模型是外采的（Claude、ChatGPT、Gemini、Flux 等），新模型一发布它才能用上；同时它要替用户承担调度与成本，涨价或限流都不完全在自己手里。</div>
+      <div class="head"><span class="title">计费与退款流程</span><span class="sev">中 · Medium</span></div>
+      <div class="body">1★ 案例：官网付款后申请退款，被指去 App Store 退款链接（实际非 App Store 购买）；在站点上点 upgrade 未确认即再次扣款。官方已回复退款，但流程信任已经受损。</div>
     </div>
   </div>
 </section>
@@ -862,16 +863,16 @@
     <h3>风险矩阵</h3>
     <span class="pill">严重程度 × 发生概率</span>
   </div>
-  <p class="section-intro">四类风险，按「可能性 × 影响」摆；每条只写能指认的证据与能落地的缓解动作。</p>
+  <p class="section-intro">风险按「可能性 × 影响」排序；严重度是我的判断，不是官方披露。</p>
   <table class="risk-table">
     <thead>
       <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>模型外采与调度成本</strong></td><td>Technology</td><td class="sev-high">High</td><td>Medium</td><td>多模型并行（已做）+ 按环节压成本 + 把溢价从「模型能力」转向「模板与流程」</td></tr>
-      <tr><td><strong>配额墙伤首付费信任</strong></td><td>Business</td><td class="sev-medium">Medium</td><td>High</td><td>把「这次大概消耗多少积分、还能做几份」前置显示；首次撞墙给一次性宽限，而不是直接弹付费</td></tr>
-      <tr><td><strong>模板同质化稀释「好看」的溢价</strong></td><td>Product</td><td class="sev-medium">Medium</td><td>Medium</td><td>品牌主题与定制字体配色下沉到更低档位；给「不像模板」的设计自由度，而不是更多模板</td></tr>
-      <tr><td><strong>在位者与国产低价双向挤压</strong></td><td>Competition</td><td class="sev-medium">Medium</td><td>High</td><td>守住「多形态 + 审美密度」两个在位者难转身的点；中文与本土场景主动本地化，别等被替代</td></tr>
+      <tr><td><strong>AI 成本随成功上升</strong></td><td>Business</td><td class="sev-high">High</td><td>High</td><td>按场景分配免费额度（会议 vs 学习），小模型做初筛、大模型只用于模板生成</td></tr>
+      <tr><td><strong>品类被系统级录音与基础模型吞掉</strong></td><td>Strategy</td><td class="sev-high">High</td><td>Medium</td><td>把 MCP 双向化，占住「agent 的记忆层」而不是「更好的笔记 App」</td></tr>
+      <tr><td><strong>计费与退款信任事件</strong></td><td>Product</td><td class="sev-med">Medium</td><td>Medium</td><td>退款自助化 + 扣费前二次确认，把 1★ 案例的复现成本压到最低</td></tr>
+      <tr><td><strong>多品牌多名字导致资产分散</strong></td><td>Product</td><td class="sev-med">Medium</td><td>High</td><td>App Store 同一 ID 下三次改名（AI Notebook → AI Note Taker → HyNote）、PH 发布六次；把资产收敛到单一品牌叙事</td></tr>
     </tbody>
   </table>
 </section>
@@ -887,28 +888,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">改进 · 1</div>
-      <h5>做一个中文与本土场景的「版式层」</h5>
-      <div class="desc">最轻的一刀：把中文排版规则（字重层级、标点、行距、图表标注）、政务/国企/教育常用版式做成可直接调用的模板包，接在 Gamma 这类工具之上或之内。为什么值得做：中文是最大单一内容市场之一，而这类平台的模板与案例以英文优先，本地化的缺口就是溢价空间。</div>
+      <h5>（我的判断）把 MCP 做成双向笔记层</h5>
+      <div class="desc">How：agent 可读也可写，把会议结论直接写回笔记。Why：这是它唯一不跟模型厂商抢的位置，也是唯一可能穿越「系统级录音」冲击的位置。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 2</div>
-      <h5>把「人类判断节点」做成可审阅的流程</h5>
-      <div class="desc">最值的一刀：它已经把任务拆成多个确认节点，但没有把这些节点变成可留痕、可审批、可回滚的流程。企业真正想买的是「谁在哪一步改了什么」，把这层做出来，就能从「做稿工具」变成「对外表达的合规通道」。</div>
+      <h5>（我的判断）补洞察层，从摘要走到判断</h5>
+      <div class="desc">实测（燃冰）说它给「决策建议」，但机制仍是摘要。把「这份材料改变了我哪个判断」做成固定输出，才是别人抄不走的差异。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 3</div>
-      <h5>把原子能力做成别人的插座</h5>
-      <div class="desc">最重的一刀：把「一段内容 → 一版可发的形态」拆成可调用的原子能力（大纲、版式、配图、多语种），以 API / 连接器 / agent 的形式嵌进别人的工作流——它自己想走的路，也是别人可以抢先占的位置。</div>
+      <h5>（我的判断）把硬件与订阅绑成套餐</h5>
+      <div class="desc">两款硬件是它唯一别人抄不动的入口（手腕采集）。买设备送额度、额度到期转订阅，比再堆十个免费工具值钱。</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">战略转向</div>
-      <h5>从「生成工具」变成「组织对外的表达层」</h5>
-      <div class="desc">把一次输入同时变成演示、文档、网站、社媒四件可发的东西，并把品牌规范、审批与版本管起来。谁占住「对外表达」这个入口，谁就不用和「哪个模型更强」赛跑——模型是耗材，表达层是资产。</div>
+      <h5>赌注：广度守入口，硬件守品类</h5>
+      <div class="desc">用八种输入把「素材」吃干，让用户不必选 App；再用 Apple Watch 与两款硬件把「采集」压到物理最近的一步。这条路不跟模型厂商比模型，也不跟 Granola / Jamie 比纵深。</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 登月构想</div>
-      <h5>把「表达人格」做成可迁移的内核</h5>
-      <div class="desc">把企业的品牌、历史稿件、语气与判断偏好训练成一个可迁移的「表达人格」：换任何格式、任何语言，出来的都是同一个人。做到这一步，竞争单位就从「一份稿」变成「一个组织的表达一致性」，品类天花板被抬到协作与知识管理那一层。</div>
+      <h5>终局：让「记笔记」这个动作消失</h5>
+      <div class="desc">如果采集端铺到手腕与口袋、整理端交给模型，用户真正需要的不是笔记 App 而是一个「我的上下文库」。它的形态已经接近这个终点，问题在于敢不敢把这层库开放成接口。</div>
     </div>
   </div>
 </section>
@@ -923,15 +924,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>为什么它赢</h5>
-      <p>审美兜底（下限被抬起）、一稿多形态、多模型调度、免费起点低到可以立刻试。</p>
+      <p>入口广度、1 分钟主链路、Apple Watch 采集、免费工具箱的获客面——四条都被实测与评论同时证实。</p>
     </div>
     <div class="final-col break">
       <h5>在哪里断裂</h5>
-      <p>配额墙伤首付费信任；中文与本土场景弱；审美同质化；能力上限跟着外部模型走。</p>
+      <p>要纵深的人（纯会议纪要）、要更轻更快的人（轻量语音笔记）、要企业级服务的人（计费退款事件）、要极致便宜的人（免费额度不够）。</p>
     </div>
     <div class="final-col moat">
       <h5>长期护城河</h5>
-      <p>护城河在模板密度与流程设计，不在模型；6/10——能被追平，但要花时间与大量真实稿件积累。</p>
+      <p>薄。转写与摘要是公共能力，模板是工程量，硬件是唯一有物理门槛的一层；数据归属几乎为零——导出即走。</p>
     </div>
   </div>
 </section>
@@ -942,7 +943,20 @@
     <h3>对标竞品地图</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">缺件先说：Product Hunt 产品页直连 403、G2 抓取失败，<strong>两个评论源全都没拿到</strong>，所以这张地图不是从「用户自己说的替代」里抄来的，而是按各家公开页面上的定位摆的；竞品定价页本次未逐一读取，凡没读到的价格一律不写。</p><table class="risk-table"><thead><tr><th>谁</th><th>抢同一个需求</th><th>抢同一段链路</th><th>用户实际会往哪走</th></tr></thead><tbody><tr><td>Canva（Magic Studio）</td><td>要一套能出所有物料的工具</td><td>设计 → 演示 → 社媒，同一素材库</td><td>最大的平替：已经付了订阅的人不会再买一个只做演示的</td></tr><tr><td>Beautiful.ai</td><td>要「排版绝不会崩」的商务演示</td><td>版式规则引擎这一段</td><td>对确定性要求高于审美的人留下，其余流向 Gamma</td></tr><tr><td>PowerPoint + Copilot</td><td>不想换工具的人</td><td>Office 存量工作流</td><td>企业内部的默认选项，靠装机量与 M365 账单守住</td></tr><tr><td>AiPPT 等国产</td><td>中文场景里「输入主题就出稿」</td><td>模板库 + 低价</td><td>价格敏感与中文优先的用户在这里，向上迁移的动力弱</td></tr></tbody></table><p>真正的位置差：Gamma 是唯一把「演示 + 文档 + 站点 + 社媒」当成一件事做的，而在位者各自只占其中一格；但它也是最容易被「够用就好」的国产工具从下面掏空的。</p>
+  <p class="section-intro">先给一个探测结果，因为它本身就是结论的一半。Product Hunt 的 <strong>Similar Products</strong> 只点了五家，全在「会议纪要」货架上：Granola 4.8（57）、Voicenotes 4.7（31）、Speech to Note 5.0（24）、Superpowered 4.6（57）、Jamie 5.0（26）。而它自己首页导航里的 Compare 指向的是 <strong>Otter / Fireflies / NotebookLM</strong> 那一派——说明它认的对手和平台给它标的对手不是同一批。</p>
+<p class="section-intro"><strong>我的判断</strong>：这五家里只有 Voicenotes 与 Jamie 是真对手，因为评论里用户自己就在比这两个（"Voicenotes is lighter and faster"、"Jamie seems great if all you care about is meeting summaries"）。Granola 与 Speech to Note 抢的是单点，NotebookLM 抢的是「把资料变知识库」那一层。真正的威胁不在这张表上——是手机与电脑系统自带的录音转写。</p>
+<table class="risk-table">
+<thead><tr><th>谁</th><th>Product Hunt 评分</th><th>抢的是哪一段</th></tr></thead>
+<tbody>
+<tr><td><strong>Granola</strong></td><td>4.8（57）</td><td>Mac 桌面端的会议纪要，重体验轻广度</td></tr>
+<tr><td><strong>Voicenotes</strong></td><td>4.7（31）</td><td>更轻更快的语音笔记</td></tr>
+<tr><td><strong>Jamie</strong></td><td>5.0（26）</td><td>只做会议摘要，做深</td></tr>
+<tr><td><strong>Speech to Note</strong></td><td>5.0（24）</td><td>单点语音转文字，价格敏感人群</td></tr>
+<tr><td><strong>Superpowered</strong></td><td>4.6（57）</td><td>会议记录 + 团队协作</td></tr>
+<tr><td><strong>Otter / Fireflies / NotebookLM</strong></td><td>—</td><td>官网 Compare 页自认的对手：会议室机器人与知识库</td></tr>
+</tbody>
+</table>
+<p class="section-intro">G2 这次采集失败（0 条，见证据索引），所以「差评迁移去向」这一栏本报告不给结论——样本不足，我不编。竞品定价本次未采集，表中不写价格。</p>
 </section>
 
 <section id="s17">
@@ -951,16 +965,30 @@
     <h3>竞品技术底座</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">比技术底座，比的不是谁模型强，而是谁把不稳定的东西变成了稳定的输出。</p><ul><li><strong>Gamma</strong>：多模型调度（Claude / ChatGPT + DALL·E / Gemini / Flux / Recraft / Playground / Ideogram / Luma / Leonardo，官网 FAQ 自述）+ 自研编排、模板与卡片布局引擎 + 格式往返。接缝在「外部模型换代」——每次新模型发布，它要重新调一轮提示与成本。</li><li><strong>Canva</strong>：自研设计引擎是真正的底座，生成模型是补位，优势在素材库与协作。</li><li><strong>Beautiful.ai</strong>：Smart Slides 是一套规则系统，把内容约束成不会出错的版式，稳定但不自由。</li><li><strong>Copilot</strong>：能力长在 Office 的文件模型与租户权限里，天然合规，天然不惊艳。</li></ul><p>[推断] 真正的护城河不在参数量，在「同一份内容换四种形态还不崩」这件事上——这靠模板与渲染管线的工程积累，不靠模型代际。</p>
+  <p class="section-intro">一句话一家，看底座选择换来了什么、锁死了什么：</p>
+<table class="risk-table">
+<thead><tr><th>产品</th><th>底座选择</th><th>锁住了什么</th><th>锁死了什么</th></tr></thead>
+<tbody>
+<tr><td><strong>HyNote AI</strong></td><td>云端多模态管线（AES-256 + TLS 1.2+ + Google Cloud）+ 30+ 模板 + 额度制 + 两款硬件</td><td>输入广度、跨端采集（Apple Watch）、即开即用的结构化</td><td>自带模型/自带 key、数据归属（导出即走）、企业级服务纵深</td></tr>
+<tr><td><strong>Granola</strong></td><td>桌面端优先的会议笔记，重本地体验</td><td>开会的体感与排版</td><td>多模态素材、移动与穿戴端</td></tr>
+<tr><td><strong>Voicenotes</strong></td><td>轻量语音笔记，输入窄</td><td>速度与轻</td><td>复杂工作流与长文素材</td></tr>
+<tr><td><strong>Jamie</strong></td><td>只做会议音频接入与摘要</td><td>纵深与准确度叙事</td><td>广度，任何非会议素材</td></tr>
+<tr><td><strong>Otter / Fireflies</strong></td><td>会议室机器人 + 团队协作</td><td>团队流程与合规</td><td>无机器人场景、个人轻量使用</td></tr>
+</tbody>
+</table>
+<p class="section-intro"><strong>[推断] 护城河结论</strong>：HyNote 的底座是「广度」，而广度是最容易被复制的一层——八种输入是工程量，不是壁垒。它唯一有物理门槛的是硬件（手腕采集）；唯一有可能长出网络效应的是会议纪要外发，但它没有做协作邀请，那条路目前是断的。</p>
 </section>
 
 <section id="s18">
   <div class="section-head">
     <span class="num">18</span>
-    <h3>可迁移的机会（我的判断）</h3>
+    <h3>可迁移的机会</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">三个方向，按投入从轻到重排，每个都配一句「为什么是你」。</p><ol><li><strong>中文与本土场景的「版式层」</strong>（最轻）：中文排版规则、政务/国企/教育常用版式做成可调用模板包，接在 Gamma 这类工具之上。为什么：这些平台英文优先，本地化缺口就是溢价空间。</li><li><strong>把判断节点做成可审阅流程</strong>（最值）：它已经把任务拆成多个确认点，但没有留痕、审批与回滚。企业买的是「谁在哪一步改了什么」，这层做出来，工具就变成合规通道。</li><li><strong>把原子能力做成插座</strong>（最重）：大纲、版式、配图、多语种拆成可调用能力，以 API / 连接器 / agent 形式嵌进别人的工作流。它自己想走的路，也是别人可以抢先占的位置。</li></ol><p>哪个最轻？第一个。哪个最值？第二个。哪个最难被追平？第三个。</p>
+  <p class="section-intro">三条，都是我的判断，不是它的路线图：</p>
+<p class="section-intro"><strong>（我的判断）一、把 MCP Server 从「能查」做成「双向」。</strong>官网已经有 hynote.ai/mcp。现在 agent 最多能读它的笔记；一旦能写，会议结论就能直接落回笔记库，它从「一个 App」变成「一层记忆」。这是唯一不跟模型厂商抢的位置。</p>
+<p class="section-intro"><strong>（我的判断）二、补洞察层，从摘要走到判断。</strong>实测（燃冰）说它「给到决策建议」，但打开看机制还是摘要与要点。把「这份材料改变了我哪个判断」做成固定输出，才是别人抄不走的差异——摘要人人都有，判断没有。</p>
+<p class="section-intro"><strong>（我的判断）三、把硬件与订阅绑成套餐。</strong>两款硬件（录音设备、电子墨水笔记本）是它唯一别人抄不动的入口：手腕与桌面采集是物理距离最近的一步。买设备送额度、额度用完转订阅，比再堆十个免费工具值钱得多。</p>
 </section>
 
 <section id="s19">
@@ -969,28 +997,35 @@
     <h3>流量与变现拆解</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p class="section-intro">钱从谁兜里出、还能拿多久、凭什么你拿到——三问一次说清。</p><p><strong>钱从谁的兜里出</strong>：原本付给设计师、PPT 外包、内容团队的预算，本质是替掉「把想法做得好看」这份工时；企业侧则是替掉一堆分散的排版与素材采购。</p><p><strong>还能拿多久</strong>：窗口在收窄。通用模型让「生成一份能看的稿」快速变成基础能力，剩余溢价只能来自审美标准、场景密度和流程留痕。它自己公布的数字（1 亿美元 ARR、7000 万+ 用户、每月 3000 万个 gamma）说明窗口今天还开着，但数字越大，越说明这件事正在被普及。</p><p><strong>凭什么你拿到</strong>：四层叠加——模板与场景的密度、一稿多形态的输出面、多模型调度带来的效果上限、以及公开作品带来的搜索长尾。最脆的梁是那道过早的配额墙：实测生成 20 张只落 10 张，用户在确认「适不适合我」之前就遇到账单。</p>
+  <p class="section-intro">定价事实先摆清：五档，Free $0；Pro $11.99/月（年付 $79.99，约合 $6.66/月，1200 转写分钟 + 300 作品额度）；Plus $18.99/月（年付 $129.99）；Unlimited $24.99/月（年付 $189.99）；Teams $20/席/月（年付 $180/席，2 席起）。三档付费均含 7 天试用，年付最多省 45%。另有两款硬件，价格与销量未披露。</p>
+<p class="section-intro">三问框架走一遍：</p>
+<table class="risk-table">
+<thead><tr><th>问题</th><th>答案</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td><strong>谁付钱</strong></td><td>有输出压力的个人，其次是小团队采购</td><td>四档个人订阅 + Teams 两席起；官网自述 2,000+ 团队</td></tr>
+<tr><td><strong>为什么付</strong></td><td>为「额度别断」付，不为功能解锁付</td><td>定价差在转写分钟、作品额度、存储与 CRM，功能表基本一致</td></tr>
+<tr><td><strong>能付多久</strong></td><td>取决于它比系统自带转录贵出的那部分值不值</td><td>实测（燃冰）会留下：很实惠，内置大模型叠加这么多功能但比大模型省钱</td></tr>
+</tbody>
+</table>
+<p class="section-intro"><strong>流量结构 [推断]</strong>：两条腿。一条是 PH 六次发布 + App Store / Google Play 自然量（面向普通用户），另一条是几十个 Free Tools 单点落地页（面向搜索意图，比如「YouTube 视频转摘要」）。前者做声量，后者做长尾转化——这条链没有公开数据，只能标推断。</p>
+<p class="section-intro"><strong>最脆的一根梁</strong>：它卖的是额度，成本是推理账单。免费工具箱越好用，用户越快撞额度；额度给得越宽松，毛利越薄。这个结构不改，增长本身会让报表更难看。</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://gamma.app/zh-cn" target="_blank" rel="noopener">官网首页（视觉叙事平台定位、AI 智能体调度、导入导出 PPT/PDF、25+ 连接器、演示/文档/社媒/网站/API 五类产出、页脚 ©2026 Gamma Tech, Inc.）</a></li>
-    <li><a href="https://gamma.app/pricing" target="_blank" rel="noopener">定价页（Free 400 积分 / Plus / Pro / Ultra 四档与积分额度、单次页数上限、自定义域名数量；页面本身对直连返回 403，档位与金额取自该页的公开摘要）</a></li>
-    <li><a href="https://help.gamma.app/" target="_blank" rel="noopener">帮助中心（积分、导出、工作区与品牌主题等使用说明入口）</a></li>
-    <li><a href="https://gamma.app/docs/The-Lorimer-Ventures-Builder-List-gvwjmcduhtbewck" target="_blank" rel="noopener">官方文件页：Gamma 数据与团队规模自述（1 亿美元 ARR、2023 年起盈利、7000 万+ 用户、每月 3000 万个 gamma、6800 万美元 B 轮 / 21 亿美元估值 / a16z 领投、团队不到 50 人；语料为 Grant Lee 2025-11-10 公开发布）</a></li>
-    <li><a href="https://www.producthunt.com/products/gamma-3" target="_blank" rel="noopener">Product Hunt 产品页（本篇抓取失败：直连 403、浏览器后端启动失败；因此不引用任何评分与评论）</a></li>
-    <li><a href="https://www.producthunt.com/products/gamma-3/reviews" target="_blank" rel="noopener">Product Hunt 评论区（同上，抓取失败；本地记录见 gamma-3-评论.md）</a></li>
-    <li><a href="https://www.g2.com/products/gamma-3/reviews" target="_blank" rel="noopener">G2 产品页（本篇抓取失败；本地记录见 gamma-3-G2评论.md）</a></li>
-    <li><a href="https://static.gamma.app/images/gamma-banner-8d71c455.png" target="_blank" rel="noopener">截图 1 来源：官网横幅静态资源</a></li>
-    <li><a href="https://static.gamma.app/images/homepage/hero-slide-1.webp" target="_blank" rel="noopener">截图 2、3、6 来源：官网首页 hero 轮播帧</a></li>
-    <li><a href="https://static.gamma.app/images/homepage/ai-generated-images-085cdd63.webp" target="_blank" rel="noopener">截图 4 来源：官网首页 AI 图像场景配图</a></li>
-    <li><a href="https://static.gamma.app/images/homepage/social-media-visuals-689d0888.webp" target="_blank" rel="noopener">截图 5 来源：官网首页社媒视觉配图</a></li>
-    <li><a href="https://www.canva.com/magic-studio/" target="_blank" rel="noopener">竞品 Canva Magic Studio（全域设计与演示能力定位）</a></li>
-    <li><a href="https://www.beautiful.ai/" target="_blank" rel="noopener">竞品 Beautiful.ai（Smart Slides 规则化排版）</a></li>
-    <li><a href="https://www.microsoft.com/microsoft-365/copilot" target="_blank" rel="noopener">竞品 Microsoft 365 Copilot（PowerPoint 内的生成能力）</a></li>
-    <li><a href="https://www.aippt.cn/" target="_blank" rel="noopener">竞品 AiPPT（中文场景输入主题出稿）</a></li>
-    <li><a href="https://gamma.app/zh-cn" target="_blank" rel="noopener">我的实测记录（2026-11-23，20 分钟，六维原件；本地 实测.md）</a></li>
+    <li><a href="https://www.producthunt.com/products/hynote-ai" target="_blank" rel="noopener">Product Hunt 产品页（4.8 / 39 条评论、1.7K 关注、6 次发布、Similar Products 五家）</a></li>
+    <li><a href="https://www.producthunt.com/products/hynote-ai/reviews" target="_blank" rel="noopener">Product Hunt 评论原文（好评原话与 1★ 实名退款案例，官方回复）</a></li>
+    <li><a href="https://www.producthunt.com/products/hynote-ai/launches" target="_blank" rel="noopener">Product Hunt 发布记录（2025-02-27 AI Notebook 起，至 2026-08-20 HyNote for Mac，共六次）</a></li>
+    <li><a href="https://hynote.ai/" target="_blank" rel="noopener">官网首页（1M+ 用户 / 2,000+ 团队 / 八种输入 / 50+ 语言 / 30+ 模板 / AES-256 / Google Cloud / GDPR·CCPA / 不拿内容训练模型）</a></li>
+    <li><a href="https://hynote.ai/pricing" target="_blank" rel="noopener">官网定价页（Free / Pro / Plus / Unlimited / Teams 五档原价与 7 天试用）</a></li>
+    <li><a href="https://hynote.ai/pricing" target="_blank" rel="noopener">官网定价页 FAQ（语言支持范围：网页端六种语言、移动端更多；Teams 两席起）</a></li>
+    <li><a href="https://hynote.ai/mcp" target="_blank" rel="noopener">官网 MCP 入口（MCP Server）</a></li>
+    <li><a href="https://apps.apple.com/us/app/hynote-ai-note-taker-summary/id6478655348" target="_blank" rel="noopener">App Store 条目（同一 ID 6478655348 下三个历史名称：AI Notebook / AI Note Taker / HyNote）</a></li>
+    <li><a href="https://play.google.com/store/apps/details?id=ai.notes.notebook" target="_blank" rel="noopener">Google Play 条目（包名 ai.notes.notebook；本报告六张配图取自其商店截图）</a></li>
+    <li><a href="https://www.g2.com/products/hynote-ai/reviews" target="_blank" rel="noopener">G2 评论页（本次采集失败，0 条，仅作入口，不用于任何结论）</a></li>
+    <li><a href="file:实测.md" target="_blank" rel="noopener">实测记录（20 分钟四段式，署名 实测（燃冰），2026-11-13）</a></li>
+    <li><a href="file:_raw.md" target="_blank" rel="noopener">采集原文（2026-11-12 自动抓取，未加工）</a></li>
   </ul>
 </section>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product Teardown · Gamma — Principal PM Analysis</title>
+<title>Product Teardown · HyNote AI — Principal PM Analysis</title>
 <!--
   Product Teardown Report Template · Product Teardown Skill
   - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
@@ -330,8 +330,8 @@
 
 <div class="report-tools" role="toolbar" aria-label="Report tools">
   <div class="lang-tools" role="group" aria-label="Language">
-    <a href="teardown-en.html" class="lang-btn active" aria-label="English version">EN</a>
-    <a href="teardown-zh.html" class="lang-btn " aria-label="中文版本">中文</a>
+    <a href="teardown-en-hynote-ai.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-hynote-ai.html" class="lang-btn " aria-label="中文版本">中文</a>
   </div>
   <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
   <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
@@ -344,20 +344,20 @@
 <div class="meta-strip">
   <span>Product Teardown · Principal PM Analysis</span>
   <span class="dot"></span>
-  <span>Generated 2026-11-24</span>
+  <span>Generated 2026-11-13</span>
   <span class="dot"></span>
-  <span>Product: Gamma</span>
+  <span>Product: HyNote AI</span>
 </div>
 
-<h1>Gamma<span class="tag">It does not sell slides. It sells a thought turning into something presentable, with taste built into the workflow and human judgement kept as checkpoints.</span></h1>
+<h1>HyNote AI<span class="tag">Never take notes again - it takes the organising away and leaves you one action: feed it material</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">Category</div><div class="value">AI presentations / visual storytelling (ai-presentation · docs-decks-sites)</div></div>
-  <div class="cell"><div class="label">Users</div><div class="value">Two figures coexist, both quoted as published: the site claims a community of more than 100 million users; Gamma's own document page quotes founder Grant Lee (2025-11-10) with 70 million+ users worldwide and about 30 million gammas created monthly (over a million a day). The same page states over $100M ARR, profitable since 2023, more cash than raised, fewer than 50 people, and a $68M Series B led by a16z at a $2.1B valuation. The site number is the marketing figure; no reconciliation attempted here.</div></div>
-  <div class="cell"><div class="label">Model</div><div class="value">Freemium plus credit-based subscriptions: Free, Plus, Pro, Ultra for individuals, enterprise and business seats by quote; credits are the universal unit.</div></div>
-  <div class="cell"><div class="label">Stage</div><div class="value">Scaled and mature: a complete paywall (Free / Plus / Pro / Ultra / custom enterprise), outsourced models with in-house product, and roughly $100M ARR reported with fewer than 50 people - growth comes from template density and distribution, not headcount.</div></div>
+  <div class="cell"><div class="label">Category</div><div class="value">AI notes / meeting transcription</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">Site claims 1M+ users and 2,000+ teams (no third-party verification); what can be verified is Product Hunt 4.8 from 39 reviews, 1.7K followers, six launches</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Free tier for acquisition plus four subscription tiers (Pro / Plus / Unlimited / Teams) and two hardware devices; what it actually sells is quota (transcription minutes and output credits)</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Early growth: launched in 2024, six Product Hunt launches from 2025-02, and a Mac build built around local transcription in 2026-08; the same App Store ID has carried three names (AI Notebook, AI Note Taker, HyNote)</div></div>
 </div>
 
 <nav class="toc">
@@ -382,54 +382,54 @@
     <li><a href="#s14">14. Opportunities & Redesign</a></li>
     <li><a href="#s15">15. Final PM Verdict</a></li>
       <li><a href="#s16">16. Competitive map</a></li>
-    <li><a href="#s17">17. Competitor technical base</a></li>
-    <li><a href="#s18">18. Transferable opportunities (my judgement)</a></li>
+    <li><a href="#s17">17. Competitor technical substrate</a></li>
+    <li><a href="#s18">18. Transferable opportunities</a></li>
     <li><a href="#s19">19. Traffic and monetisation</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>Assumptions:</strong> Known with sources: positioning and capability list from the site, pricing tiers and credit allowances, the model vendor list, the scale and funding statements, and the 20-minute hand test on 2026-11-23. Inferred (marked [inferred]): template convergence erodes the good-looking premium; enterprise buying hinges on compliance and traceability rather than generation quality; Chinese scenarios are the localisation gap. Missing this round: both review sources failed (Product Hunt and G2), the pricing page itself returned 403 so prices come from a public summary of that page rather than a line-by-line read, and TTV, Chinese typesetting quality and the API were not tested.
+  <strong>Assumptions:</strong> Known: the official feature list and the five published prices, Product Hunt rating and review text, six launch records, the App Store and Google Play listings, the MCP entry point. Inferred (marked [inference]): paid conversion, hardware revenue share, the traffic structure behind the free tools, competitor pricing. Not tested: the T2 boundary with contradictory material - hands-on (RanBing) judged that it does not do judgement work, so this report draws no conclusion. The star rating and moat score are my scores, not measurements.
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM Verdict</div>
-    <h2>It turned taste into an assembly line and left judgement as a human station - the wall is not generation, it is the density of scenarios and templates.</h2>
-    <div class="sub">It is not one-prompt-to-deck: the job is split into nodes and a person confirms at several of them. Models are bought in; the product lives in orchestration and templates. So the threat is not a model being caught up, but taste becoming a default in every general tool.</div>
+    <h2>It makes the input side as wide as possible and leaves the insight side blank: easy to sell, easy to use, very thin moat.</h2>
+    <div class="sub">HyNote swallows the whole material problem with eight inputs (recording, audio/video files, PDF, image OCR, YouTube, web pages, phone calls, Apple Watch), then compresses material into usable notes with 30+ templates; hands-on (RanBing) produced a usable result in one minute on the main path, was up and running in two minutes, and read the navigation at a glance. The problem is that everything it sells - transcription, summaries, templates - is supplied by models, so its own difference is just more doors, and more doors means an AI bill that grows with scale.</div>
   </div>
   <div class="stars">
-    <div class="row"></div>
-    <div class="label">- / 5 · Strategic strength</div>
+    <div class="row">★★★☆☆</div>
+    <div class="label">3.5 / 5 · Strategic strength</div>
   </div>
 </section>
 
 <div class="tldr">
   <div class="kicker">If you only read three things —</div>
   <ul>
-    <li><strong>Taste is the only irreplaceable thing</strong> — The first reaction in the hand test was not that it generates, but that it looks good: built-in scenarios and layouts raise the floor, where the old choice was paying a designer or shipping something ugly.</li>
-    <li><strong>The barrier is workflow design, not the model</strong> — The models are Claude, ChatGPT + DALL-E, Gemini, Flux and others, per the site FAQ. The asset is the orchestration, the templates and the interaction - that is the part rivals cannot copy quickly.</li>
-    <li><strong>The weakest beam: an early quota brake and a weak Chinese scenario</strong> — In the hand test, asking for 20 generated items produced 10 and pushed straight to paid. The paywall stands very early, which converts but also leaks trust; and English-first templates leave Chinese layout to the user.</li>
+    <li><strong>Unusually wide input</strong> — Eight input types in one box, down to Apple Watch recording; hands-on (RanBing) got a usable result in one minute on the main path without thinking about process.</li>
+    <li><strong>AI sits on the trunk, not beside it</strong> — Without AI, ten thousand transcribed words go unread. So it is embedded, not optional - the exact opposite of note apps that ask you to bring your own key.</li>
+    <li><strong>The moat is thin</strong> — Transcription and summarisation are replaceable model capabilities and templates are engineering work, while costs rise with success. That is the structural reason behind the hands-on verdict: good product, no moat.</li>
   </ul>
 </div>
 
 <!-- KEY SIGNALS -->
 <section id="metrics" class="numbers">
-  <div class="num-card">
+<div class="num-card">
     <div class="label">Time to value</div>
-    <div class="big">Not measured</div>
-    <div class="desc">The hand test logged the sequence only (understand the scenario, open the workspace, order via dialog, get a draft, edit until presentable) with no stopwatch, so it is not converted into minutes</div>
+    <div class="big">1 <small>min</small></div>
+    <div class="desc">Hands-on (RanBing): one minute to a usable result on the main path, two minutes to be productive with no tutorial; the only setup is choosing Google or Apple sign-in</div>
   </div>
   <div class="num-card">
-    <div class="label">Free allowance</div>
-    <div class="big">400<small> credits at signup</small></div>
-    <div class="desc">Pricing summary: Free $0 with 400 credits and 10 slides per prompt; Plus US$9 a month (108 annually) with 1,500 credits a month and 100 slides</div>
+    <div class="label">Core loop frequency [inference]</div>
+    <div class="big">By material</div>
+    <div class="desc">Basis: there is no today anchor; triggers come from meetings, video and PDFs - several times a week, following work density</div>
   </div>
   <div class="num-card">
-    <div class="label">Moat score</div>
-    <div class="big">6<small>/10</small></div>
-    <div class="desc">My score, not a measurement; points lost on outsourced models, template convergence and Chinese scenarios</div>
+    <div class="label">Moat score [my score]</div>
+    <div class="big">3<small>/10</small></div>
+    <div class="desc">Interaction 6, data ownership 2, AI 3, ecosystem 3, switching cost 2, weighted to 3. Subjective score, not a measurement</div>
   </div>
 </section>
 
@@ -443,17 +443,17 @@
   <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">Gamma turns a written thought into something publishable: presentations, documents, websites, social visuals and images, with PPTX / PDF / PNG / Google Slides round-tripping, 25+ connectors and a public API.</div>
+      <div class="quote">HyNote AI is an AI note-taking and transcription app: bring in meeting recordings, audio and video files, PDFs, images, YouTube links, web pages, phone calls or Apple Watch recordings, and get searchable, conversational notes produced by abstractive summarisation and 30+ professional templates. The site claims 1M+ users and 2,000+ teams, pricing runs from $0 to $24.99/month, with a Teams seat plan and two hardware devices on top.</div>
       <h4>Core user promise</h4>
-      <p>Stop paying a designer, or losing nights to layout, just to look presentable - describe the thing and let its scenarios and workflow carry the taste.</p>
+      <p>Homepage line: Never take notes again. Launch line for the 2026-08 Mac build: Free local transcription that is 100% Private.</p>
     </div>
     <div class="info-card">
       <h4>Category & positioning</h4>
-      <p>It stands in visual storytelling, not slideware. The category name matters: admit being a slide tool and you are compared with Office install base and with tools that cost a few dozen yuan a year; claim visual storytelling and the comparison becomes designer hours, agency quotes and content headcount.</p>
+      <p>It stands between two shelves: meeting transcription on the left (Granola, Voicenotes, Jamie, Otter) and multimodal knowledge bases on the right (the NotebookLM camp). [inference] What it really captures is the moment a user wants one app to throw every kind of material into, not any single feature.</p>
       <h4 style="margin-top:14px;">Assumptions</h4>
       <ul>
-        <li>[inferred] The denser the templates, the lower the marginal premium on looking good, so price must be defended by brand customisation and process traceability - structural reasoning, no data.</li>
-        <li>[inferred] Enterprise decisions hinge on SSO, SOC 2, data controls and traceability rather than generation quality - based on the site listing those as enterprise capabilities, not on interviews.</li>
+        <li>[inference] Scale: 1M+ users and 2,000+ teams are the site's own claims with no third-party check; Product Hunt 4.8 from 39 reviews and 1.7K followers are the only verifiable public proof.</li>
+        <li>[inference] Hardware revenue: hands-on (RanBing) saw two devices behind the AI Devices entry (a recorder and an e-ink notebook), but prices and unit sales are not disclosed and were not captured, so no share is stated.</li>
       </ul>
     </div>
   </div>
@@ -468,12 +468,12 @@
   </div>
   <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://static.gamma.app/images/gamma-banner-8d71c455.png" alt="Gamma site banner (official static asset served from static.gamma.app)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>Gamma site banner (official static asset served from static.gamma.app)</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-1.webp" alt="Homepage hero frame 1: a paragraph into a coherent visual system" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>Homepage hero frame 1: a paragraph into a coherent visual system</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-4.webp" alt="Homepage hero frame 4: the same content in another form" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Homepage hero frame 4: the same content in another form</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/ai-generated-images-085cdd63.webp" alt="AI image scenario shown on the homepage" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>AI image scenario shown on the homepage</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/social-media-visuals-689d0888.webp" alt="Social visual scenario shown on the homepage" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>Social visual scenario shown on the homepage</figcaption></figure>
-    <figure class="shot"><img src="https://static.gamma.app/images/homepage/hero-slide-10.webp" alt="Homepage hero frame 10: producing across many scenarios" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>Homepage hero frame 10: producing across many scenarios</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/el-79U98qjVBYuVm43VjtWpbtSOEcItbQzjdWgNsZLx-fwY06E1qLcuBzszAocaiw6uS9uDs8jQRScmDnWCOfA=w1600-h900" alt="Store hero: Never take notes again. - the official one-liner, matching the hands-on positioning" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>Store hero: Never take notes again. - the official one-liner, matching the hands-on positioning</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/2s2FSS0tt-m214GhISNF5p84-j_crwOhawZ7ByDYNDuHWW0UIAM5SXA0MpPCbXdQma2yzSCIIas29Eq_dwQ0sQ=w1600-h900" alt="Note detail: audio, image and YouTube video in one note - input breadth is the selling point" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>Note detail: audio, image and YouTube video in one note - input breadth is the selling point</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/JzgCFA8iNoACs4REQl_HdPIqpcy3pBJNsCOT5F2xY75LGHSAv3ZPddQOQHURIbt3bjXjMUX3E45AzcFCgKXu6o4=w1600-h900" alt="Meeting Record: live recording, real-time transcription and speaker labels, with minutes produced on the spot" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Meeting Record: live recording, real-time transcription and speaker labels, with minutes produced on the spot</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/9FRZqi14LnE0l-2yewHswfM6RHtBVuMgtfu8xdnKmKoVA5nDoi3Oa55gqO3wIpTSKppA2TuExuZbycWOsImU-FM=w1600-h900" alt="Customize Note Templates: 30+ templates turn how do I write this into which one do I pick" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>Customize Note Templates: 30+ templates turn how do I write this into which one do I pick</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/HJXkryQZ-QyWYP_Jam3NYKk81HsE2a8uQGL5TJlcsdwqyr0AS1BAV0I-hqiMzvtPx_LrUp6la1nPPHm0puSc6g=w1600-h900" alt="Note Assistant: ask questions of your own material, turning notes into a conversational library" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>Note Assistant: ask questions of your own material, turning notes into a conversational library</figcaption></figure>
+    <figure class="shot"><img src="https://play-lh.googleusercontent.com/Z9NKuEMx3YZirLH0dFAxZSt4jGEMBUyIRCn1W8KFc2P_mf02z8pqrfjCYEXlBvHC4Cgc7o8bRqpVFTsI657HMw=w1600-h900" alt="AI-Powered Second Brain: the official framing of what it wants to be" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>AI-Powered Second Brain: the official framing of what it wants to be</figcaption></figure>
   </div>
 </section>
 
@@ -488,31 +488,31 @@
     <div class="info-card">
       <h4>Primary user segments</h4>
       <ul>
-        <li><strong>Consultants</strong> — Three proposals a week, each must look sharp and must not look like a stock template; the first group named in the hand test. They buy speed plus professional appearance.</li>
-        <li><strong>Product and marketing</strong> — One piece of content must become a deck, a landing page and social posts; the second and third groups in the hand test. They buy one input, many output formats.</li>
-        <li><strong>Education and internal reporting</strong> — Courseware, training material, quarterly reviews; the site lists education, sales and startup pitches as scenarios. Price sensitive, but usage is steady.</li>
+        <li><strong>Meeting-heavy professionals</strong> — PMs, sales, consultants: three meetings a day, following up from notes rather than re-listening; they want a glance and an action.</li>
+        <li><strong>Students and researchers</strong> — PDFs, lecture slides, YouTube lectures and whiteboard photos mixed together; they want structured notes and revision material (flashcards, mind maps and Cornell notes are already templates).</li>
+        <li><strong>People who publish</strong> — Hands-on (RanBing) judgement: the real core user is not a collector but someone producing for an audience - material comes in and must quickly become a post or a draft.</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Trigger & context</h4>
-      <p><strong>Trigger moment:</strong> Presenting tomorrow, nothing ready today</p>
-      <p><strong>Frequency:</strong> Event driven but frequent: weekly reviews, proposals, quarterly reports, 2 to 8 times a month</p>
-      <p><strong>Context:</strong> Mostly desktop browser workspace; output flows back into PowerPoint, email, WeChat and websites</p>
+      <p><strong>Trigger moment:</strong> The meeting just ended / a long video just finished / a PDF arrived that must be read before replying</p>
+      <p><strong>Frequency:</strong> Several times a week, driven by material rather than the calendar</p>
+      <p><strong>Context:</strong> Record on the phone, organise on the desktop, capture on the Apple Watch; the site claims real-time sync across web, iPhone, Android, iPad, Apple Watch and Chrome.</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done</h4>
     <div class="jtbd-row">
       <div class="who">Functional</div>
-      <div class="job">Turn a thought into something sendable <br><em>"When ___, I want to ___, so I can ___."</em></div>
+      <div class="job">Compress wildly different material (recordings, video, PDFs, screenshots, links) into one scannable, searchable, conversational note, removing listen-once-and-copy-once. <br><em>"When ___, I want to ___, so I can ___."</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">Emotional</div>
-      <div class="job">Stop fearing that ugly output makes me look bad <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+      <div class="job">No desire to re-listen to a two-hour recording afterwards, and no desire to miss the room because you were heads-down writing. <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">Social</div>
-      <div class="job">Be seen as someone whose communication looks professional <br><em>"I want others to see me as ___."</em></div>
+      <div class="job">Send minutes and name the action items within ten minutes of the meeting, and look more reliable than the colleague who did not. <br><em>"I want others to see me as ___."</em></div>
     </div>
   </div>
 </section>
@@ -529,50 +529,50 @@
   <div class="loop">
     <div class="loop-step">
       <div class="kicker">Trigger</div>
-      <div class="what">Must present</div>
-      <div class="why">An occasion that requires external expression - a review, a proposal, a pitch, a class</div>
+      <div class="what">There is material to digest</div>
+      <div class="why">Meetings, video, PDFs, links - it never asks you to open the app and write something, only to throw something in.</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Action</div>
-      <div class="what">Explain and confirm</div>
-      <div class="why">Describe the need, pick scenario and style, review the outline, review the layout, confirm or rewrite node by node, then export or publish</div>
+      <div class="what">Import or record</div>
+      <div class="why">Record, upload, paste a link, take a photo; AI transcribes and structures it against a template.</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Reward</div>
-      <div class="what">Something sendable</div>
-      <div class="why">A finished artifact you can put on screen or send as a link, not a draft</div>
+      <div class="what">A note you can scan</div>
+      <div class="why">Summary, key points and action items grouped automatically (the official reply on Product Hunt confirms action items, decisions and next steps are detected and separated).</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Return</div>
-      <div class="what">Deposit</div>
-      <div class="why">Brand themes, templates and past projects stay in the workspace, so the next deck starts from last time - switching cost becomes a retention reason</div>
+      <div class="what">The next batch of material</div>
+      <div class="why">The more it produces, the more likely you throw the next thing at it; this is material-flow retention, not diary retention.</div>
     </div>
   </div>
-  <div class="loop-note">"It teaches a standard for what a good deck looks like, not a tool - use it long enough and your taste is calibrated by it."</div>
+  <div class="loop-note">"What it teaches is not note-taking but not organising yourself - hand the organising to the model and keep only the capture."</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>Acquisition loop</h4>
-      <p>Template and scenario pages harvest search long tail, generated work carries the origin, viewers ask what made it, and they come back as users.</p>
+      <p>Six Product Hunt launches (2025-02-27 to 2026-08-20, the Apple Watch one peaking at 63 / 313) plus dozens of Free Tools landing pages catching search long tail [inference], organic App Store and Google Play traffic, and the MCP entry point aimed at developers.</p>
     </div>
     <div class="info-card">
       <h4>Activation · Aha moment</h4>
-      <p>The first time the output does not look like AI layout but like something you can present - the hand test reaction was simply that it looks good.</p>
+      <p>Hands-on (RanBing): turning something external into your own inbox in one step - transcription straight into the library, closer to how people collect first and think later.</p>
     </div>
     <div class="info-card">
       <h4>Retention drivers</h4>
       <ul>
-        <li>Brand themes and workspace assets accumulate</li>
-        <li>The scenario library gets familiar; switching means relearning</li>
-        <li>PPTX export satisfies the day job - not locking formats lowers the psychological barrier</li>
+        <li>The material flow itself: meetings, courses and videos arrive weekly, and each arrival brings a visit.</li>
+        <li>The quota ledger: transcription minutes and output credits are a visible progress bar, and heavy users renew so it does not run out.</li>
+        <li>Device spread: Apple Watch, phone, desktop and Chrome mean several touchpoints, which makes uninstalling feel costly.</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Virality / network effects</h4>
-      <p>Weak social virality, strong artifact spillover: the output is an ad slot, but sharing-as-acquisition is not an explicit mechanism. The forced brand mark on free plans is the only guaranteed exposure.</p>
+      <p>Weak. There is no in-product invite or share page; spread comes from sending minutes out (exported notes and files) and from organic Product Hunt and App Store exposure. No review says a colleague was pulled in.</p>
     </div>
   </div>
 </section>
@@ -587,31 +587,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">Conversational generation</span><div class="desc">Entry: say what you need and get an outline and draft; the hand test noted the dialog carries scenario guidance that helps beginners</div></div>
-    <div class="surface"><span class="name">Card editor</span><div class="desc">Main workspace: smart layout and free editing are switchable, so the person decides the grain</div></div>
-    <div class="surface"><span class="name">Brand and theme</span><div class="desc">From Pro: custom branding, fonts and colours, so output looks like the company made it</div></div>
-    <div class="surface"><span class="name">Multi-format output</span><div class="desc">One piece becomes a deck, a document, a site, social visuals, images - the site writes this path as the core pitch</div></div>
-    <div class="surface"><span class="name">Import, export, connectors</span><div class="desc">Lossless PDF and PPTX import; export to PPTX / PDF / PNG / Google Slides; 25+ connectors into existing asset sources</div></div>
-    <div class="surface"><span class="name">Publish and share</span><div class="desc">Custom domains (10 on Pro, 100 on Ultra) plus analytics, so output can go live as a website</div></div>
+    <div class="surface"><span class="name">Home / Inbox</span><div class="desc">The first screen is an intake: eight input types on one screen, no folder to create first.</div></div>
+    <div class="surface"><span class="name">Note detail</span><div class="desc">Transcript, summary, key points, action items and template output laid out in rows, with Note Assistant underneath.</div></div>
+    <div class="surface"><span class="name">Recording screen (Meeting Record)</span><div class="desc">Live recording, real-time transcription and speaker labels; minutes generated on the spot.</div></div>
+    <div class="surface"><span class="name">Template picker (Customize Note Templates)</span><div class="desc">30+ professional templates - SWOT, interviews, study notes, follow-up emails - turning how to write into which to pick.</div></div>
+    <div class="surface"><span class="name">Free Tools</span><div class="desc">Dozens of single-purpose tools (YouTube summariser, flashcards, mind map, Cornell notes, OCR and more) that act as both SEO surface and top of the paid funnel.</div></div>
+    <div class="surface"><span class="name">AI Devices</span><div class="desc">The hardware entry (a recorder and an e-ink notebook); hands-on (RanBing) reads this as the other leg that actually earns money.</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
   <div class="entity-row">
-    <span class="entity">Gamma (one artifact that is deck, doc and site at once)</span>
-    <span class="entity">Card (the smallest content unit, drag to reorder)</span>
-    <span class="entity">Theme / brand (the container that unifies visuals)</span>
-    <span class="entity">Credits (the pricing unit for AI actions)</span>
-    <span class="entity">Workspace (boundary for team assets and permissions)</span>
+    <span class="entity">Note (one note containing transcript and summary)</span>
+    <span class="entity">Transcript (text with timestamps and speaker labels)</span>
+    <span class="entity">Template (30+ structured templates)</span>
+    <span class="entity">Source / material (recording, file, link, image)</span>
+    <span class="entity">Workspace / Team (seats and team templates)</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>IA logic</h4>
-      <p>The information architecture is artifact-first, not feature-first: one gamma is a document, a deck and a site at the same time, and format is decided at export. That order - content before form - is the structural difference from slide tools that open with a layout choice.</p>
+      <p>Its axis is neither time nor folders but material: something arrives as a Source, becomes a Note, and is compressed into structure by a template. That is why the first screen is an intake rather than a blank page - the opposite philosophy from a daily-note product: one asks you to write, this one asks you to feed.</p>
     </div>
     <div class="info-card">
       <h4>Navigation & interaction model</h4>
-      <p>The interaction is talk first, typeset later: the dialog collects context, produces an outline, produces cards, and the person edits cards. The hand test noted deliberate human-judgement nodes inside the pipeline rather than one-click output, which is why it does not feel like a slot machine.</p>
+      <p>Hands-on (RanBing): the navigation is clear and readable at a glance, two minutes to be productive with no tutorial, and two sign-in options (Google and Apple). The cost is too many doors - dozens of Free Tools connect to the main product through finish-this-then-upgrade rather than through one coherent information architecture.</p>
     </div>
   </div>
 </section>
@@ -623,13 +623,13 @@
     <h3>Design Language & Craft Signals</h3>
     <span class="pill">What craft actually means</span>
   </div>
-  <p class="section-intro">The principle is taste as a default and judgement left to the human, which is why it does not chase full automation but turns every human choice into a station in the flow.</p>
+  <p class="section-intro">Take the organising away and leave only feeding material in; every extra input type removes one more moment of preparation.</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">Scenario guidance</span><div class="body">No blank canvas: it first asks what occasion you are making something for; the hand test says this helps beginners</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">Smart layout plus free edit</span><div class="body">By default you never touch pixels, but full control is there when you want it, and you can switch grain mid-project</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">Multi-model routing</span><div class="body">The FAQ lists Claude, ChatGPT + DALL-E, Gemini, Flux, Recraft, Playground, Ideogram, Luma and Leonardo - pick per step, which is engineering rather than belief</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">Lossless round trip</span><div class="body">PDF and PPTX keep their structure, admitting that users still report back into Office instead of forcing a move</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">Asset deposit</span><div class="body">Themes, templates and past projects are reusable, so the second deck is faster and delivery cost falls over time</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">One door for eight inputs</span><div class="body">Recording, audio/video files, PDF, image OCR, YouTube, web pages, phone calls, Apple Watch - the user never has to classify the file first.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Transcription grows into structure</span><div class="body">The official reply on Product Hunt confirms action items, decisions and next steps are detected and grouped into structured paragraphs, so no post-meeting formatting is needed.</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Templates are fill-in, not blank</span><div class="body">30+ templates (SWOT, interviews, follow-up emails) turn how to write into which to pick - the reason it is faster than raw transcription tools.</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Capture pushed to the wrist</span><div class="body">One tap on the Apple Watch, synced back to the phone already transcribed - the shortest possible distance for the capture step.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">A free toolbox as shopfront</span><div class="body">Dozens of single-purpose tools as standalone landing pages, catching search traffic and letting people touch the AI before signing up.</div></div></div>
   </div>
 </section>
 
@@ -641,27 +641,27 @@
     <span class="pill">Feel of the product</span>
   </div>
 
-  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val">Time to value: not measured this round (the hand test logged the sequence: understand the scenario, open the workspace, order via dialog, get a draft, edit until presentable)</span></div>
-  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:28%"></div></div><span class="val">Cognitive load: low (the dialog carries scenario guidance, so nobody learns layout first; the hard part is knowing what effect you want, not where the button is)</span></div>
-  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:82%"></div></div><span class="val">Delight: taste insurance, one draft many formats, output that can ship</span></div>
-  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:60%"></div></div><span class="val">Trust: model sources are public (each vendor listed in the FAQ), and the enterprise tier lists SSO, SOC 2 documents and data controls. The gap: both review sources failed this round (Product Hunt 403, G2 scrape failure), so there is no third-party rating cited here.</span></div>
-  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:58%"></div></div><span class="val">Friction: quota wall, template convergence, Chinese scenarios</span></div>
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value: 1 minute (hands-on, main path)</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Cognitive load: low (eight inputs need no classification, templates are fill-in; but too many toolkit doors makes it feel scattered)</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight: transcription straight into the library, Apple Watch capture, action items grouped automatically</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust: AES-256 at rest, TLS 1.2+, hosted on Google Cloud, GDPR and CCPA alignment, a stated no-training-on-your-content policy; but billing and refunds carry one named hard failure</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction: free quota too small for meeting volume, speaker labels slip when people talk over each other, limited templates and visual structure, billing and refund flow</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>Key delight moments</h4>
       <ul>
-        <li>Never a blank page: scenarios and templates lift the floor to not-ugly</li>
-        <li>Same content, other formats: deck, doc, site, social in one pass</li>
-        <li>Directly publishable - the hand test said it looks good, no designer pass needed</li>
+        <li>Transcription straight into the library: external material becomes your inbox in one step (hands-on, RanBing: the moment that felt smart).</li>
+        <li>Apple Watch capture: tap on the wrist, and it is already transcribed and summarised on the phone (review: capturing thoughts on the wrist genuinely convenient).</li>
+        <li>Action items grouped automatically: the official reply confirms action items, decisions and next steps are detected and structured, removing post-meeting formatting.</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Where users likely struggle</h4>
       <ul>
-        <li>An early quota brake: 400 free credits, 10 slides per prompt, and asking for 20 in the hand test yielded 10 before the paywall</li>
-        <li>Taste convergence: the denser the templates, the easier it is to spot that something was made in Gamma</li>
-        <li>Chinese and local scenarios: English-first layouts and assets leave Chinese typesetting and local cases to the user</li>
+        <li>Free quota too small for meeting-heavy users: two reviews say the free tier is not quite enough for the number of meetings on the calendar.</li>
+        <li>Speaker labels slip when people talk over each other: the Product Hunt summary says speaker labeling can slip in overlapping conversations.</li>
+        <li>Limited templates and visual structure plus a billing failure: the summary names templates and visual structure as limited, and one 1-star review describes being sent to an App Store refund link after paying on the website (officially answered and refunded).</li>
       </ul>
     </div>
   </div>
@@ -675,10 +675,10 @@
     <span class="pill">How it makes money</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">Revenue model</span><h5>Credit subscriptions plus seats</h5><p>Four individual tiers (Plus US$9/month, Pro US$18/month, Ultra US$90/month at annual billing, i.e. US$108 / 216 / 1080 a year) plus business and enterprise priced per member; credits are consumed per action and billing is per account, so more members means more seats.</p></div>
-    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>The wall is how much one prompt can produce and whether the brand mark goes away</h5><p>Free: 400 credits at signup, max 10 slides per prompt, branded. Plus: 1,500 credits a month, 100 slides per prompt, branding removed, advanced image models. Pro: 4,000 a month, custom branding, analytics and advanced sharing, 10 custom domains. Ultra: 20,000 a month, the most advanced text, image and video models, 100 domains, early access.</p></div>
-    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The entry point does not give the job away: 400 credits is enough to try, not enough to ship</h5><p>Free credits only cover learning the product, and the 10-slide cap sits exactly at can-look-but-cannot-deliver; the natural move at the first block is to upgrade to Plus.</p></div>
-    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Experience and monetisation mostly align, but they collide exactly at the first delivery</h5><p>Aligned: paid unlocks what you feel immediately (branding, slide caps, domains). The tension showed plainly in the hand test - asking for 20 items delivered 10, so the bill arrives before the user has verified fit. Quotas buy conversion at the cost of first-payment trust.</p></div>
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Five tiers, quota-based, plus hardware</h5><p>Published prices: Free $0; Pro $11.99/month ($79.99 a year, about $6.66/month, 1,200 transcription minutes plus 300 credits); Plus $18.99/month ($129.99 a year); Unlimited $24.99/month ($189.99 a year, 600 credits, unlimited storage, CRM integration); Teams $20 per seat per month ($180 per seat a year, two seats minimum). The three paid tiers include a 7-day free trial and annual billing saves up to 45%. Two hardware devices also exist (AI Devices; hands-on records a recorder and an e-ink notebook), prices and unit sales not disclosed.</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Where free ends</h5><p>Hands-on (RanBing): the wall is running out of free toolkit usage, then a 7-day trial, then a subscription; the free tier covers daily use but not dependence - AI is built in and not bring-your-own-key, so what is actually capped is output credits and private space.</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>Monetisation entry: a quota ledger</h5><p>No feature crippling, only ceilings: transcription minutes (1,200 a month on paid tiers), output credits (300 to 600), storage and CRM; use it hard, hit the ceiling, upgrade.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Do experience and monetisation fight?</h5><p>They do, and not in its favour: the better the free tools work, the sooner users hit the ceiling, while AI cost forces it to cap them. Good and enough collide in the same place - two reviews saying the free tier is not enough are exactly that seam.</p></div>
   </div>
 </section>
 
@@ -689,29 +689,29 @@
     <h3>Competitor Landscape</h3>
     <span class="pill">Positioning matrix</span>
   </div>
-  <p class="section-intro">Missing piece first: the Product Hunt product page returned 403 and the G2 scrape failed, so neither review source is available. This map is therefore positioned from official pages rather than from users' substitute lists, and competitor pricing pages were not read one by one, so no unread prices appear.</p>
+  <p class="section-intro">The list comes from two places: the Similar Products block on Product Hunt (Granola 4.8/57, Voicenotes 4.7/31, Speech to Note 5.0/24, Superpowered 4.6/57, Jamie 5.0/26), and the rivals reviewers actually compare against (Voicenotes and Jamie). The four below are my judgement, not a feature ranking; competitor pricing was not captured this time and is marked unverified.</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
         <tr>
           <th>Dimension</th>
-          <th>Gamma</th>
-          <th>Canva (Magic Studio)</th>
-          <th>Beautiful.ai</th>
-          <th>Microsoft PowerPoint + Copilot</th>
-          <th>Chinese tools such as AiPPT</th>
+          <th>HyNote AI</th>
+          <th>Granola</th>
+          <th>Voicenotes</th>
+          <th>Jamie</th>
+          <th>Speech to Note</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>Main arena</th><td class="own">Deck, doc, site and social from one draft</td><td>All-purpose design workspace; decks are one cell</td><td>Business presentations, focused on layout that never breaks</td><td>The incumbent's installed workflow</td><td>Topic in, deck out, for Chinese scenarios</td></tr>
-        <tr><th>Technical base</th><td class="own">Multi-model routing with in-house orchestration and templates, no single-model lock-in</td><td>Own design engine plus multiple generative models</td><td>Smart Slides, a rules-based layout engine</td><td>Microsoft model stack plus OpenAI capability</td><td>Template library plus third-party model APIs</td></tr>
-        <tr><th>Distribution</th><td class="own">Artifact spillover and the long tail of about 30 million public gammas a month</td><td>Installed base of design users, team collaboration, asset library</td><td>Team decks, sales and consulting flows</td><td>Office install base and M365 subscriptions, zero migration cost</td><td>Chinese internet and WeChat ecosystem, low price, fast decision</td></tr>
-        <tr><th>Price visibility</th><td class="own">Four subscription tiers plus credits, fully public and computable</td><td>Free plus subscription, public (prices not read one by one here)</td><td>Subscription tiers public (not read here)</td><td>Priced inside the M365 subscription</td><td>Free quota plus membership (not read here)</td></tr>
+        <tr><th>Input breadth</th><td class="own">Eight types (recording, audio/video, PDF, image OCR, YouTube, web page, phone call, Apple Watch)</td><td>Meeting-first: desktop recording plus notes</td><td>Voice notes first, narrower input</td><td>Meeting audio only</td><td>One job: speech to text</td></tr>
+        <tr><th>Output shape</th><td class="own">Summary, key points, action items, 30+ templates, conversational</td><td>Meeting notes plus templates</td><td>Summary plus tags, fast capture</td><td>Meeting summaries, deeper</td><td>Plain text transcript</td></tr>
+        <tr><th>Platforms and hardware</th><td class="own">web, iPhone, Android, iPad, Apple Watch, Chrome plus two devices</td><td>Desktop-first, Mac-centred</td><td>Mobile-first</td><td>Desktop and web</td><td>Mostly web</td></tr>
+        <tr><th>Price</th><td class="own">Free $0; Pro about $6.66/month annual; Unlimited about $15.83/month annual; Teams $15 per seat per month; 7-day trial on paid tiers</td><td>Has a free tier; exact price not verified this time</td><td>Has a free tier; exact price not verified this time</td><td>Mostly paid; exact price not verified this time</td><td>Low single-purpose price; not verified this time</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>Where the product wins:</strong> One: taste density and scenario coverage. Two: one input, many output formats. Three: human judgement as pipeline stations instead of one click. Four: multi-model routing, so it does not ride a single capability curve.</div>
-  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Incumbents win on not switching tools; Chinese tools win on local templates and price; Beautiful.ai wins on layout certainty. Gamma sits in between - better looking than incumbents, more polished than local tools, broader than specialists.</div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> Breadth. Given the same messy pile, Granola only takes the meeting audio, Speech to Note only takes speech, Jamie only summarises meetings, while HyNote takes the recording, the PDF, the YouTube link and the whiteboard photo and lands them in one conversational note. The one-minute hands-on result came from that breadth.</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Depth and trust. If a user only needs meeting minutes, Jamie and Granola win on focus; if they want lighter and faster, Voicenotes wins; and the 1-star billing case shows service depth is not yet enough for company procurement.</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -725,25 +725,25 @@
     <div class="info-card">
       <h4>Likely acquisition channels</h4>
       <ul>
-        <li>Template and scenario pages harvest search long tail (public gamma pages are widely indexed)</li>
-        <li>Product communities and creator word of mouth (the PH page exists; the rating scrape failed, so no score is cited)</li>
-        <li>Education and expert case spillover (teachers, consultants, pitch decks carry the origin)</li>
+        <li>Six Product Hunt launches (2025-02-27 to 2026-08-20), best single launch 63 / 313</li>
+        <li>Dozens of Free Tools landing pages (YouTube summariser, SWOT, flashcards, mind map, OCR and more) catching search long tail [inference]</li>
+        <li>Organic App Store and Google Play traffic plus the Apple Watch entry point</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Primary growth loops</h4>
       <ul>
-        <li><strong>Template SEO</strong> — Millions of public gammas created monthly are themselves indexed long-tail pages, so content grows on its own</li>
-        <li><strong>Artifact spillover</strong> — Finished work is projected, forwarded and embedded; every viewer is a candidate user, and the free-plan brand mark closes the loop tighter</li>
+        <li><strong>Toolkit SEO to signup to quota to subscription</strong> — [inference] Single-purpose pages catch search intent (turn a long video into a summary, turn a PDF into notes), one free run brings the user inside, and the quota running out converts them.</li>
+        <li><strong>Minutes sent out to colleagues to team seats</strong> — [inference] Sending minutes out is the most natural spread action, but there is no in-product invite, so the path only reaches a colleague downloading it, not yet a Teams seat.</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>Horizontal</h5><ul><li>From decks to documents, websites, social visuals and images</li><li>From individuals to team workspaces, brand assets and hosted custom domains</li></ul></div>
-    <div class="growth-col"><h5>Vertical</h5><ul><li>Consulting proposals, sales material, fundraising pitches</li><li>Courseware and training material, internal quarterly reviews</li></ul></div>
-    <div class="growth-col"><h5>Platform</h5><ul><li>Public API: put gamma generation inside other systems</li><li>25+ connectors and round-tripping: attach to existing asset sources and the Office ecosystem</li></ul></div>
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>From notes into hardware (AI Devices: a recorder and an e-ink notebook)</li><li>[inference] From app into MCP and agent interfaces (hynote.ai/mcp)</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Meetings and sales follow-up (minutes, action items, follow-up email templates)</li><li>Study and exams (YouTube lectures, PDFs, flashcards, Cornell notes, mind maps)</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>An MCP server entry exists, but there is no third-party plugin or template marketplace (no such entry on the site)</li><li>[inference] The open interface is read-only for now: it can be queried, it cannot be written to</li></ul></div>
   </div>
 </section>
 
@@ -754,33 +754,34 @@
     <h3>Application six-dim</h3>
     <span class="pill">how well the model is used</span>
   </div>
-  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">This piece used the older framework; the six-dim review starts from entry 007.</p>
   <p class="section-intro">Classified as **中间态**. 拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态 (basis: 人工名单)</p>
+  <p class="section-intro"><strong>Evidence grade A</strong> · 本篇有一手实测支撑。</p>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>① What step it replaces</h4>
-      <p>It replaces making a presentable draft: that used to be done by hand with poor taste, then a designer or a professional. Now the scenario library and workflow carry the taste and raise the floor. Hand test: it used to cost money and still look bad; at a monthly fee it is worth it at year-end close.</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>② Who does the dirty work</h4>
-      <p>It takes taste, layout, imagery, templates and export; it hands back two things: task context (nothing starts without it) and goal judgement (choices and calls stay with the person). Hand test view: what is handed back is not the real barrier of this category, it is the judgement of whoever owns the resources.</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>③ Is the output usable</h4>
-      <p>Directly usable and directly publishable - the hand test said it looks good. What you change is the goal rather than the format, and the grain is switchable between smart layout and fully free editing.</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>④ How errors are caught</h4>
-      <p>The fallback is rules-based: the base is a series of workflows, and after the instruction it tightens the instruction through interaction, confirming when a premise looks wrong. It guards whether intent is clear, not whether facts are true - this card does not believe it has a mechanism for the latter.</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>⑤ Cost of one error</h4>
-      <p>Mistakes are cheap: generated output is fully editable. The real cost is quota - asking for 20 items on the free trial produced 10 and moved straight into payment.</p>
+      <p>—</p>
     </div>
     <div class="info-card">
       <h4>⑥ What replaces it</h4>
-      <p>Doubao can cover part of it, but the hand test concluded a good tool is hard to replace with a merely adequate one. Replaceable, at a real cost.</p>
+      <p>—</p>
     </div>
   </div>
 </section>
@@ -792,37 +793,37 @@
     <h3>What Metrics They Actually Optimize For</h3>
     <span class="pill">[Inferred] north-star + guardrails</span>
   </div>
-  <p class="section-intro">Three layers of metrics: the outcome it publishes, the inputs that drive that outcome, and one blind spot nobody measures.</p>
+  <p class="section-intro">No operating metrics are public. What follows is verifiable fact plus [inference], written to argue what it should watch, not to claim it does.</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">North Star</span>
-      <h5>Gammas created per month (about 30 million, self-reported)</h5>
-      <p>It treats creation volume as the scoreboard (over a million a day) because that single number encodes activity, depth of use and the amount of indexed public work - growth and content assets are the same metric.</p>
+      <h5>Sources fed into the product per week [inference]</h5>
+      <p>[inference] Its loop is material flow rather than a diary habit, so how much material is fed in fits its promise better than DAU; stop the material and retention drops immediately.</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 1</span>
-      <h5>Free-to-first-payment conversion</h5>
-      <p>The quota wall forces conversion very early, so this ratio drives new paid volume directly.</p>
+      <h5>Share of users importing two or more sources on day one</h5>
+      <p>A single import is a taste test; a second one shows the product became a daily door, which decides whether it turns from tool into habit.</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 2</span>
-      <h5>Credits consumed per paid account</h5>
-      <p>Credits are both cost and upgrade trigger; accounts near the cap are the prototype for the next tier.</p>
+      <h5>Free quota exhaustion rate in the first month</h5>
+      <p>Quota is its only payment trigger, so exhaustion rate is literally the reachable surface of willingness to pay.</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 3</span>
-      <h5>Published pages and custom domains per account</h5>
-      <p>Moving from making decks to going live turns the tool into infrastructure - the hardest retention signal.</p>
+      <h5>7-day trial to paid conversion</h5>
+      <p>All three paid tiers share one 7-day trial, and this number decides whether four price points stand up.</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">Guardrail</span>
-      <h5>Churn and refunds after hitting the wall</h5>
-      <p>It monetises through an early paywall, so the guardrail should measure how many leave after being blocked, not just the conversion rate.</p>
+      <h5>Speaker-identification error rate and refund complaints</h5>
+      <p>The first is the only quality issue reviewers repeat (overlapping speech), the second is the only named hard failure; if both degrade, all growth is wasted.</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">Blindspot</span>
-      <h5>Output quality (looking and working well) has no public measure</h5>
-      <p>A volume metric cannot separate 30 million used artifacts from 30 million abandoned drafts, and the taste and usability that decide retention are not disclosed anywhere.</p>
+      <h5>No public retention curve, no gross margin, and no per-minute AI cost figure [inference]</h5>
+      <p>[inference] It sells quota while its cost is an inference bill; reading revenue without unit cost hides a margin that gets worse as it grows - exactly where the hands-on biggest weakness lands.</p>
     </div>
   </div>
 </section>
@@ -837,20 +838,20 @@
   <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">The quota wall stands too early</span><span class="sev">高 · High</span></div>
-      <div class="body">Hand test: asking for 20 generated items delivered 10, and the next step was payment. The bill arrives before fit is established - conversion comes, trust leaks.</div>
+      <div class="head"><span class="title">Free quota cannot carry meeting volume</span><span class="sev">高 · High</span></div>
+      <div class="body">Two reviews say the free tier is not enough; hands-on (RanBing): free covers daily use but not dependence. Putting the payment trigger on quota makes good and enough the same question.</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">Taste diluted by its own templates</span><span class="sev">高 · High</span></div>
-      <div class="body">Template density is the moat and the source of sameness: the more people use it, the more recognisable the look, which pushes professionals back to custom work.</div>
+      <div class="head"><span class="title">Speaker labels slip when people talk over each other</span><span class="sev">高 · High</span></div>
+      <div class="body">The Product Hunt summary says speaker labeling can slip in overlapping conversations; the site claims up to 10 speakers, but overlapping speech in real meetings is the soft spot.</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">Chinese and local scenarios are second class</span><span class="sev">中 · Medium</span></div>
-      <div class="body">English-first layouts, assets and cases; Chinese typesetting, government and state-owned styles and local asset libraries must be supplied by the user, and the hand test gave no positive confirmation on Chinese output.</div>
+      <div class="head"><span class="title">Templates and visual structure are limited</span><span class="sev">中 · Medium</span></div>
+      <div class="body">The summary names templates and visual structure as limited, and a reviewer asks for more business templates (charts, structured diagrams). It turns how to write into which to pick, but the shelf of choices is thin.</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">The ceiling follows someone else's release calendar</span><span class="sev">中 · Medium</span></div>
-      <div class="body">Models are bought in (Claude, ChatGPT, Gemini, Flux and others), so new capability arrives when vendors ship. It also absorbs routing and cost on the user's behalf, yet pricing and rate limits are not fully in its hands.</div>
+      <div class="head"><span class="title">Billing and refund flow</span><span class="sev">中 · Medium</span></div>
+      <div class="body">A 1-star case: after paying on the website, the refund request was pointed to an App Store refund link that did not apply, and clicking upgrade on the site charged again without confirmation. The company replied and refunded, but process trust took the hit.</div>
     </div>
   </div>
 </section>
@@ -862,16 +863,16 @@
     <h3>Risk Matrix</h3>
     <span class="pill">Severity × Likelihood</span>
   </div>
-  <p class="section-intro">Four risks placed by likelihood times impact; each entry carries identifiable evidence and a mitigations that can actually be executed.</p>
+  <p class="section-intro">Risks are ordered by likelihood times impact; severity is my judgement, not a disclosure.</p>
   <table class="risk-table">
     <thead>
       <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Outsourced models and routing cost</strong></td><td>Technology</td><td class="sev-high">High</td><td>Medium</td><td>Run models in parallel (already done), compress cost per step, and shift the premium from model capability to templates and process</td></tr>
-      <tr><td><strong>The quota wall damages first-payment trust</strong></td><td>Business</td><td class="sev-medium">Medium</td><td>High</td><td>Show expected credit cost and remaining capacity before generation; give a one-time grace at the first block instead of a paywall prompt</td></tr>
-      <tr><td><strong>Template convergence dilutes the good-looking premium</strong></td><td>Product</td><td class="sev-medium">Medium</td><td>Medium</td><td>Move brand themes, custom fonts and colours to lower tiers; sell freedom from templates rather than more templates</td></tr>
-      <tr><td><strong>Squeezed by incumbents and cheap local tools</strong></td><td>Competition</td><td class="sev-medium">Medium</td><td>High</td><td>Defend the two things incumbents cannot turn quickly - multi-format output and taste density - and localise Chinese scenarios before someone else does</td></tr>
+      <tr><td><strong>AI cost rises with success</strong></td><td>Business</td><td class="sev-high">High</td><td>High</td><td>Allocate free quota by scenario (meetings versus study), screen with a small model and spend the large model only on template generation</td></tr>
+      <tr><td><strong>The category is absorbed by system recording and base models</strong></td><td>Strategy</td><td class="sev-high">High</td><td>Medium</td><td>Make MCP two-way and hold the agent memory layer rather than being a better note app</td></tr>
+      <tr><td><strong>A billing and refund trust incident</strong></td><td>Product</td><td class="sev-med">Medium</td><td>Medium</td><td>Self-serve refunds and a confirmation step before any charge, to keep the cost of repeating the 1-star case near zero</td></tr>
+      <tr><td><strong>Multiple names split the brand asset</strong></td><td>Product</td><td class="sev-med">Medium</td><td>High</td><td>One App Store ID has carried three names (AI Notebook, AI Note Taker, HyNote) across six Product Hunt launches; converge the story on a single brand</td></tr>
     </tbody>
   </table>
 </section>
@@ -887,28 +888,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">Improvement · 1</div>
-      <h5>Build a Chinese and local-scenario layout layer</h5>
-      <div class="desc">The lightest cut: package Chinese typesetting rules (weight hierarchy, punctuation, leading, chart labels) and the layouts used in government, state-owned and education settings as a directly callable template pack, on top of or inside tools like Gamma. Why: Chinese is one of the largest single content markets, and these platforms are English-first, so the localisation gap is where premium pricing lives.</div>
+      <h5>(my judgement) Make MCP a two-way note layer</h5>
+      <div class="desc">How: let an agent read and write, so meeting conclusions land back in the note. Why: it is the one position model vendors are not fighting for, and the only one that may survive system-level recording.</div>
     </div>
     <div class="opp-card">
       <div class="kicker">Improvement · 2</div>
-      <h5>Turn the judgement stations into a reviewable process</h5>
-      <div class="desc">The most valuable cut: the task is already split into confirmation nodes, but those nodes are not traceable, approvable or reversible. What enterprises actually buy is who changed what, and at which step - build that and the product moves from deck tool to compliance-grade channel for external communication.</div>
+      <h5>(my judgement) Add the insight layer, from summary to judgement</h5>
+      <div class="desc">Hands-on (RanBing) heard decision advice, but the mechanism is still summarisation. Making what this changes about my decision a fixed output is the part nobody can copy quickly.</div>
     </div>
     <div class="opp-card">
       <div class="kicker">Improvement · 3</div>
-      <h5>Make the atomic capability a socket for others</h5>
-      <div class="desc">The heaviest cut: break content-to-format into callable atoms (outline, layout, imagery, multilingual) and embed them through API, connectors or agents into other workflows - the road Gamma wants to take is also the position someone else can occupy first.</div>
+      <h5>(my judgement) Bind hardware and subscription into one package</h5>
+      <div class="desc">The two devices are the only door competitors cannot copy (wrist capture). Buy the device, get credits, credits turn into a subscription - worth more than ten more free tools.</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">Strategic shift</div>
-      <h5>From generation tool to the organisation's external expression layer</h5>
-      <div class="desc">Turn one input into four publishable things - deck, document, site, social - and govern brand rules, approvals and versions. Whoever owns the external expression entry point no longer races on which model is stronger: models are consumables, the expression layer is the asset.</div>
+      <h5>The bet: breadth holds the entry, hardware holds the category</h5>
+      <div class="desc">Use eight inputs to swallow the material problem so users never choose an app, then use the Apple Watch and two devices to push capture to the physically nearest step. It does not compete with model vendors on models, nor with Granola and Jamie on depth.</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 Moonshot</div>
-      <h5>Make expression persona a portable core</h5>
-      <div class="desc">Train a company's brand, past drafts, tone and judgement preferences into a portable expression persona, so any format or language still sounds like the same organisation. At that point the unit of competition shifts from a single deck to expressional consistency across an organisation, and the ceiling rises into collaboration and knowledge management.</div>
+      <h5>Endgame: make note-taking disappear as an action</h5>
+      <div class="desc">If capture reaches the wrist and the pocket and organisation is handed to a model, what people need is not a note app but a context library about themselves. HyNote's shape is already close; the question is whether it dares open that library as an interface.</div>
     </div>
   </div>
 </section>
@@ -923,15 +924,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>Why it wins</h5>
-      <p>Taste insurance, one draft many formats, multi-model routing, and a free entry low enough to try immediately.</p>
+      <p>Input breadth, the one-minute main path, Apple Watch capture and the acquisition surface of the free tools - all four confirmed by both hands-on and reviews.</p>
     </div>
     <div class="final-col break">
       <h5>Where it breaks</h5>
-      <p>The quota wall hurts first-payment trust; Chinese and local scenarios are thin; taste converges; the ceiling follows external models.</p>
+      <p>Anyone who wants depth (pure meeting minutes), anyone who wants lighter and faster (light voice notes), anyone who needs enterprise-grade service (the billing case), anyone who needs it to be cheap (free quota is not enough).</p>
     </div>
     <div class="final-col moat">
       <h5>Long-term moat</h5>
-      <p>The moat is template density and process design, not the model: 6/10 - catchable, but only with time and many real drafts.</p>
+      <p>Thin. Transcription and summarisation are common capabilities, templates are engineering work, hardware is the only layer with a physical barrier, and data ownership is nearly zero - export and leave.</p>
     </div>
   </div>
 </section>
@@ -942,25 +943,52 @@
     <h3>Competitive map</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Missing piece first: the Product Hunt page returned 403 and the G2 scrape failed, so <strong>neither review source is available</strong>. This map is positioned from official pages, not from users' substitute lists, and competitor pricing pages were not read one by one, so no unread price appears.</p><table class="risk-table"><thead><tr><th>Who</th><th>Fights for the same need</th><th>Fights on the same link</th><th>Where users actually move</th></tr></thead><tbody><tr><td>Canva (Magic Studio)</td><td>One tool for every asset</td><td>Design to deck to social, one asset library</td><td>The biggest substitute: anyone already paying will not buy a deck-only tool</td></tr><tr><td>Beautiful.ai</td><td>Business decks whose layout never breaks</td><td>The layout rules engine</td><td>Stays with people who value certainty over taste; the rest drift to Gamma</td></tr><tr><td>PowerPoint + Copilot</td><td>People who will not switch tools</td><td>The installed Office workflow</td><td>The enterprise default, held by install base and the M365 bill</td></tr><tr><td>AiPPT and other Chinese tools</td><td>Topic in, deck out, in Chinese</td><td>Template library plus low price</td><td>Price-sensitive and Chinese-first users, with little reason to move up</td></tr></tbody></table><p>The real positional gap: Gamma is the only one treating deck, document, site and social as one job, while incumbents each hold one cell. It is also the easiest to hollow out from below by good-enough local tools.</p>
+  <p class="section-intro">Start with a probe result, because it is half the finding. The Similar Products block on Product Hunt names only five neighbours, all on the meeting-notes shelf: Granola 4.8 (57), Voicenotes 4.7 (31), Speech to Note 5.0 (24), Superpowered 4.6 (57), Jamie 5.0 (26). Yet the Compare link in its own navigation points at <strong>Otter, Fireflies and NotebookLM</strong> - the rivals it names for itself are not the ones the platform lists.</p>
+<p class="section-intro"><strong>My judgement</strong>: only Voicenotes and Jamie are real rivals here, because reviewers compare against exactly those two ("Voicenotes is lighter and faster", "Jamie seems great if all you care about is meeting summaries"). Granola and Speech to Note take single points; NotebookLM takes the turn-your-files-into-a-knowledge-base layer. The real threat is not on this table at all - it is the recording and transcription built into phones and computers.</p>
+<table class="risk-table">
+<thead><tr><th>Who</th><th>Product Hunt score</th><th>Which slice it takes</th></tr></thead>
+<tbody>
+<tr><td><strong>Granola</strong></td><td>4.8 (57)</td><td>Mac desktop meeting notes, experience over breadth</td></tr>
+<tr><td><strong>Voicenotes</strong></td><td>4.7 (31)</td><td>Lighter, faster voice notes</td></tr>
+<tr><td><strong>Jamie</strong></td><td>5.0 (26)</td><td>Meeting summaries only, in depth</td></tr>
+<tr><td><strong>Speech to Note</strong></td><td>5.0 (24)</td><td>Single-purpose speech to text, price-sensitive users</td></tr>
+<tr><td><strong>Superpowered</strong></td><td>4.6 (57)</td><td>Meeting capture plus team collaboration</td></tr>
+<tr><td><strong>Otter / Fireflies / NotebookLM</strong></td><td>n/a</td><td>The rivals its own Compare page names: room bots and knowledge bases</td></tr>
+</tbody>
+</table>
+<p class="section-intro">The G2 capture failed this time (zero rows, see evidence index), so this report draws no conclusion on where unhappy users migrate. Competitor pricing was not collected either, so no prices appear in the table.</p>
 </section>
 
 <section id="s17">
   <div class="section-head">
     <span class="num">17</span>
-    <h3>Competitor technical base</h3>
+    <h3>Competitor technical substrate</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Comparing technical bases is not about whose model is stronger, but who turns an unstable input into a stable output.</p><ul><li><strong>Gamma</strong>: multi-model routing (Claude / ChatGPT + DALL-E / Gemini / Flux / Recraft / Playground / Ideogram / Luma / Leonardo, per the FAQ) plus in-house orchestration, templates and a card layout engine, plus format round-tripping. The seam is model rotation: every new model means another round of prompt and cost tuning.</li><li><strong>Canva</strong>: the design engine is the base; generative models fill gaps; strength is the asset library and collaboration.</li><li><strong>Beautiful.ai</strong>: Smart Slides is a rule system constraining content into layouts that cannot break - stable, not free.</li><li><strong>Copilot</strong>: capability lives in the Office file model and tenant permissions - compliant by construction, rarely striking.</li></ul><p>[inferred] The moat is not parameter count; it is the engineering that keeps one piece of content coherent across four formats, which comes from templates and a rendering pipeline, not from model generations.</p>
+  <p class="section-intro">One line each: what the substrate buys and what it locks out.</p>
+<table class="risk-table">
+<thead><tr><th>Product</th><th>Substrate choice</th><th>What it secures</th><th>What it forecloses</th></tr></thead>
+<tbody>
+<tr><td><strong>HyNote AI</strong></td><td>Cloud multimodal pipeline (AES-256, TLS 1.2+, Google Cloud), 30+ templates, quota model, two hardware devices</td><td>Input breadth, cross-device capture including Apple Watch, structure out of the box</td><td>Bring your own model or key, data ownership (export and leave), enterprise service depth</td></tr>
+<tr><td><strong>Granola</strong></td><td>Desktop-first meeting notes with a strong local feel</td><td>In-meeting feel and layout</td><td>Multimodal material, mobile and wearable capture</td></tr>
+<tr><td><strong>Voicenotes</strong></td><td>Light voice notes, narrow input</td><td>Speed and lightness</td><td>Complex workflows and long documents</td></tr>
+<tr><td><strong>Jamie</strong></td><td>Meeting audio in, summary out</td><td>Depth and accuracy narrative</td><td>Breadth, anything that is not a meeting</td></tr>
+<tr><td><strong>Otter / Fireflies</strong></td><td>Room bot plus team collaboration</td><td>Team process and compliance</td><td>No-bot settings, light personal use</td></tr>
+</tbody>
+</table>
+<p class="section-intro"><strong>[inference] Moat conclusion</strong>: HyNote's substrate is breadth, which is the easiest layer to copy - eight inputs are engineering work, not a barrier. The only physical barrier it owns is hardware (wrist capture); the only place a network effect could grow is minutes sent to colleagues, and with no invite flow that path is currently cut.</p>
 </section>
 
 <section id="s18">
   <div class="section-head">
     <span class="num">18</span>
-    <h3>Transferable opportunities (my judgement)</h3>
+    <h3>Transferable opportunities</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Three directions ordered by investment, each with a why-you line.</p><ol><li><strong>A Chinese and local-scenario layout layer</strong> (lightest): Chinese typesetting rules and the layouts used in government, state-owned and education settings as a callable template pack on top of tools like Gamma. Why: these platforms are English-first, so the localisation gap is where premium pricing lives.</li><li><strong>Judgement stations as a reviewable process</strong> (most valuable): the task is already split into confirmation points but has no trace, approval or rollback. Enterprises buy who changed what at which step; build that and the tool becomes a compliance channel.</li><li><strong>Atomic capability as a socket</strong> (heaviest): outline, layout, imagery and multilingual as callable pieces embedded through API, connectors or agents into other workflows - the road Gamma wants is the position someone else can take first.</li></ol><p>Lightest? The first. Most valuable? The second. Hardest to catch up with? The third.</p>
+  <p class="section-intro">Three, all my judgement rather than its roadmap:</p>
+<p class="section-intro"><strong>(my judgement) One: make the MCP server two-way.</strong> hynote.ai/mcp already exists. Today an agent can read notes at best; once it can write, meeting conclusions land straight back in the library and the product becomes a memory layer rather than an app. It is the only position model vendors are not fighting for.</p>
+<p class="section-intro"><strong>(my judgement) Two: add the insight layer.</strong> Hands-on (RanBing) said it offers decision advice, but the mechanism is still summaries and key points. Making what this changes about my decision a fixed output is the part nobody copies quickly - everyone has summaries, nobody has judgement.</p>
+<p class="section-intro"><strong>(my judgement) Three: bundle hardware with subscription.</strong> The two devices (a recorder and an e-ink notebook) are the only door competitors cannot copy, because wrist and desk capture sit at the shortest physical distance. Buy the device, get credits, credits become a subscription - worth far more than ten more free tools.</p>
 </section>
 
 <section id="s19">
@@ -969,28 +997,35 @@
     <h3>Traffic and monetisation</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Whose budget, for how long, and why you - in one pass.</p><p><strong>Whose budget</strong>: money that used to go to designers, deck agencies and content teams, essentially replacing the labour of making an idea look good; on the enterprise side, it replaces scattered layout and asset purchasing.</p><p><strong>For how long</strong>: the window is narrowing. General models are turning generate a presentable draft into a baseline, so the remaining premium has to come from taste standards, scenario density and process traceability. Its own published numbers ($100M ARR, 70M+ users, 30M gammas a month) say the window is open today - and the bigger the numbers, the more clearly the capability is becoming ubiquitous.</p><p><strong>Why you</strong>: four layers - template and scenario density, multi-format output surface, multi-model routing that lifts the quality ceiling, and the search long tail of public work. The weakest beam is the early quota wall: asking for 20 items produced 10, so the bill arrives before the user has confirmed fit.</p>
+  <p class="section-intro">Pricing facts first: five tiers. Free $0; Pro $11.99/month ($79.99 a year, about $6.66/month, 1,200 transcription minutes and 300 credits); Plus $18.99/month ($129.99 a year); Unlimited $24.99/month ($189.99 a year); Teams $20 per seat per month ($180 per seat a year, two seats minimum). The three paid tiers include a 7-day trial and annual billing saves up to 45%. Two hardware devices exist as well, with prices and unit sales undisclosed.</p>
+<p class="section-intro">The three questions:</p>
+<table class="risk-table">
+<thead><tr><th>Question</th><th>Answer</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><td><strong>Who pays</strong></td><td>Individuals with output pressure, then small-team procurement</td><td>Four individual tiers plus Teams from two seats; the site claims 2,000+ teams</td></tr>
+<tr><td><strong>Why they pay</strong></td><td>So the quota does not run out, not to unlock features</td><td>Tiers differ on minutes, credits, storage and CRM; the feature table is largely the same</td></tr>
+<tr><td><strong>How long they keep paying</strong></td><td>As long as the premium over built-in transcription stays worth it</td><td>Hands-on (RanBing) would stay: affordable, a built-in model with this many features for less than the model would cost</td></tr>
+</tbody>
+</table>
+<p class="section-intro"><strong>Traffic structure [inference]</strong>: two legs. Six Product Hunt launches plus organic App Store and Google Play traffic aimed at ordinary users, and dozens of Free Tools landing pages aimed at search intent (turn a YouTube video into a summary). The first builds noise, the second builds long-tail conversion - no public data on that chain, so it stays an inference.</p>
+<p class="section-intro"><strong>The weakest beam</strong>: it sells quota while its cost is an inference bill. The better the free tools, the sooner users hit the ceiling; the looser the quota, the thinner the margin. Unless that structure changes, growth itself makes the numbers look worse.</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://gamma.app/zh-cn" target="_blank" rel="noopener">Site home (visual storytelling positioning, agentic model routing, PPT/PDF import and export, 25+ connectors, five output types, footer (c) 2026 Gamma Tech, Inc.)</a></li>
-    <li><a href="https://gamma.app/pricing" target="_blank" rel="noopener">Pricing page (Free 400 credits, Plus / Pro / Ultra tiers and credit allowances, slide caps, custom domains; the page itself returns 403 to direct requests, so tiers and amounts come from its public summary)</a></li>
-    <li><a href="https://help.gamma.app/" target="_blank" rel="noopener">Help centre (credits, export, workspace and brand theme documentation)</a></li>
-    <li><a href="https://gamma.app/docs/The-Lorimer-Ventures-Builder-List-gvwjmcduhtbewck" target="_blank" rel="noopener">Official gamma document with Gamma's own numbers ($100M+ ARR, profitable since 2023, 70M+ users, 30M gammas a month, $68M Series B at $2.1B led by a16z, fewer than 50 people; attributed to Grant Lee, 2025-11-10)</a></li>
-    <li><a href="https://www.producthunt.com/products/gamma-3" target="_blank" rel="noopener">Product Hunt product page (scrape failed: 403 on direct request, browser backend would not start; no rating or review is cited)</a></li>
-    <li><a href="https://www.producthunt.com/products/gamma-3/reviews" target="_blank" rel="noopener">Product Hunt reviews (same failure; local record in gamma-3-评论.md)</a></li>
-    <li><a href="https://www.g2.com/products/gamma-3/reviews" target="_blank" rel="noopener">G2 product page (scrape failed; local record in gamma-3-G2评论.md)</a></li>
-    <li><a href="https://static.gamma.app/images/gamma-banner-8d71c455.png" target="_blank" rel="noopener">Shot 1 source: official site banner asset</a></li>
-    <li><a href="https://static.gamma.app/images/homepage/hero-slide-1.webp" target="_blank" rel="noopener">Shots 2, 3, 6 source: homepage hero frames</a></li>
-    <li><a href="https://static.gamma.app/images/homepage/ai-generated-images-085cdd63.webp" target="_blank" rel="noopener">Shot 4 source: homepage AI image scenario artwork</a></li>
-    <li><a href="https://static.gamma.app/images/homepage/social-media-visuals-689d0888.webp" target="_blank" rel="noopener">Shot 5 source: homepage social visual artwork</a></li>
-    <li><a href="https://www.canva.com/magic-studio/" target="_blank" rel="noopener">Competitor Canva Magic Studio</a></li>
-    <li><a href="https://www.beautiful.ai/" target="_blank" rel="noopener">Competitor Beautiful.ai (Smart Slides)</a></li>
-    <li><a href="https://www.microsoft.com/microsoft-365/copilot" target="_blank" rel="noopener">Competitor Microsoft 365 Copilot (PowerPoint generation)</a></li>
-    <li><a href="https://www.aippt.cn/" target="_blank" rel="noopener">Competitor AiPPT (Chinese, topic to deck)</a></li>
-    <li><a href="https://gamma.app/zh-cn" target="_blank" rel="noopener">Hand test record (2026-11-23, 20 minutes, raw six-dimension sheet; local 实测.md)</a></li>
+    <li><a href="https://www.producthunt.com/products/hynote-ai" target="_blank" rel="noopener">Product Hunt product page (4.8 from 39 reviews, 1.7K followers, six launches, Similar Products)</a></li>
+    <li><a href="https://www.producthunt.com/products/hynote-ai/reviews" target="_blank" rel="noopener">Product Hunt review text (positive quotes plus a named 1-star refund case and the official reply)</a></li>
+    <li><a href="https://www.producthunt.com/products/hynote-ai/launches" target="_blank" rel="noopener">Product Hunt launch history (six launches, from AI Notebook on 2025-02-27 to HyNote for Mac on 2026-08-20)</a></li>
+    <li><a href="https://hynote.ai/" target="_blank" rel="noopener">Homepage (1M+ users, 2,000+ teams, eight input types, 50+ languages, 30+ templates, AES-256, Google Cloud, GDPR and CCPA, no training on your content)</a></li>
+    <li><a href="https://hynote.ai/pricing" target="_blank" rel="noopener">Pricing page (published prices for Free, Pro, Plus, Unlimited and Teams, 7-day trial)</a></li>
+    <li><a href="https://hynote.ai/pricing" target="_blank" rel="noopener">Pricing FAQ (language coverage: six languages for web live transcription, more in the mobile app; Teams starts at two seats)</a></li>
+    <li><a href="https://hynote.ai/mcp" target="_blank" rel="noopener">MCP entry point (MCP server)</a></li>
+    <li><a href="https://apps.apple.com/us/app/hynote-ai-note-taker-summary/id6478655348" target="_blank" rel="noopener">App Store listing (three historical names under one ID, 6478655348: AI Notebook, AI Note Taker, HyNote)</a></li>
+    <li><a href="https://play.google.com/store/apps/details?id=ai.notes.notebook" target="_blank" rel="noopener">Google Play listing (package ai.notes.notebook; the six images in this report come from its store screenshots)</a></li>
+    <li><a href="https://www.g2.com/products/hynote-ai/reviews" target="_blank" rel="noopener">G2 reviews page (capture failed this time, zero rows, listed as an entry point only, used for no conclusion)</a></li>
+    <li><a href="file:实测.md" target="_blank" rel="noopener">Hands-on record (20-minute four-part table, signed hands-on (RanBing), 2026-11-13)</a></li>
+    <li><a href="file:_raw.md" target="_blank" rel="noopener">Raw capture (auto-fetched 2026-11-12, unprocessed)</a></li>
   </ul>
 </section>
 

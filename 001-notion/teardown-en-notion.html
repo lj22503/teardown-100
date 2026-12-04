@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product Teardown · Capacities — Principal PM Analysis</title>
+<title>Product Teardown · Notion — Principal PM Analysis</title>
 <!--
   Product Teardown Report Template · Product Teardown Skill
   - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
@@ -330,8 +330,8 @@
 
 <div class="report-tools" role="toolbar" aria-label="Report tools">
   <div class="lang-tools" role="group" aria-label="Language">
-    <a href="teardown-en.html" class="lang-btn active" aria-label="English version">EN</a>
-    <a href="teardown-zh.html" class="lang-btn " aria-label="中文版本">中文</a>
+    <a href="teardown-en-notion.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-notion.html" class="lang-btn " aria-label="中文版本">中文</a>
   </div>
   <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
   <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
@@ -344,20 +344,20 @@
 <div class="meta-strip">
   <span>Product Teardown · Principal PM Analysis</span>
   <span class="dot"></span>
-  <span>Generated 2026-11-11</span>
+  <span>Generated 2026-11-09</span>
   <span class="dot"></span>
-  <span>Product: Capacities</span>
+  <span>Product: Notion AI</span>
 </div>
 
-<h1>Capacities<span class="tag">It does not sell note-taking. It sells: you don't have to spend three months building the system first.</span></h1>
+<h1>Notion<span class="tag">It doesn't sell AI. It sells the fact that your work already lives inside it.</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">Category</div><div class="value">Object-based personal knowledge management · structure out of the box</div></div>
-  <div class="cell"><div class="label">Users</div><div class="value">The official why page shows two numbers: 50,000+ active knowledge workers and 10,000+ Discord community members. Product Hunt 4.8 (the site badge claims 198 reviews; the product page itself carries 66 collected reviews — the two counts disagree). App Store 4.28 / 116 ratings. G2 has exactly 1 review, too small a sample to use.</div></div>
-  <div class="cell"><div class="label">Model</div><div class="value">Software given away, money charged on retrieval and review</div></div>
-  <div class="cell"><div class="label">Stage</div><div class="value">Growth stage (three Product Hunt launches: 30 May 2023, 12 Jul 2023, 25 Jul 2024 for mobile; App Store build 1.72.13 updated 9 Nov 2026)</div></div>
+  <div class="cell"><div class="label">Category</div><div class="value">AI workspace / knowledge management</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">13,972 G2 reviews · 1.4K PH reviews · 19K followers</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Writing free, AI paid</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Mature (2015, 26 launches)</div></div>
 </div>
 
 <nav class="toc">
@@ -385,20 +385,19 @@
     <li><a href="#s17">17. Competitor technical stack</a></li>
     <li><a href="#s18">18. Transferable opportunities</a></li>
     <li><a href="#s19">19. Traffic and monetisation</a></li>
-    <li><a href="#s20">20. The official will-not-build list and the exit path</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>Assumptions:</strong> Three inputs. (1) Verifiable public material: homepage, why page, pricing page, whats-next (8 Sep 2026), whats-not-next, six official comparison pages (obsidian / evernote / tana / heptabase / anytype / notion), 66 Product Hunt reviews, 1 G2 review, 40 App Store reviews. (2) First-hand testing: a 20-minute hands-on session on 11 Nov 2026, written up as 2026-11-11 Capacities 真实体验 — onboarding, object creation, the AI paywall and time-to-first-note all come from there. (3) My judgement, always marked [inferred] or (my read).
+  <strong>Assumptions:</strong> Only two inputs are used: verifiable public sources (site, pricing, help center, reviews) and my own hands-on test. Anything unverifiable is omitted, not inferred. Judgement is labelled 'my call'.
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM Verdict</div>
-    <h2>Notion sells freedom, Obsidian sells ownership, Capacities sells not having to build anything — and the price is that it decides what your structure looks like.</h2>
-    <div class="sub">Verifiable: the company publishes a list of things it will not build (no team plans, no plugins, no end-to-end encryption) and puts its competitive targets in the URL (/compare six rivals all return 200; /vs, /alternatives and /switch all return 404). Hands-on: onboarding guidance is built into the signup flow, first note in one minute, nothing blocked the way. But every AI feature sits behind Pro — the free tier gives you structure, not intelligence.</div>
+    <h2>It sells 'your work already lives here'. AI just collects the rent.</h2>
+    <div class="sub">Verifiable: real AI quota starts at $20 Business; complaints cluster on performance, learning curve and overload; AI accuracy is mentioned twice. My call: it leaves the hardest step, how to start, to the user.</div>
   </div>
   <div class="stars">
     <div class="row">★★★★☆</div>
@@ -409,9 +408,9 @@
 <div class="tldr">
   <div class="kicker">If you only read three things —</div>
   <ul>
-    <li><strong>It treats configuration cost as the enemy</strong> — The why page opens with “Stop building your system. Start using it.” and spends the rest of the page attacking Notion database-building and Obsidian plugin maintenance</li>
-    <li><strong>It charges for retrieval, not for tidying</strong> — Free gets unlimited objects, unlimited custom types and sync everywhere; AI, queries, tasks, calendar and semantic search all sit behind Pro</li>
-    <li><strong>It already did the agent's dirty work</strong> — Hands-on read: people, books, meetings and projects are already cleaned into typed objects with fields — exactly the input layer a personal agent is missing</li>
+    <li><strong>AI is an upsell reason, not a SKU</strong> — Free / Plus get a trial only; real quota starts at $20 Business</li>
+    <li><strong>The moat is context, not the model</strong> — Three years of your own meeting notes — only it has them</li>
+    <li><strong>The biggest hole is onboarding</strong> — No differentiated guidance; two AI uses and you're blocked</li>
   </ul>
 </div>
 
@@ -419,18 +418,18 @@
 <section id="metrics" class="numbers">
   <div class="num-card">
     <div class="label">Time to value</div>
-    <div class="big">1 <small>min</small></div>
-    <div class="desc">Hands-on: one minute from opening the site to the first real note, because onboarding sits inside signup; download and install were not measured</div>
+    <div class="big">Not measured</div>
+    <div class="desc">I did not record the timing; the confirmable aha is pasting the first doc and realising it beats Word and can become a table</div>
   </div>
   <div class="num-card">
     <div class="label">Core loop frequency [inferred]</div>
     <div class="big">Daily</div>
-    <div class="desc">Basis: the daily note is the only daily entry point; the object graph grows passively</div>
+    <div class="desc">Basis: the core action is writing, which is daily; AI calls are occasional</div>
   </div>
   <div class="num-card">
     <div class="label">Moat score [my rating]</div>
-    <div class="big">6<small>/10</small></div>
-    <div class="desc">Object model 7, out-of-the-box structure 7, AI 4, ecosystem 2, portability 4, weighted 6. A judgement, not a measurement</div>
+    <div class="big">7<small>/10</small></div>
+    <div class="desc">Switching cost is strong, AI capability will be matched; this is my subjective rating, not a measurement</div>
   </div>
 </section>
 
@@ -444,17 +443,17 @@
   <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">The site calls it “The studio for your mind — a place for all your information”. In the product that means notes are not files: they are objects with a type, properties and a place. Upload a PDF and it lands with the other PDFs; add a meeting and it already knows about dates and attendees.</div>
+      <div class="quote">Notion packs docs, databases, collaboration and AI into one Block structure. Its own positioning moved from 'all-in-one workspace' to 'connected AI workspace'.</div>
       <h4>Core user promise</h4>
-      <p>The why page promises three things: structure is built in, every day gets a page as your inbox, and every link is bidirectional. In plain words: usable today, no system design required.</p>
+      <p>All your work in one place, with AI that can actually act on it</p>
     </div>
     <div class="info-card">
       <h4>Category & positioning</h4>
-      <p>One counter-intuitive fact: neither the homepage, the pricing page nor whats-next files it under AI tools — whats-next actually says “AI in Capacities should stay assistive”. Yet the paywall sits precisely on AI: free has no AI assistant, Pro does. So its real position is: take Notion and Obsidian's installed base by removing setup cost, then monetise a second time through AI credits.</p>
+      <p>Only two things matter now: who owns the context, and who makes decisions for the user. Notion has the first by default; the second is what it lacks most.</p>
       <h4 style="margin-top:14px;">Assumptions</h4>
       <ul>
-        <li>App Store figures come from the iTunes lookup endpoint (verified 11 Nov 2026: 4.2845 average, 116 ratings, version 1.72.13); the 40 reviews come from the iTunes review RSS feed, not an official chart</li>
-        <li>The hands-on session was run on 11 Nov 2026. The dirty-material boundary (feeding it an 8,000-character document to see whether it fails fluently) was not tested, so this report draws no conclusion about it</li>
+        <li>AI quota differences between free and paid tiers are read from the pricing page, not from account-level testing</li>
+        <li>Chinese-language retrieval quality was not tested; no claim is made here</li>
       </ul>
     </div>
   </div>
@@ -469,12 +468,12 @@
   </div>
   <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1200&q_75/landing-page-screenshots/art-deco-hero.jpg" alt="The hero image: knowledge management shot as a gallery, not a feature table" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>The hero image: knowledge management shot as a gallery, not a feature table</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/book-properties.jpg" alt="A book object: author, status and rating are fields — the moat candidate is in this screenshot" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>A book object: author, status and rating are fields — the moat candidate is in this screenshot</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/daily-note-graph-view.jpg" alt="Daily note plus graph: what you write today attaches itself to the network — that is the core loop" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Daily note plus graph: what you write today attaches itself to the network — that is the core loop</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/landing-page-screenshots/inbox-for-thoughts.jpg" alt="Today is the inbox: fragments land in the daily note and get promoted to objects later" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>Today is the inbox: fragments land in the daily note and get promoted to objects later</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/w_1792&f_webp&q_95/research/backlinks-mentions.jpeg" alt="Backlinks and unlinked mentions — the pitch is structuring by how you think, not how you file" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>Backlinks and unlinked mentions — the pitch is structuring by how you think, not how you file</figcaption></figure>
-    <figure class="shot"><img src="https://capacities.io/_ipx/f_webp&q_80&s_1200x800/team/team-wide-2.jpg" alt="The team describes itself as seven people, fully independent (whats-next, 8 Sep 2026)" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>The team describes itself as seven people, fully independent (whats-next, 8 Sep 2026)</figcaption></figure>
+    <figure class="shot"><img src="https://images.ctfassets.net/spoqsaf9291f/4JCunUCrwfjm0S4oLtZSpX/a1132dbb69913de730e39a1dce8a1eaa/feature_capture_zhCN.jpg" alt="Capture knowledge — meetings, decisions, processes, specs" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>Capture knowledge — meetings, decisions, processes, specs</figcaption></figure>
+    <figure class="shot"><img src="https://images.ctfassets.net/spoqsaf9291f/3nNyDlP1raDf0UN6uiabKf/8d7954228fd7c4558edff6e51f3ca71d/feature_find_zhCN.jpg" alt="Find answers — is it in email or Slack? Just ask Notion" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>Find answers — is it in email or Slack? Just ask Notion</figcaption></figure>
+    <figure class="shot"><img src="https://images.ctfassets.net/spoqsaf9291f/1lM3knSXmvknnVQTvixGdt/6e41434ff3036aff202504ed0280d3c5/Agents.png" alt="Automate busywork — agents run workflows around the clock" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Automate busywork — agents run workflows around the clock</figcaption></figure>
+    <figure class="shot"><img src="https://images.ctfassets.net/spoqsaf9291f/3PpqjtooVKzgEFFA0vwfjc/2ba4404d524ba1b61e1a9362abf2a02f/image.png" alt="Enterprise Search — Notion, Slack and Jira in one query" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>Enterprise Search — Notion, Slack and Jira in one query</figcaption></figure>
+    <figure class="shot"><img src="https://images.ctfassets.net/spoqsaf9291f/7JvOa8dw8MHkYr81Q3Enqs/83d7d8350818a312bdd49a420d8cfb86/image.png" alt="Built for teams — security, admin controls, agent governance" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>Built for teams — security, admin controls, agent governance</figcaption></figure>
+    <figure class="shot"><img src="https://images.ctfassets.net/spoqsaf9291f/2B3Njy6gE23eBF6wbQGjYX/81285e77d7013d3e7ed821b91598fc96/zh-CN_QA_Agent.jpg" alt="An agent you can talk to, that executes" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>An agent you can talk to, that executes</figcaption></figure>
   </div>
 </section>
 
@@ -489,31 +488,31 @@
     <div class="info-card">
       <h4>Primary user segments</h4>
       <ul>
-        <li><strong>Knowledge workers on their third or fourth note app</strong> — The migration chain in the reviews is explicit: Evernote → Notion → Roam → Obsidian → Capacities. These users are not short of tools; they ran out of patience for building systems. Hands-on: five obvious surfaces — books, projects, people, daily notes, ideas — and you know what to do immediately.</li>
-        <li><strong>Researchers, writers and lifelong learners (mostly solo)</strong> — The comparison pages list Best For: researchers / writers / lifelong learners, which in the product means reading notes, meetings, projects and contacts. Hands-on: typing the book title Deep Work auto-filled the structured metadata — no manual entry.</li>
-        <li><strong>Solo users who want clean context to feed an AI</strong> — Pro includes AI Chat Connectors (ChatGPT / Claude / Cursor can create and edit objects directly) and a REST API 2.0. The hands-on conclusion was that the field design itself is worth copying as a structured sample for a personal agent. Note that this segment has to be able to pay: free gets no AI.</li>
+        <li><strong>Enterprise</strong> — Needs sync, compliance, audit — the only landing page that leads with security and data residency</li>
+        <li><strong>Small teams</strong> — Wants 'everyone on the same page': meeting notes, goals, process docs</li>
+        <li><strong>Startups & developers</strong> — Startups get a discount to lock in early; devs get Agent / CLI / API / MCP</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Trigger & context</h4>
-      <p><strong>Trigger moment:</strong> Two moments: after migrating notes from one app to another yet again; or on starting to use AI and realising the notes vault cannot be fed to a model at all</p>
-      <p><strong>Frequency:</strong> Capture and review are daily (the daily note); the object graph accumulates passively</p>
-      <p><strong>Context:</strong> Reading notes, meeting notes, project tracking, contact management, idea fragments, a context library for an AI</p>
+      <p><strong>Trigger moment:</strong> The moment asking a colleague becomes more expensive than searching</p>
+      <p><strong>Frequency:</strong> Writing daily, AI occasional</p>
+      <p><strong>Context:</strong> Daily writing, meeting notes, project tracking, cross-app answers</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done</h4>
     <div class="jtbd-row">
       <div class="who">Functional</div>
-      <div class="job">Turn everything read, seen and discussed into typed things that can be found later <br><em>"When ___, I want to ___, so I can ___."</em></div>
+      <div class="job">Collect scattered meetings, decisions and processes somewhere searchable <br><em>"When ___, I want to ___, so I can ___."</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">Emotional</div>
-      <div class="job">Stop being the project manager of your own note system — configuration and upkeep are invisible labour <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+      <div class="job">Relief from 'I'm not bad at my job, I just can't find anything' <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">Social</div>
-      <div class="job">Look like someone with a system, not someone with a screen full of apps <br><em>"I want others to see me as ___."</em></div>
+      <div class="job">Look organized and systematic to the team <br><em>"I want others to see me as ___."</em></div>
     </div>
   </div>
 </section>
@@ -531,49 +530,49 @@
     <div class="loop-step">
       <div class="kicker">Trigger</div>
       <div class="what">Trigger</div>
-      <div class="why">A book to read today, a meeting to attend, an idea that arrives</div>
+      <div class="why">Something to record, or a question to answer</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Action</div>
       <div class="what">Action</div>
-      <div class="why">Drop the fragment into today's note, or create an object (book / meeting / person) and fill a few fields</div>
+      <div class="why">Write a page, or push content into a database to become structure</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Reward</div>
       <div class="what">Reward</div>
-      <div class="why">Open that person or that book and today's writing is already under it; backlinks have grown by themselves</div>
+      <div class="why">The page looks good, data becomes readable, AI can answer directly</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">Return</div>
       <div class="what">Return</div>
-      <div class="why">Tomorrow's daily note is empty, but the network is thicker — and the longer it accumulates, the less you want to leave (and the harder it becomes)</div>
+      <div class="why">Next time you write, it's the first place you think of — the thicker the context, the stronger the pull</div>
     </div>
   </div>
-  <div class="loop-note">"What the loop teaches is that structure is written, not designed. The real product is therefore not the editor but the default values: type first, content second."</div>
+  <div class="loop-note">"The loop teaches one thing: structure pays off visibly. So the real product is structure; AI is how structure gets monetized."</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>Acquisition loop</h4>
-      <p>Channel mix is not disclosed. Three verifiable channels: (1) six comparison pages harvesting long-tail search intent such as capacities vs obsidian / evernote / notion, which sit closest to purchase; (2) the why page speaking directly to Notion and Obsidian users about wasted database-building; (3) three Product Hunt launches holding a 4.8 rating.</p>
+      <p>Templates and community (PLG) → teams invite → employees bring their companies</p>
     </div>
     <div class="info-card">
       <h4>Activation · Aha moment</h4>
-      <p>The company bets on the aha of a PDF filing itself with the other PDFs. The aha that actually fired in testing was different: type a book title and the fields fill themselves — the first time no manual structured data was needed.</p>
+      <p>Pasting the first doc and realizing it looks better than Word and can become a table</p>
     </div>
     <div class="info-card">
       <h4>Retention drivers</h4>
       <ul>
-        <li>The object graph thickens over time: open one person and every related context is there, so switching tools means abandoning the network</li>
-        <li>The daily-note habit is its steadiest retention driver (reviews repeatedly describe brain-dumping first and organising later)</li>
-        <li>Import and export to Markdown and CSV are included on all three tiers (pricing page), so lock-in is habit and graph, not data captivity</li>
+        <li>Switching cost: three years of your context lives here</li>
+        <li>Team network: one person can leave, a team cannot</li>
+        <li>Verified pages, version history, audit logs as trust assets</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Virality / network effects</h4>
-      <p>Weak but shaped: view-only sharing is on the free tier, so sharing is a natural outlet; what actually travels is screenshots of someone's object page. There is no referral programme.</p>
+      <p>Template sharing + public pages (publish a Notion page as a site)</p>
     </div>
   </div>
 </section>
@@ -588,31 +587,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">Daily note (Today)</span><div class="desc">Default home and inbox: today's input lands here, next to the calendar</div></div>
-    <div class="surface"><span class="name">Object page (book / person / meeting / project)</span><div class="desc">The real home of the product: properties, body, backlinks, related objects — one thing stored once</div></div>
-    <div class="surface"><span class="name">Spaces</span><div class="desc">Personal and work separation; unlimited even on the free tier</div></div>
-    <div class="surface"><span class="name">Queries and collections</span><div class="desc">Pro feature: reorganise objects by type, tag or semantics — the review layer</div></div>
-    <div class="surface"><span class="name">Graph and backlinks</span><div class="desc">Draws the network; emotional value for humans, a retrieval surface for AI</div></div>
-    <div class="surface"><span class="name">AI panel and Explore chat</span><div class="desc">Pro features: translate/summarise a selection, auto-fill properties, image OCR, cross-library chat</div></div>
+    <div class="surface"><span class="name">Sidebar</span><div class="desc">Spaces and page tree — where your structure lives</div></div>
+    <div class="surface"><span class="name">Canvas</span><div class="desc">Block editing, the main writing surface</div></div>
+    <div class="surface"><span class="name">Database</span><div class="desc">Multiple views over one dataset — its strongest differentiator</div></div>
+    <div class="surface"><span class="name">AI panel</span><div class="desc">Promoted to a top-level module, on par with pages</div></div>
+    <div class="surface"><span class="name">Connections</span><div class="desc">Slack / Drive / Jira / MCP — pulls outside context in</div></div>
+    <div class="surface"><span class="name">Settings & security</span><div class="desc">Permissions, audit, residency — the enterprise buying gate</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
   <div class="entity-row">
-    <span class="entity">Object (anything with a type)</span>
-    <span class="entity">Object type (custom type plus properties)</span>
-    <span class="entity">Daily note (one page per day)</span>
-    <span class="entity">Space</span>
-    <span class="entity">Collection / query</span>
+    <span class="entity">Page</span>
+    <span class="entity">Block</span>
+    <span class="entity">Database</span>
+    <span class="entity">Property</span>
+    <span class="entity">Agent</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>IA logic</h4>
-      <p>There are no folders and no database for you to design. Layer one is what kind of thing this is; layer two is which properties it has; layer three is what it links to. All three are pre-built and the user only fills them in — the fundamental difference from Notion (design your own database) and Obsidian (design your own folders).</p>
+      <p>Content-first: every capability hangs off the page spine — even AI is a destination, not a floating button.</p>
     </div>
     <div class="info-card">
       <h4>Navigation & interaction model</h4>
-      <p>Two gestures cover the main path: @ to reference an object, / to insert a block. Learn those and the product is open; fail to learn them and you are still not stuck, because onboarding sits inside signup. Hands-on: there was never a moment of wondering where to click next.</p>
+      <p>`/` is the single entry point: it turns every database field type into a command, compressing structure into one symbol.</p>
     </div>
   </div>
 </section>
@@ -624,13 +623,13 @@
     <h3>Design Language & Craft Signals</h3>
     <span class="pill">What craft actually means</span>
   </div>
-  <p class="section-intro">Every craft decision points at one thing: reverse the order of configure-then-use. You get a working structure first, and configuration becomes a by-product of using it.</p>
+  <p class="section-intro">Every craft decision pushes one way: make structure faster to produce.</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">Object types with inherited properties</span><div class="body">Define a type once and every object of that type shares its properties; add a field to the type and existing objects get it too. This is the core move against Notion, where every database needs its own design</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">Backlinks on by default</span><div class="body">No plugin, no query to write: mention something and a link appears under it. The comparison page puts it plainly — Backlinks by default, no query to write</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">The daily note as inbox</span><div class="body">It removes the where-should-this-go decision from the entry point: today's writing lands on today's page and is promoted to an object later. WhatsApp, Telegram and email can all feed it</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">Pre-seeded examples and in-flow onboarding</span><div class="body">Every type ships with default examples and the docs teach inside the product. Hands-on: instructions were embedded in the signup flow, which is why the first note took one minute</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">Everything built in, no plugins</span><div class="body">Whiteboards, queries, calendar, tasks and AI are all first-party (whats-not-next states plugins are not planned). The cost is that long-tail needs are nobody's job; the gain is consistency and speed</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Block rendering + realtime co-editing</span><div class="body">Multiple cursors without conflict — a hard engineering bar others can't fake</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Database as UI</span><div class="body">One dataset rendered as table, board or timeline — data decoupled from view</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">`/` command completion</span><div class="body">Every object behind one entry point; learning curve compressed into a symbol</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Restrained typography</span><div class="body">Stable defaults for size, leading and spacing so non-designers ship 'not ugly' docs</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">AI output lands as Blocks</span><div class="body">Not a chat popup: the answer becomes your content — this is what beats pure chat</div></div></div>
   </div>
 </section>
 
@@ -642,27 +641,27 @@
     <span class="pill">Feel of the product</span>
   </div>
 
-  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value: 1 minute (hands-on)</span></div>
-  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Cognitive load: low (hands-on, nothing blocked)</span></div>
-  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight: medium-high (hands-on, metadata filled itself)</span></div>
-  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust: no AI means no data sharing (docs)</span></div>
-  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Learning curve: low; migration is the hard part</span></div>
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val"></span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:78%"></div></div><span class="val">Cognitive load: high</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="val">Delight: medium-high</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="val">Trust mechanics: strong</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:85%"></div></div><span class="val">Onboarding friction: very high</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>Key delight moments</h4>
       <ul>
-        <li>Hands-on: typing the title Deep Work auto-filled the structured metadata — the closest the product comes to feeling intelligent, and it happens inside the free flow</li>
-        <li>Hands-on: signup itself is the onboarding. No docs, no tutorial hunting</li>
-        <li>The free tier gets unlimited objects, unlimited custom types, sync everywhere, import/export and view-only sharing (pricing page, all three tiers) — tidying is given away outright</li>
+        <li>Watching a table become a board</li>
+        <li>AI turning meeting notes into tasks</li>
+        <li>Sharing a page that looks like a website</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Where users likely struggle</h4>
       <ul>
-        <li>Hands-on: bringing existing content in runs into type mismatch — the object types are its own, and your old notes have none of those fields</li>
-        <li>No AI on the free tier: the Basic row on the pricing table says AI not included. Anyone arriving because of the AI pitch hits the wall the first time they want to use it</li>
-        <li>Hands-on read, in the tester's own words: if you want to customise things, this is not the tool. Freedom has been traded away by design, not by omission</li>
+        <li>After install, no idea where to start (my own test)</li>
+        <li>Feature overload — 17 'overwhelming' complaints on PH</li>
+        <li>AI quota runs out after 2-3 uses</li>
       </ul>
     </div>
   </div>
@@ -676,10 +675,10 @@
     <span class="pill">How it makes money</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">Revenue model</span><h5>Free core + Pro subscription + AI add-on (Plus)</h5><p>Pricing page (Hong Kong region, captured Nov 2026): Basic free forever; Pro HK$77.99/month and Believer HK$98.99/month at monthly billing, with 16% off annually; Plus, an add-on at HK$66.67/month billed annually, buys a much larger AI budget with top-ups available. The official comparison pages use a single USD figure: Pro at $9.99/month billed annually. Believer differs by supporting the team and early access to new features, not by more capability.</p></div>
-    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>The boundary: intelligence and review</h5><p>Free is structure plus storage: unlimited objects, spaces and custom types, sync everywhere, offline, import/export, view-only sharing, capture from WhatsApp / Telegram / email. Pro is retrieval plus review: AI assistant, smart queries, tasks, calendar integration, semantic search, version history, unlinked mentions, whiteboards, Readwise / Kindle import, public API, image and PDF analysis. (Source: the three-tier comparison on the pricing page.)</p></div>
-    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>Give tidying away, charge for retrieval</h5><p>Unlike peers that meter storage or object counts, it makes capacity unlimited — the thing users complain about most. Both paid layers only feel necessary after use: AI (let it read for me) and queries/calendar/tasks (let it schedule for me). The upside is that free users never run out of room to work; the downside is a gap between the AI note-taking pitch and the free experience.</p></div>
-    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Mostly aligned, with one structural tension</h5><p>Aligned: the free tier does not cripple the core promise (structure, sync, export), and the thicker the graph the more reason to upgrade. Two tensions: (1) AI is the loudest claim yet sits entirely behind the paywall, so the first attempt always hits it; (2) the company states it will not build end-to-end encryption, and using AI shares data with model providers (docs) — a paying individual has to accept both at once.</p></div>
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Seat subscription + credit top-ups</h5><p>Free $0 / Plus $10 / Business $20 / Enterprise custom; Business includes 1,500 Standard + 500 Select credits per seat per month</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Boundary: the more you write, the more you need AI to find it</h5><p>Storing is free; retrieval and generation trigger payment. Free users see two tastes — enough to want, not enough to build a habit</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>AI is an upsell reason, not a standalone SKU</h5><p>Free and Plus only get an AI trial; real quota starts at $20 Business — a 100% price lift on the same seat</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Aligned, except at the first mile</h5><p>The more useful AI becomes, the more users upgrade — but newcomers hit the quota wall exactly before they can use it well</p></div>
   </div>
 </section>
 
@@ -690,29 +689,29 @@
     <h3>Competitor Landscape</h3>
     <span class="pill">Positioning matrix</span>
   </div>
-  <p class="section-intro">The comparison below is my judgement, not a score or a measurement. The AI column rates first-party capability, not community plugins.</p>
+  <p class="section-intro">The comparison below is subjective judgement, not scoring or measurement.</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
         <tr>
           <th>Dimension</th>
-          <th>Capacities</th>
-          <th>Obsidian</th>
           <th>Notion</th>
-          <th>Tana</th>
-          <th>Anytype</th>
+          <th>Feishu/Lark</th>
+          <th>Obsidian</th>
+          <th>Confluence</th>
+          <th>Glean</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>Data ownership</th><td class="own">Low (cloud, no E2EE)</td><td>Very high (local Markdown)</td><td>Low (cloud)</td><td>Low (cloud)</td><td>Very high (local encryption + P2P)</td></tr>
-        <tr><th>Structure out of the box</th><td class="own">Very high (nothing to build)</td><td>None (build it yourself)</td><td>Medium (design your databases)</td><td>Medium-high (supertags still to learn)</td><td>Medium (types exist, you configure them)</td></tr>
-        <tr><th>First-party AI</th><td class="own">Medium (all behind Pro)</td><td>None built in (plugins only)</td><td>High (Notion AI)</td><td>Medium (AI, workflow-oriented)</td><td>Low</td></tr>
-        <tr><th>Learning curve</th><td class="own">Low (1 minute in testing)</td><td>High (slow)</td><td>Medium</td><td>Highest</td><td>Medium-high</td></tr>
+        <tr><th>Philosophy</th><td class="own">Context density</td><td>Org-first</td><td>Local-file first</td><td>Enterprise wiki</td><td>Cross-app search</td></tr>
+        <tr><th>Speed & craft</th><td class="own">Med</td><td>Med</td><td>Fast</td><td>Slow</td><td>Fast</td></tr>
+        <tr><th>Non-core audience fit</th><td class="own">Med</td><td>Very strong in CN</td><td>Strong for tinkerers</td><td>Strong mid-large</td><td>Large enterprise</td></tr>
+        <tr><th>AI depth</th><td class="own">Med-high</td><td>Med</td><td>Low (plugins)</td><td>Med</td><td>High</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>Where the product wins:</strong> Structure out of the box and time to first value. It is the only thing it dares put in a slogan: Stop building your system. Testing confirmed it — onboarding sits inside signup, the first note took a minute, and there was never a where-do-I-click moment.</div>
-  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Ownership and freedom. Anytype and Obsidian make “the files are yours” the default; Obsidian's ecosystem is what Capacities structurally gave up (its own comparison page cites 2,700+ community plugins, while the Obsidian community site counted 10,194 in Nov 2026 — comparison-page numbers age, which is itself a signal). Team collaboration went to Notion, and it does not intend to compete there.</div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> Context density: three years of meeting notes and decision chains only it has</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Glean owns cross-app search; general agents + connectors can bypass its retrieval layer</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -726,25 +725,25 @@
     <div class="info-card">
       <h4>Likely acquisition channels</h4>
       <ul>
-        <li>Six official comparison pages harvesting long-tail search (/compare/obsidian, evernote, notion, tana, heptabase, anytype all return 200)</li>
-        <li>Reddit and Discord word of mouth (the site claims 10,000+ community members) — the why page quotes r/capacitiesapp users verbatim</li>
-        <li>Three Product Hunt launches (30 May 2023, 12 Jul 2023, 25 Jul 2024) holding a 4.8 rating</li>
+        <li>Templates & community (largest increment)</li>
+        <li>Startup discounts (land early, pay later)</li>
+        <li>Employees bringing companies (reverse sales)</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>Primary growth loops</h4>
       <ul>
-        <li><strong>Migrants become new users</strong> — Comparison pages plus migration guides in the docs (Obsidian import guide, switching guide). It deliberately serves people arriving from elsewhere — the shortest path to payment, because they have already paid tuition once.</li>
-        <li><strong>Community produces templates and screenshots</strong> — A 10,000-person Discord and a subreddit; the artefact that spreads is “this is what my object page looks like”. With no plugin marketplace, the ecosystem travels as templates and screenshots rather than code.</li>
+        <li><strong>Templates → new users</strong> — Community template found in search → sign up → fill it → become findable again</li>
+        <li><strong>Public pages → outside visitors</strong> — Publish as a site; readers become sign-ups</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>Horizontal</h5><ul><li>Clients everywhere: web, Mac, Windows, Linux, iOS, Android (all listed in one line on the pricing page)</li><li>AI Chat Connectors: ChatGPT / Claude / Cursor read and write your objects (Pro row on the pricing page)</li></ul></div>
-    <div class="growth-col"><h5>Vertical</h5><ul><li>Personal knowledge management: researchers, writers, lifelong learners (the comparison pages' Best For)</li><li>Teams and collaboration: explicitly out of scope (whats-not-next: Collaboration and Team plans are on hold)</li></ul></div>
-    <div class="growth-col"><h5>Platform</h5><ul><li>Public REST API 2.0 with a TypeScript SDK on Pro — third parties can read and write objects</li><li>No plugin marketplace: whats-not-next rules plugins out, so extensibility goes through the API only</li></ul></div>
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>Calendar, email, meeting notes</li><li>Enterprise search (from Notion to everywhere)</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Compliance & permissions (DLP / SIEM / residency)</li><li>Teamspaces & agent governance</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>API / CLI for builders</li><li>MCP + agent scheduling, bringing Claude / Cursor in as executors</li></ul></div>
   </div>
 </section>
 
@@ -757,6 +756,7 @@
   </div>
   <p class="section-intro">This piece used the older framework; the six-dim review starts from entry 007.</p>
   <p class="section-intro">Classified as **中间态**. 拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态 (basis: 人工名单)</p>
+  <p class="section-intro"><strong>Evidence grade A</strong> · 本篇有一手实测支撑。</p>
 
   <div class="info-grid">
     <div class="info-card">
@@ -793,37 +793,37 @@
     <h3>What Metrics They Actually Optimize For</h3>
     <span class="pill">[Inferred] north-star + guardrails</span>
   </div>
-  <p class="section-intro">The company discloses neither activity nor conversion. The three cards below combine verifiable numbers with explicitly marked inference — no fake precision.</p>
+  <p class="section-intro">Notion does not publish these metrics. Nothing here is inferred.</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">North Star</span>
-      <h5>Weekly active spaces [inferred]</h5>
-      <p>Basis: its value only exists when you open it and write a little each day (the daily note is the only daily-frequency entry point); the site publishes one big number, 50,000+ active knowledge workers, with no DAU/WAU definition</p>
+      <h5>Not disclosed</h5>
+      <p>No public data</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 1</span>
-      <h5>Paid Pro subscriptions [inferred]</h5>
-      <p>Basis: the company calls itself fully independent with a team of seven (whats-next), so Pro is the main beam; at $9.99/month, team size and subscriber count constrain each other</p>
+      <h5>Not disclosed</h5>
+      <p>No public data</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 2</span>
-      <h5>AI credits consumed and Plus attach rate [inferred]</h5>
-      <p>Basis: Plus (HK$66.67/month annual) is its only second-order monetisation lever, and the pricing page documents top-ups and auto top-up — evidence it is being designed as a revenue line</p>
+      <h5>Not disclosed</h5>
+      <p>No public data</p>
     </div>
     <div class="metric-card">
       <span class="tag">Input metric · 3</span>
-      <h5>Daily notes created [inferred]</h5>
-      <p>Basis: the daily note is the core loop's entry point and the clearest divergence from Obsidian and Notion; its trend says more about adoption than total object count</p>
+      <h5>Not disclosed</h5>
+      <p>No public data</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">Guardrail</span>
-      <h5>Mobile crash and sync-failure rate [inferred]</h5>
-      <p>Basis: of 40 sampled App Store reviews most are 1-3 stars, landing on a sharesheet broken for months, syncing that needs an app restart and broken iPad layout — “Desktop is Lifechanging, iOS is Barely Functional” is a review title. If capture breaks, desktop excellence cannot outrun the rating</p>
+      <h5>Not disclosed</h5>
+      <p>Only verifiable fact: 24 'slow performance' complaints on PH</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">Blindspot</span>
-      <h5>Migration failure rate</h5>
-      <p>Hands-on read: the biggest weakness is type mismatch when importing existing content. Internally such failures are most likely logged as a successful import, because the objects were created — they are simply empty of fields</p>
+      <h5>Not disclosed</h5>
+      <p>No public data; my hands-on observation is a missing first-mile guide</p>
     </div>
   </div>
 </section>
@@ -838,20 +838,20 @@
   <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">Types do not match when you move in</span><span class="sev">高 · High</span></div>
-      <div class="body">Hands-on: the object types are its own and your old notes carry none of those fields, so importing is not the same as using. It is the flip side of the out-of-the-box promise: a clean start for new users, no path for existing libraries.</div>
+      <div class="head"><span class="title">Heavy onboarding, feature overload</span><span class="sev">高 · High</span></div>
+      <div class="body">17 'overwhelming', 23 'learning curve' on PH; `/` is both entry and maze</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">Mobile is a different product</span><span class="sev">高 · High</span></div>
-      <div class="body">A 3-star review is literally titled “Desktop is Lifechanging, iOS is Barely Functional”; the same batch reports a sharesheet broken for many months, syncing that requires restarting the app, and no object creation on iPad. Capture is the only thing mobile is for.</div>
+      <div class="head"><span class="title">No differentiated guidance</span><span class="sev">高 · High</span></div>
+      <div class="body">It never asks whether you have data or whether you're solo or a team; docs never appear where you get stuck</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">Customisation is out of scope</span><span class="sev">中 · Medium</span></div>
-      <div class="body">Hands-on, in the tester's words: if you want to customise things, it is not for you. No plugins, no formulas or advanced automation (whats-not-next lists both), so the ceiling for power users is low — this is not a tinkerer's tool.</div>
+      <div class="head"><span class="title">Free quota is too short</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Two uses and it's gone — the first moment of interest lands exactly on the wall</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">Zero AI on free contradicts the pitch</span><span class="sev">中 · Medium</span></div>
-      <div class="body">Verifiable on the pricing table: the Basic row says AI not included. Externally it is often filed as an AI note app, so the first attempt to use AI meets a paywall. Not a design flaw, but a positioning gap: the copy sells a studio, users hear AI.</div>
+      <div class="head"><span class="title">Billing and support risk</span><span class="sev">中 · Medium</span></div>
+      <div class="body">A G2 case: guest links auto-created billed accounts at full price; refunds refused</div>
     </div>
   </div>
 </section>
@@ -863,16 +863,16 @@
     <h3>Risk Matrix</h3>
     <span class="pill">Severity × Likelihood</span>
   </div>
-  <p class="section-intro">Only risks with public evidence are listed; severity and likelihood are my judgement, not quantified.</p>
+  <p class="section-intro">Only risks with public evidence. Severity and likelihood are my call, not quantified.</p>
   <table class="risk-table">
     <thead>
       <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Mobile gap drags the reputation</strong></td><td>Product</td><td class="sev-med">Medium (my read)</td><td>Of 40 App Store reviews most are 1-3 stars, clustered on the sharesheet, sync and iPad layout</td><td>Treat mobile as a capture-only component with a single hard target: under three seconds to record (my suggestion)</td></tr>
-      <tr><td><strong>A structural gap in the privacy story</strong></td><td>Compliance</td><td class="sev-med">Medium (my read)</td><td>whats-not-next states no end-to-end encryption; using AI shares part of the data with model providers (docs)</td><td>Make “no AI, no sharing” a visible switch plus an annual transparency report (my suggestion)</td></tr>
-      <tr><td><strong>General-purpose agents grow their own object layer</strong></td><td>Competition</td><td class="sev-high">Medium-high (my read)</td><td>ChatGPT / Claude / Cursor can already create and edit its objects through Connectors (pricing page); the channel works in both directions</td><td>Race to be the de facto schema and write protocol — retreat from interface to substrate (my suggestion)</td></tr>
-      <tr><td><strong>One subscription price and a seven-person team</strong></td><td>Market</td><td class="sev-med">Medium (my read)</td><td>Self-described team of seven, fully independent; a single Pro price tier caps the visible scale at 50,000 active users × $9.99</td><td>Make Plus a real second revenue line, or open API and non-team enterprise scenarios (my suggestion)</td></tr>
+      <tr><td><strong>General agents bypass retrieval</strong></td><td>Competitive</td><td class="sev-high">High</td><td>High within 12-24 months</td><td>Make connectors and permissions the moat, not a feature</td></tr>
+      <tr><td><strong>Billing disputes damage trust</strong></td><td>Market</td><td class="sev-med">Med</td><td>Already happening</td><td>No auto-account, no auto-charge for guests; make refund rules explicit</td></tr>
+      <tr><td><strong>First-mile churn</strong></td><td>Growth</td><td class="sev-high">High</td><td>Ongoing</td><td>Route users by whether they already have data</td></tr>
+      <tr><td><strong>AI cost pressure on margin</strong></td><td>Technical</td><td class="sev-med">Med</td><td>Within 12 months</td><td>Small-model routing + tighter credits</td></tr>
     </tbody>
   </table>
 </section>
@@ -888,28 +888,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">Improvement · 1</div>
-      <h5>Migration as a service</h5>
-      <div class="desc">(my read) Its public weakness is type mismatch after import. A one-off migration plus type mapping — translating old Notion or Obsidian structures into its object types — is cheap to build, certain in demand, and aimed at people who have already shown willingness to pay tuition.</div>
+      <h5>Route at the door</h5>
+      <div class="desc">Ask 'where is your stuff now?': import if you have data, a 10-minute scenario if you don't</div>
     </div>
     <div class="opp-card">
       <div class="kicker">Improvement · 2</div>
-      <h5>Field design as a reusable asset</h5>
-      <div class="desc">(my read) Its object types are a ready-made schema: book, person, meeting, project. The hands-on reaction was immediate — this structure is worth learning and giving to an AI. The company treats it as an internal default and ships it undocumented; template packs and vertical editions (investment research, consulting, clinicians) are a revenue line that needs no new engineering.</div>
+      <h5>Docs in place</h5>
+      <div class="desc">Embed the exact help section inside the exact screen where users get stuck</div>
     </div>
     <div class="opp-card">
       <div class="kicker">Improvement · 3</div>
-      <h5>A structure audit</h5>
-      <div class="desc">(my read) Users do not know which objects an AI cannot read. A checklist of missing fields, missing links and missing context would move it from pretty notes to an agent-readable knowledge base — and it depends on the object model, not on model capability.</div>
+      <h5>Quota by task, not by attempt</h5>
+      <div class="desc">'Three complete tasks' instead of 'two trial uses' — demonstrate value as outcome, not as count</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">Strategic shift</div>
-      <h5>From note app to the structured memory layer for agents</h5>
-      <div class="desc">(my read) Its real differentiation is not AI but the cleaning it has already done: people, books, meetings and projects abstracted into typed objects with fields. The bet should be making that structure the default schema agents read and write (API 2.0 and Connectors are already there), not chasing model capability feature by feature.</div>
+      <h5>Become the context layer for company AI</h5>
+      <div class="desc">Not 'a better docs tool' but 'where all AI reads your company data' — that defines its relationship with Glean and general agents</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 Moonshot</div>
-      <h5>Make its object spec the default structure of personal AI</h5>
-      <div class="desc">(my read) If agents write contacts, books and projects using its fields, Capacities stops being an app and becomes the schema layer of personal AI — the analogy is not Notion but a database driver. A team of seven cannot build models, but it can build a standard; once adopted, the migration arrow points the other way.</div>
+      <h5>Let agents build the structure</h5>
+      <div class="desc">Users only approve: agents turn scattered conversation into structured knowledge, solving the 'I can't build structure' dead end</div>
     </div>
   </div>
 </section>
@@ -924,15 +924,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>Why it wins</h5>
-      <p>Structure out of the box and the object model: nothing to build, types on day one, first note in a minute</p>
+      <p>Natural context aggregation + a semantic structure AI can operate on</p>
     </div>
     <div class="final-col break">
       <h5>Where it breaks</h5>
-      <p>Mobile (capture is broken) and migration (types do not match), plus the customisation ceiling</p>
+      <p>Freedom and guidance are unbalanced: the stronger the product, the more it demands the user become a PM</p>
     </div>
     <div class="final-col moat">
       <h5>Long-term moat</h5>
-      <p>The moat is the feeling that nobody wants someone else's system — not the technology. The object model is copyable; convincing users that this time they will not have to build anything is not. The same logic means it cannot stop general-purpose agents from eating the object layer from above.</p>
+      <p>Switching cost is a real moat; AI capability is not — it will be matched within 12 months</p>
     </div>
   </div>
 </section>
@@ -943,20 +943,7 @@
     <h3>Competitive map</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Start with a probe result, because the probe is part of the conclusion. Paths opened one by one on 11 Nov 2026: <strong>/compare</strong>, <strong>/compare/obsidian</strong>, <strong>/compare/evernote</strong>, <strong>/compare/notion</strong>, <strong>/compare/tana</strong>, <strong>/compare/heptabase</strong> and <strong>/compare/anytype</strong> all return 200; <strong>/vs</strong>, <strong>/alternatives</strong> and <strong>/switch</strong> all return 404.</p>
-<p class="section-intro">In other words, it writes its targets into the URL structure: six named rivals, and none of the usual alternative framings. That is itself evidence — it only builds comparison pages for people migrating off something, never for people shopping around. <strong>My read</strong>: the reader of those pages is not choosing a tool, they already own a library and are looking for a reason to move.</p>
-<table class="risk-table">
-<thead><tr><th>Who</th><th>Which slice they take</th><th>Where they sit closer</th></tr></thead>
-<tbody>
-<tr><td><strong>Notion</strong></td><td>Team wikis and collaboration</td><td>Multiplayer, permissions, enterprise procurement (explicitly not contested)</td></tr>
-<tr><td><strong>Obsidian</strong></td><td>Local files and freedom</td><td>Ownership, plugin ecosystem (explicitly not built)</td></tr>
-<tr><td><strong>Evernote</strong></td><td>Last-generation collecting habits</td><td>Installed base, highest migration intent</td></tr>
-<tr><td><strong>Tana</strong></td><td>Supertag workflow notes</td><td>Query power for process-heavy users</td></tr>
-<tr><td><strong>Heptabase</strong></td><td>Whiteboard learning and research</td><td>Visual thinking, researcher fit</td></tr>
-<tr><td><strong>Anytype</strong></td><td>Locally encrypted object spaces</td><td>Privacy narrative and P2P</td></tr>
-</tbody>
-</table>
-<p class="section-intro">Product Hunt's Similar Products offers a different list (Obsidian, Craft.do, Bear, Reflect, Tana) — <strong>similarity from the user's side is not rivalry from the company's side</strong>. The company picks rivals it can frame as configuration burden; users pick tools that look equally light.</p>
+  <p class="section-intro">Not one competitor set, three: same-job rivals, the two directions users actually leave to, and the layer that could steal the question itself.</p><table class="risk-table"><thead><tr><th>Player</th><th>Segment it fights for</th><th>Where it is closer</th></tr></thead><tbody><tr><td><strong>Craft.do / Capacities</strong></td><td>Beautiful docs, object-based notes</td><td>Personal writing and knowledge structure</td></tr><tr><td><strong>Fibery</strong></td><td>Database plus workflow</td><td>Small-team process execution</td></tr><tr><td><strong>Obsidian</strong></td><td>Local files plus plugins</td><td>Data ownership, offline, hackability</td></tr><tr><td><strong>Feishu</strong></td><td>Org collaboration plus docs</td><td>Domestic collaboration and compliance</td></tr><tr><td><strong>Glean</strong></td><td>Cross-app answers</td><td>The retrieval layer itself</td></tr><tr><td><strong>Asana / Jira</strong></td><td>Execution certainty</td><td>Projects that must not slip</td></tr></tbody></table><p class="section-intro">Reading: the first two rows are direct rivals. Obsidian and Asana are where users actually leave to. Glean is the dangerous one, because it does not compete for the user, it competes for the act of asking.</p>
 </section>
 
 <section id="s17">
@@ -965,18 +952,7 @@
     <h3>Competitor technical stack</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Four dimensions, one line each:</p>
-<table class="risk-table">
-<thead><tr><th>Product</th><th>Stack choice</th><th>What it locks in</th><th>What it locks out</th></tr></thead>
-<tbody>
-<tr><td><strong>Capacities</strong></td><td>Cloud object store + everything first-party + no plugins</td><td>Out-of-the-box consistency and speed</td><td>Privacy narrative and long-tail extension (no E2EE, no plugins)</td></tr>
-<tr><td><strong>Obsidian</strong></td><td>Local Markdown files + community plugins</td><td>Portability, direct agent read/write</td><td>Usability on day one (you build everything)</td></tr>
-<tr><td><strong>Notion</strong></td><td>Cloud blocks + databases</td><td>Team collaboration and permissions</td><td>Configuration cost for solo users</td></tr>
-<tr><td><strong>Tana</strong></td><td>Supertag outlines + queries</td><td>Process-heavy workflows</td><td>The steepest learning curve</td></tr>
-<tr><td><strong>Anytype</strong></td><td>Local-first + P2P + E2E + open source</td><td>Privacy and ownership</td><td>Sync reliability and ecosystem speed</td></tr>
-</tbody>
-</table>
-<p class="section-intro"><strong>My read</strong>: Capacities chose consistency by refusing things. It gives up three extensibility doors (plugins, E2EE, collaboration) in exchange for opening the app and knowing what to do. This is a deliberate trade, not a capability gap — whats-not-next publishes all three as positions.</p>
+  <p class="section-intro">Only structural differences here, no scoring.</p><table class="risk-table"><thead><tr><th>Player</th><th>Stack</th><th>What it locks in</th></tr></thead><tbody><tr><td><strong>Notion</strong></td><td>Block tree + relational DB + permission model, model-agnostic AI</td><td>Turning a sentence into structure</td></tr><tr><td><strong>Obsidian</strong></td><td>Local Markdown + plugins</td><td>Ownership and offline; collaboration is the weak spot</td></tr><tr><td><strong>Glean</strong></td><td>Connectors + index + <strong>permission mapping</strong></td><td>Permission-aware retrieval, the real moat</td></tr><tr><td><strong>Feishu</strong></td><td>Org identity + IM distribution</td><td>Reach and compliance, not AI depth</td></tr></tbody></table><p class="section-intro">[inferred] The technical divide is not the model, it is permission-aware indexing. Align who may see what with what AI may read, and you get into the enterprise. Notion has the permission model but indexes only its own space; Glean indexes the company but does not grow the content.</p>
 </section>
 
 <section id="s18">
@@ -985,10 +961,7 @@
     <h3>Transferable opportunities</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Three practices worth taking, none of which requires rewriting code:</p>
-<p class="section-intro"><strong>1. Official comparison pages plus an official will-not-build page are free trust and GEO assets.</strong> It does both: six /compare pages harvest long-tail search, and /whats-not-next publishes what it will never ship. The latter is rare — it turns out-of-scope items into promises and does the user's screening for them. Any consumer tool can copy this.</p>
-<p class="section-intro"><strong>2. Its public weakness is a business: type mapping on migration.</strong> The strongest hands-on impression was that importing runs into type mismatch. A one-off migration service (Notion / Obsidian structures into its object types) serves the highest-intent users available.</p>
-<p class="section-intro"><strong>3. Its field design is an asset in itself.</strong> The property sets for books, people, meetings and projects are a ready-made schema. The hands-on reaction was that the structure is worth learning and feeding to one's own AI. The company treats it as an internal default and documents it nowhere — an unproductised opportunity.</p>
+  <p class="section-intro">All judgement, no facts. The logic: a competitor weakness, moved to a different channel or scenario, may be someone else's urgent need.</p><table class="risk-table"><thead><tr><th>Weakness</th><th>Move it to</th><th>Opportunity</th></tr></thead><tbody><tr><td>Permission-aware retrieval is enterprise-only</td><td>Small teams, solo studios</td><td>Self-hosted private retrieval without IT approval</td></tr><tr><td>Nobody owns onboarding (Notion included)</td><td>Job changes, tool migrations</td><td>Sell the move, not the workspace</td></tr><tr><td>Local-first has no collaboration; cloud has no ownership</td><td>Freelancers, small firms</td><td>Local files with optional collaboration</td></tr><tr><td>Chinese retrieval quality unproven</td><td>Domestic small teams</td><td>Real, but Feishu is free and strong there</td></tr></tbody></table><p class="section-intro">My call: only the second one needs no heavy engineering. The other two are sync and index debt.</p>
 </section>
 
 <section id="s19">
@@ -997,42 +970,29 @@
     <h3>Traffic and monetisation</h3>
     <span class="pill">Appendix A</span>
   </div>
-  <p class="section-intro">Where the money comes from: knowledge workers on their third or fourth note app who still have not found a system. Their willingness to pay is already proven — they paid for the previous tool. The pain is configuration fatigue, not missing features.</p>
-<p class="section-intro">How it reaches them: <strong>comparison pages harvesting the search intents closest to purchase</strong> (capacities vs obsidian / evernote / notion), Reddit and Discord word of mouth (the site claims 10,000+ community members), and three Product Hunt launches holding 4.8. There is no evidence of paid advertising — this is search and reputation.</p>
-<p class="section-intro">Three monetisation layers: Basic (free) → Pro / Believer (subscription, $9.99/month billed annually per the comparison pages) → Plus (AI credit add-on at HK$66.67/month billed annually, with top-ups). <strong>The most fragile beam is AI behind the paywall</strong>: the market files it as an AI note app, the free tier has none, so the first attempt at AI is both the highest-conversion and highest-churn moment.</p>
-<p class="section-intro"><strong>My read</strong>: the clever part is giving tidying away and charging for retrieval. Capacity and object counts are unlimited, removing the most-complained-about dimension from the free tier, while both paid layers only feel necessary after use. The cost is that the free tier cannot establish the expectation that it is intelligent.</p>
-</section>
-
-<section id="s20">
-  <div class="section-head">
-    <span class="num">20</span>
-    <h3>The official will-not-build list and the exit path</h3>
-    <span class="pill">Appendix A</span>
-  </div>
-  <p class="section-intro">/whats-not-next (live Nov 2026) publishes the refusals: tablet handwriting, formulas and advanced automation, flashcards and spaced repetition, RTL languages, <strong>collaboration and team plans (on hold)</strong>, object inheritance, <strong>end-to-end encryption</strong>, lifetime subscriptions and <strong>plugins</strong>. The value of the list is that these are out of scope rather than pending — users need not wait.</p>
-<p class="section-intro">The exit path: export supports Markdown and CSV on all three tiers (pricing page: Import and export to Markdown, CSV, and more — included on all), so leaving does not require permission; API 2.0 and the TypeScript SDK on Pro let objects be pulled out in bulk. Anyone returning to Obsidian gets Markdown; anyone moving to Notion gets tables.</p>
-<p class="section-intro"><strong>My read</strong>: refusing E2EE and refusing plugins are two sides of one trade — both would slow down consistency and speed. That trade is sensible for personal, cloud, AI-assisted use; but it also means anyone who puts privacy first is destined for Anytype or Obsidian, and no amount of interface polish wins them back.</p>
+  <p class="section-intro">Framework from my own note on traffic, monetisation and arbitrage. Three questions: whose pocket does the money come from, how long can you keep taking it, and why you.</p><table class="risk-table"><thead><tr><th>Question</th><th>Notion's answer</th></tr></thead><tbody><tr><td>Whose pocket</td><td>Company software budgets, not personal wallets. The same seat went from $10 to $20 on AI, not on new customers</td></tr><tr><td>How long</td><td>[inferred] Until general agents take over the act of asking. Once retrieval is bypassed, the seats stay but the AI premium fades</td></tr><tr><td>Why you</td><td>Structural arbitrage: content capacity (templates) plus trust (public pages, community), not platform subsidy</td></tr></tbody></table><p class="section-intro">Traffic side: weak on breakout attention, strong on long-tail (templates and public pages get found), almost no subsidy spending.</p><p class="section-intro">Monetisation: pricing sets who pays, credits set how much usage costs, enterprise sets the leverage. Healthy shape. The weak beam, [inferred], is that everything rests on seats times usage. If AI stops being worth the premium, $20 falls back to $10 and that spread is the entire AI revenue.</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://capacities.io/" target="_blank" rel="noopener">Homepage</a></li>
-    <li><a href="https://capacities.io/why-capacities" target="_blank" rel="noopener">Why page (Stop building your system)</a></li>
-    <li><a href="https://capacities.io/pricing" target="_blank" rel="noopener">Pricing (Basic / Pro / Believer / Plus, HK region, captured Nov 2026)</a></li>
-    <li><a href="https://capacities.io/compare" target="_blank" rel="noopener">Official comparison index</a></li>
-    <li><a href="https://capacities.io/compare/obsidian" target="_blank" rel="noopener">Official comparison: vs Obsidian</a></li>
-    <li><a href="https://capacities.io/compare/evernote" target="_blank" rel="noopener">Official comparison: vs Evernote</a></li>
-    <li><a href="https://capacities.io/compare/notion" target="_blank" rel="noopener">Official comparison: vs Notion</a></li>
-    <li><a href="https://capacities.io/compare/tana" target="_blank" rel="noopener">Official comparison: vs Tana</a></li>
-    <li><a href="https://capacities.io/compare/heptabase" target="_blank" rel="noopener">Official comparison: vs Heptabase</a></li>
-    <li><a href="https://capacities.io/compare/anytype" target="_blank" rel="noopener">Official comparison: vs Anytype</a></li>
-    <li><a href="https://capacities.io/whats-next" target="_blank" rel="noopener">What's next (8 Sep 2026: AI stance, team size)</a></li>
-    <li><a href="https://capacities.io/whats-not-next" target="_blank" rel="noopener">What's not next (the official will-not-build list)</a></li>
-    <li><a href="https://docs.capacities.io/" target="_blank" rel="noopener">Docs (AI capabilities, import guides)</a></li>
-    <li><a href="https://www.producthunt.com/products/capacities" target="_blank" rel="noopener">Product Hunt (4.8, 66 collected reviews)</a></li>
-    <li><a href="https://www.g2.com/products/capacities/reviews" target="_blank" rel="noopener">G2 (1 review only, sample too small)</a></li>
-    <li><a href="https://apps.apple.com/app/id1670188548" target="_blank" rel="noopener">App Store (4.28 / 116 ratings, 40 collected, build 1.72.13)</a></li>
+    <li><a href="https://www.notion.com/product/features" target="_blank" rel="noopener">Product features</a></li>
+    <li><a href="https://www.notion.com/product/ai" target="_blank" rel="noopener">AI (agents, enterprise search, meeting notes)</a></li>
+    <li><a href="https://www.notion.com/product/demos" target="_blank" rel="noopener">Demos</a></li>
+    <li><a href="https://www.notion.com/pricing" target="_blank" rel="noopener">Pricing</a></li>
+    <li><a href="https://www.notion.com/enterprise" target="_blank" rel="noopener">Enterprise</a></li>
+    <li><a href="https://www.notion.com/teams" target="_blank" rel="noopener">Small teams</a></li>
+    <li><a href="https://www.notion.com/startups" target="_blank" rel="noopener">Startup discounts</a></li>
+    <li><a href="https://www.notion.com/product/dev" target="_blank" rel="noopener">Developers</a></li>
+    <li><a href="https://www.notion.com/help/notion-agent" target="_blank" rel="noopener">Notion Agent</a></li>
+    <li><a href="https://www.notion.com/help/custom-agents" target="_blank" rel="noopener">Custom Agents</a></li>
+    <li><a href="https://www.notion.com/help/notion-mcp" target="_blank" rel="noopener">MCP</a></li>
+    <li><a href="https://www.notion.com/help/guides/connect-tools-to-notion-api" target="_blank" rel="noopener">API connections</a></li>
+    <li><a href="https://www.notion.com/help/enterprise-search" target="_blank" rel="noopener">Enterprise Search</a></li>
+    <li><a href="https://www.notion.com/help/ai-meeting-notes" target="_blank" rel="noopener">AI Meeting Notes</a></li>
+    <li><a href="https://www.notion.com/help/security-and-privacy" target="_blank" rel="noopener">Security & privacy</a></li>
+    <li><a href="https://www.producthunt.com/products/notion/reviews" target="_blank" rel="noopener">Reviews · Product Hunt</a></li>
+    <li><a href="https://www.g2.com/products/notion/reviews" target="_blank" rel="noopener">Reviews · G2</a></li>
   </ul>
 </section>
 

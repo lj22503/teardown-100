@@ -34,7 +34,7 @@ def main():
     rows = load_queue()
     done = done_set()
     total = len(rows)
-    completed = sum(1 for r in rows if int(r["no"]) in done and os.path.exists(os.path.join(REPO, done[int(r["no"])], "teardown-zh.html")))
+    completed = sum(1 for r in rows if int(r["no"]) in done and bool(__import__("glob").glob(os.path.join(REPO, done[int(r["no"])], "teardown-zh*.html"))))
     pct = (completed / total * 100) if total else 0
 
     lines = []
@@ -58,7 +58,7 @@ def main():
         n = int(r["no"])
         name = r["name"].replace("|", "/")
         if n in done:
-            has_html = os.path.exists(os.path.join(REPO, done[n], "teardown-zh.html"))
+            has_html = bool(__import__("glob").glob(os.path.join(REPO, done[n], "teardown-zh*.html")))
             if has_html:
                 cell_by_no[n] = "✅ [%s](%s/)" % (name, done[n])
             else:

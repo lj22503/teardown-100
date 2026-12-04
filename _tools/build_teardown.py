@@ -10,8 +10,8 @@
     _tools/template-en.html   报告模板（英文）
 
 输出：
-    <dir>/teardown-zh.html
-    <dir>/teardown-en.html
+    <dir>/teardown-zh-<slug>.html
+    <dir>/teardown-en-<slug>.html
 """
 import json, os, re, sys
 
@@ -128,8 +128,8 @@ def build(dirname):
         tpl_path = os.path.join(TOOLS, "template-%s.html" % lang)
         tpl = open(tpl_path, encoding="utf-8").read()
         # 语言切换链接强制用实际文件名，忽略 content.json 里可能残留的旧名字
-        c[lang]["LANG_ZH_HREF"] = "teardown-zh.html"
-        c[lang]["LANG_EN_HREF"] = "teardown-en.html"
+        c[lang]["LANG_ZH_HREF"] = "teardown-zh-%s.html" % os.path.basename(d)[4:]
+        c[lang]["LANG_EN_HREF"] = "teardown-en-%s.html" % os.path.basename(d)[4:]
         c[lang]["ACTIVE_IF_ZH"] = "active" if lang == "zh" else ""
         c[lang]["ACTIVE_IF_EN"] = "active" if lang == "en" else ""
         for _k in ("NATIVE", "HYBRID", "EMBEDDED2"):
@@ -161,7 +161,7 @@ def build(dirname):
         html = append_sections(html, lang, c)
         html = brand(html, lang, c)
         left = sorted(set(re.findall(r"\{\{([^{}]*)\}\}", html)))
-        dst = os.path.join(d, "teardown-%s.html" % lang)
+        dst = os.path.join(d, "teardown-%s-%s.html" % (lang, os.path.basename(d)[4:]))
         open(dst, "w", encoding="utf-8").write(html)
         out.append((dst, len(html), left))
     for dst, size, left in out:
