@@ -33,21 +33,13 @@ python _tools\daily.py collect <no> --site <官网> --pricing <定价页>
 
 成功会输出 `RESULT={"ok": true, "step": "collect", ...}`，目录里会出现 `_raw.md`、`<slug>-评论.md`、`<slug>-G2评论.md`。
 
-### 第 3 步 · 抢实测（不要自己翻目录）
+### 第 3 步 · 取证（不许停下来等人）
 
-采集完先跑这一条：
+**不要等老板实测，也不要问他要实测。** 按 `_tools/EVIDENCE.md` 自己取证：
 
-```
-python _tools\daily.py exp <no>
-```
-
-- 输出 `found: true` → 实测已找到，并已自动复制成 `<dir>\实测.md`，继续第 4 步
-- 输出 `found: false`（退出码 2）→ 停下，把输出里那句 message 原样回给老板，等补实测
-
-**没有实测就不许写体验结论，不许编用时、不许编评分。**
-
-实测只有一处：`D:\ObsidianVault\03-Resources\product sense\01-拆解\NNN-slug.md`（跟卡片同目录，平铺）。
-**不要按文件名猜，一律用这条命令。**
+- 一手实测（`<dir>\实测.md`）**有就用**，没有就跳过，不算缺失
+- 主要证据来自：PH 评论、G2 评论、官网/文档/定价页、changelog、对比页
+- 每个维度至少一条「用户原话（B）」或「官方声明（C）」，只有推断（D）的维度必须在报告里标「无一手证据，置信度低」
 
 ### 第 4 步 · 写卡与文案（这是唯一需要你动脑的部分）
 

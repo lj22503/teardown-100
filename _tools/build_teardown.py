@@ -137,6 +137,11 @@ def build(dirname):
         _key, _text = _type_map.get(ai_type, ("", ""))
         if _key:
             c[lang]["ACTIVE_IF_" + _key] = "active"
+        if not str(c[lang].get("SIX_GRADE", "")).strip():
+            has_exp = os.path.exists(os.path.join(d, "实测.md"))
+            c[lang]["SIX_GRADE"] = "A" if has_exp else "B/C（按公开材料与评论取证）"
+            c[lang]["SIX_GRADE_NOTE"] = ("本篇有一手实测支撑。" if has_exp
+                                          else "本篇无一手实测，六维证据来自公开页面与用户评论，标注见各条。")
         _six_missing = [k for k in ("SIX_1", "SIX_2", "SIX_3", "SIX_4", "SIX_5", "SIX_6")
                         if not str(c[lang].get(k, "")).strip()]
         if _six_missing:
