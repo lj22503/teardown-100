@@ -241,6 +241,12 @@ def cmd_commit(args):
         fail("git push 失败（检查网络或凭证）：" + out[-300:])
     rc, head = run(["git", "rev-parse", "--short", "HEAD"])
     # 同步 GitHub 主页的连载进度（独立仓库）
+    # 顺带刷新知识库视图与 IMA 待发清单（失败不影响主流程）
+    try:
+        subprocess.run([PY, os.path.join(TOOLS, "refresh_kb.py")], cwd=ROOT,
+                       capture_output=True, text=True, timeout=120)
+    except Exception:
+        pass
     prof = subprocess.run([PY, os.path.join(TOOLS, "build_profile.py")],
                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     prof_out = (prof.stdout or "") + (prof.stderr or "")

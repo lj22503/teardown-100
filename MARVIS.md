@@ -94,13 +94,20 @@ python _tools\make_card.py <dir>
 
 它从 content.json 生成 <dir>\\README.md（含六维表、结论、来源）。**没有 README 的篇算没完成**，因为 IMA 和 Obsidian 都吃这份卡。
 
-### 第 6 步 · 发 IMA（你的活）
 
-把这两个文件发到 IMA 知识库「拆解100个AI＋产品」：
-- `<dir>\README.md`
-- `<dir>\teardown-zh.html`
+### 第 6 步 · 发 IMA（换成可靠的路径）
 
-正文按原文，不许改文案。
+**不许再用「点界面找文件」的方式上传** —— 那是上一轮反复失败的原因（误点到「知识信息」、文件选择器不弹）。
+
+固定流程：
+
+1. 打开 D:\claudework\teardown-100\_ima\manifest.csv，找到今天这篇那一行
+2. 优先用 **
+epo_md_url / 
+epo_html_url**：IMA 里选「添加链接 / 网页」，粘 URL。链接导入比传文件稳。
+3. 链接导入不行，才传本地文件：传 local_md 和 local_html 两个，**一次只传一个**，传完看「内容(N)」有没有 +1
+4. N 没有 +1 = 失败。重试最多 2 次，仍失败就停下，回一句「IMA 上传失败，卡在第几篇」，**不许继续点界面乱试**
+5. 传完在 _ima/manifest.csv 对应行尾加一列 done 写 Y（自己维护，别删行）
 
 ## 输出格式
 
