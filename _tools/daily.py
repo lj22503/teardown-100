@@ -124,6 +124,18 @@ def cmd_collect(args):
     if os.path.exists(slug_md) and not os.path.exists(raw_md):
         os.replace(slug_md, raw_md)
 
+    # 防呆：撞上 Cloudflare 验证页时不许当成正文
+    raw = os.path.join(d, "_raw.md")
+    if os.path.exists(raw):
+        _t = open(raw, encoding="utf-8", errors="replace").read()
+        _marks = ["正在进行安全验证", "Just a moment", "Checking your browser", "Verify you are human"]
+        _hit = [k for k in _marks if k in _t]
+        if _hit:
+            if len(_t) < 3000:
+                fail("采集撞上人机验证（%s），_raw 只有 %d 字节且全是挑战页。重跑或改用官网 URL" % (_hit[0], len(_t)))
+            else:
+                print("WARN 部分页面撞上人机验证（%s），_raw 已含其他真实页面，注意别引用被拦的那页" % _hit[0])
+
     got = sorted(os.listdir(d))
     if not any("评论" in x for x in got):
         fail("评论文件没生成，目录里只有：" + ", ".join(got))
