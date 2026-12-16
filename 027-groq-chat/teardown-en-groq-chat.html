@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · Groq Chat — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-groq-chat.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-groq-chat.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-16</span>
+  <span class="dot"></span>
+  <span>Product: Groq Chat</span>
+</div>
+
+<h1>Groq Chat<span class="tag">What it sells is not a chat box but “no waiting”: the LPU pushes first-token output to near-instant, and the chat window is just the showroom for that silicon.</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">AI inference cloud / AI chat</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">No published user or conversation numbers. The Product Hunt page shows 53 reviews, a 5.0 score, 1.1K followers and two launches (Jan 2024 and Feb 2024).</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">The chat window is free with no setup (B: “Free to try, no setup”). Money is made on GroqCloud API: per-million-token pricing, Free vs Developer tiers, plus Batch and Flex processing (C: docs/models and docs/rate-limits). No public price page was captured this run — groq.com/pricing 302s to the homepage and console.groq.com/pricing returns 404 — so no unit price is quoted here.</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Mature infrastructure, early product surface: launched on Product Hunt on 2024-01-06 as “World's fastest Large Language Model”, relaunched 2024-02-21 as a Hyperfast LLM on custom built GPUs. On the company side it keeps adding capacity — about 54 MW live across 13 data centers, plus NVIDIA Groq 3 LPX and Vera Rubin systems (C: homepage), and a non-exclusive licensing agreement with NVIDIA (B: PH forum post).</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. 16 Competitor map</a></li>
+    <li><a href="#s17">17. 17 Competitor technical base</a></li>
+    <li><a href="#s18">18. 18 Transferable opportunities</a></li>
+    <li><a href="#s19">19. 19 Traffic and monetization</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Known (sourced): homepage capacity language (about 54 MW / 13 data centers / SOC 2 Type II), the own-LPU and OpenAI-compatible layers (C), eight quota meters plus Developer / Batch / Flex (C), three-stage model governance and four metrics per model (C), PH's 5.0 / 53 reviews / two launches (C), four user quotes (B), and the non-exclusive NVIDIA licensing agreement (B: forum post + C: homepage NVIDIA systems language). Inferred (marked [inferred]): the north-star metric, free-window to API conversion, the technical base and pricing of ChatGPT / Claude / Not Diamond, and Not Diamond's routing positioning. Not captured, therefore omitted: chat-window DAU or conversation volume, GroqCloud public list pricing (groq.com/pricing 302s home, console.groq.com/pricing 404), and G2 reviews (capture failed).
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>Groq Chat is a free test-drive track for the LPU: the speed is real, the product is thin — thin enough that the official site never wrote a single product sentence on the chat domain.</h2>
+    <div class="sub">Open chat.groq.com and the captured body is one line: “Fuel for Developers” (C). No feature intro, no pricing, no onboarding. All the explaining is outsourced to 53 Product Hunt reviews and the GroqCloud docs. That is telling: it does not sell by description, it sells by “try it and you will know”. Speed really is the only claim, and the only claim is enough — a user put it plainly: “The speed is the whole point” (B).</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">— (not hand-tested this issue, no star rating) / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>It replaces the waiting, not the writing</strong> — The official claim is speed only: the PH page describes “fastest inference for computationally intensive applications ... such as AI language applications (LLMs)” (C). A user translated it into daily life: “Replies come back almost instantly, even on the larger open models, so I never sit there watching it type” (B). It does not replace thinking, and it does not replace judging whether the answer is right. What it removes is the wait between the input box and the first line of output, plus the psychological toll of “you must pay before you dare to try” (B: “without me paying per message to find out”).</li>
+    <li><strong>It eats the hardware chores and hands the context chores back to you</strong> — Three heavy jobs it takes on itself: LPU silicon and data centers (C: about 54 MW across 13 data centers), the OpenAI-compatible layer (C: docs lead with “OpenAI-compatible”, base URL api.groq.com/openai/v1), and the rate-limit/quotas business (C: docs/rate-limits lists eight meters — RPM, RPD, TPM, TPD, ASH, ASD, ITPM, OTPM — enforced at organization level). Three jobs it hands back, each with a user quote: saved history, longer context, and “which model am I even supposed to pick” — “The model list shifts and it is not always clear which one to pick, so a one line note on each would go a long way” (B).</li>
+    <li><strong>The barrier is not the model, it is the data center and the power bill</strong> — Its models are swappable parts, and the docs say so out loud: the models page manages Production, Preview and Deprecated in three columns and exposes /openai/v1/models so code can ask what exists right now (C). Three things cannot be swapped: the LPU-style inference silicon, about 54 MW of power and cooling across 13 data centers, and enterprise entry tickets like SOC 2 Type II (C: homepage). Anyone can host a model. Nobody can host a data center overnight.</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="num-card">
+    <div class="label">Time to value</div>
+    <div class="big">not tested</div>
+    <div class="desc">The vendor offers only a relative claim (fastest inference); users report the feeling "almost instantly". Free and no-setup makes the trial threshold the lowest in the category. No first-hand test in this piece, so no score.</div>
+  </div>
+  <div class="num-card">
+    <div class="label">Core loop frequency</div>
+    <div class="big">on demand / unstable daily</div>
+    <div class="desc">Triggers follow urgency, not habit. The window is free while the API bills separately: two entrances, two quota systems.</div>
+  </div>
+  <div class="num-card">
+    <div class="label">Moat score (my judgement)</div>
+    <div class="big">6<small>/10</small></div>
+    <div class="desc">The moat is LPU silicon, about 54 MW across 13 data centers, and SOC 2 Type II - not the chat window, which a new front end could clone.</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Groq Chat is Groq's free AI chat window (chat.groq.com) running on its own LPU inference chips, built around near-instant output. It is also the showroom for GroqCloud: the same inference capacity is sold to developers through an OpenAI-compatible API (api.groq.com/openai/v1), billed per million tokens.</div>
+      <h4>Core user promise</h4>
+      <p>PH page, verbatim: An LPU inference engine — “fastest inference for computationally intensive applications ... such as AI language applications (LLMs)”. Users compress it to one line: “The speed is the whole point” (B).</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>It sits at the intersection of two things: AI chat products (ChatGPT / Claude, arguing over who thinks better) and inference infrastructure (arguing over who is cheaper and faster). It belongs to the latter but shows up in the shell of the former — use the chat window to let people feel speed, then pull them to the API. So it tells chat products “I am fast” and tells infrastructure “I am cheap and easy”: it refuses both fights and holds ground on one physical quantity.</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>[inferred] The chat window is positioned as sales collateral, not as the product — basis: the captured chat.groq.com body is one line, “Fuel for Developers”, with no features, pricing or onboarding, while the docs' upgrade path points straight at billing/plans (C).</li>
+        <li>[inferred] The north star is tokens processed, not users — basis: the homepage describes scale in electricity and data centers (C), billing and limits are all denominated in tokens (C), and no review mentions user growth.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="https://chat.groq.com" alt="(No screenshots embedded this issue: the homepage, chat.groq.com, GroqCloud docs and the PH review section were all captured as text; chat.groq.com is a JS app and returned only one line, “Fuel for Developers”, so no image was taken.)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>(No screenshots embedded this issue: the homepage, chat.groq.com, GroqCloud docs and the PH review section were all captured as text; chat.groq.com is a JS app and returned only one line, “Fuel for Developers”, so no image was taken.)</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>Individuals who need fast back-and-forth</strong> — The quote is specific about the job: quick code fixes, rewriting text, rapid follow-ups — “I use it for quick code fixes and rewriting text, and the fast back and forth changes how often I reach for it” (B). These people need no project space and no collaboration. They need to not wait.</li>
+        <li><strong>Developers who embed inference in their own product</strong> — Two quotes describe the same usage: “We use Groq for ultra-fast inference when analyzing millions of contact records”, and “We integrated Groq into the pipeline that Touring uses to create the stories” (B). These people use the API, not the chat window — and they are the ones who actually pay.</li>
+        <li><strong>People blocked by “pay per message to find out”</strong> — Quote: “I came to Groq for the speed and stayed because the open models handle most of my daily tasks fine, without me paying per message to find out” (B). Free and no-setup is the entry ticket (B: “Free to try, no setup”) — and also why they churn easiest: nothing paid, no sunk cost.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> A pile of short tasks that need an answer right now: patch a snippet, polish a paragraph, ask three small questions in a row. Or you want to check whether a model is worth paying for and refuse to pay first.</p>
+      <p><strong>Frequency:</strong> On demand, not a daily habit. Review language is “quick code fixes and rewriting” — a “open it when the thought hits” tool.</p>
+      <p><strong>Context:</strong> Either type into chat.groq.com, or point base_url at api.groq.com/openai/v1 inside your own code (C: docs lead example). The two surfaces run on separate quota systems, which is exactly where the most direct user complaint lands.</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Push the time cost of waiting for an answer to near zero, without paying before you are allowed to try. <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Not wanting to watch a cursor spit out characters one at a time; not wanting to open a subscription just to test an uncertain idea. <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Being able to say in a room “I just tried it and here is the answer” instead of “wait until my run finishes”. <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">One short question, or one snippet to fix</div>
+      <div class="why">The official entry is minimal: one line, “Fuel for Developers”, on chat.groq.com and you are in a conversation. On the docs side it is Quick Start and Cookbook (C). No templates, no personas, no workflows.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">Ask, watch it answer almost instantly, ask again</div>
+      <div class="why">The loop's intensity comes from speed itself: “the fast back and forth changes how often I reach for it” (B) — fast output lowers the cost of a follow-up, so follow-ups multiply. That is the entire behavioural design.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">The moment you did not have to wait</div>
+      <div class="why">The reward is not a better answer, it is a faster one. Users name the comparison themselves: “for short questions they feel slow next to this now” (B, meaning ChatGPT and Claude).</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">Nothing to come back to — you return because the next thing is urgent</div>
+      <div class="why">The thinnest link in the chain: users ask for “saved chat history” outright (B). No history, no projects, no accumulating assets, so returning is never because something is waiting inside — it is because the next task is urgent again.</div>
+    </div>
+  </div>
+  <div class="loop-note">"The loop trains one behaviour: ask first, judge after. Once asking costs nearly nothing, people stop thinking it through before asking and start throwing a line in to see what comes back. What stays with the user is judgement; the tool itself leaves no trace."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Two Product Hunt launches (2024-01-06 and 2024-02-21) for the noise (C: product page history), a free no-setup chat window (B: “Free to try, no setup”), and developers arriving from GroqCloud docs (Quick Start / Cookbook / Integrations, C: docs home).</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>The first time you see a model this large answer essentially instantly — “Replies come back almost instantly, even on the larger open models, so I never sit there watching it type” (B). The Aha is about latency, not content.</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>Some developer retention: swapping base_url to api.groq.com/openai/v1 is a one-line change (C: the OpenAI-compatible example in the docs) — but swapping back is also one line. Stickiness comes from speed, not from lock-in.</li>
+        <li>Some enterprise retention: SOC 2 Type II, data centers and capacity (C: homepage). Once that kind of procurement paperwork clears, it does not get re-cleared casually.</li>
+        <li>The chat side retains almost nothing: no history, no projects, no assets (B: “saved chat history would help a lot”). Users will keep treating it as a quick-lookup window, not a main workspace.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>Essentially no viral loop. No invite, referral or artifact-sharing mechanic is disclosed, and chat output carries no badge. Growth runs on self-proof — try it once and you get it — not on distribution.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Chat window (chat.groq.com)</span><div class="desc">The product's body, and almost all of it: open it and chat. Besides “Fuel for Developers” there is not a second sentence of explanation (C: captured text).</div></div>
+    <div class="surface"><span class="name">Model picker</span><div class="desc">Models are switchable (B: “being able to switch models is a nice bonus”) but the list shifts and there is not one line of guidance (B: “not always clear which one to pick”).</div></div>
+    <div class="surface"><span class="name">Console (console.groq.com)</span><div class="desc">API keys, limit inspection (Limits page), usage and upgrade entry points (C: docs/rate-limits points to settings/limits and settings/billing/plans). This is the real control room.</div></div>
+    <div class="surface"><span class="name">Docs</span><div class="desc">Six blocks: Quick Start / Models / API Reference / Cookbooks / Rate Limits / Integrations (C: docs home cards). The manual lives here, not in the product.</div></div>
+    <div class="surface"><span class="name">Models page</span><div class="desc">Production / Preview / Deprecated in three columns, with speed (tokens per second), price per 1M tokens, rate limits, context window and max completion tokens (C: docs/models headers).</div></div>
+    <div class="surface"><span class="name">Integrations and connectors</span><div class="desc">Google Workspace Connectors (Gmail / Calendar / Drive) are live over remote MCP (C: docs home banner); Batch and Flex add two processing modes (C: docs/rate-limits).</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">Conversation — one chat, no name and no archive (B: users want saved history).</span>
+    <span class="entity">Model — a swappable inference target with three states: Production, Preview, Deprecated (C: docs/models).</span>
+    <span class="entity">API Key / Organization — limits apply per organization, not per person (C: docs/rate-limits).</span>
+    <span class="entity">Rate Limit — eight meters (RPM / RPD / TPM / TPD / ASH / ASD / ITPM / OTPM); this is the product's real boundary.</span>
+    <span class="entity">Token — the smallest billing and quota unit, priced per million (C: docs/models headers).</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>The information architecture is one input box plus one table: the front end is a conversation, the back end is a model table and a limit table. Concepts like project, history and organization never reach the interface ([inferred]; basis: the captured chat.groq.com body is a single tagline, and neither the docs nor the models page define a conversation-history or project object). That is not laziness, it is a trade-off: push all complexity to API customers and keep the window as a sample pack.</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>Navigation is close to nonexistent: you land in a conversation, and the only navigation is the model dropdown. User feedback has exactly one positive axis — speed (B: “almost instant”, “never sit there watching it type”) — and one negative axis: you cannot find things (history, context, model guidance).</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">The craft in one sentence: pick a physical quantity rivals cannot close quickly (latency), make it the only claim, then let people feel it in the cheapest possible way (a free chat window). The thin product is not a miss — the money went into data centers instead of interfaces.</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Treat latency as the feature</span><div class="body">It never argues “smarter”, only “faster”. The PH page positions it as an inference engine, not an assistant (C). That is a hard craft choice: pick one measurable, comparable physical quantity that rivals cannot close quickly, and make it the only claim.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">OpenAI compatibility used against lock-in</span><div class="body">The docs lead with “OpenAI-compatible” and the example is literally the OpenAI SDK with a new base_url (C). It deliberately lowers switching cost — betting that once you move you will not want to move back, because of the speed gap, not because of a contract.</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Rate limits written as part of the product</span><div class="body">Eight meters, organization-level enforcement, 429 with retry-after, remaining-limit headers on every response (C: docs/rate-limits). Most AI products treat rate limits as an ops footnote; this one writes them as a contract — because its customers are shipping to production.</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Three-stage model governance</span><div class="body">Models are split into Production / Preview / Deprecated, preview models are labelled as evaluation-only and may be discontinued, and deprecations get their own policy page (C: docs/models and docs/deprecations). It is reassurance for engineering teams: swapping models is normal, do not build on a model that will vanish.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Separating the showroom from the warehouse</span><div class="body">The chat window is free and barely productized; the API is where billing and operations live (C: the upgrade path in docs/rate-limits points at billing/plans). It does not try to turn the chat window into a workspace, and that restraint is the point.</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value (not hand-tested this issue, not scored)</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Cognitive load (not hand-tested this issue, not scored)</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight (all from user quotes, not my rating)</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust friction sits in messaging and governance, not security (SOC 2 Type II is public, C)</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction (all from user quotes)</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>“The speed is the whole point. Replies come back almost instantly, even on the larger open models, so I never sit there watching it type.” (PH review, verbatim)</li>
+        <li>“We use Groq for ultra-fast inference when analyzing millions of contact records and enriching them with AI.” (PH review, verbatim)</li>
+        <li>“The incredible speed that Groq offers makes it possible to provide users with a smoother UX and shorter waits.” (PH review, verbatim)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>“Saved chat history and longer context would help a lot. The model list shifts and it is not always clear which one to pick, so a one line note on each would go a long way.” (PH review, verbatim)</li>
+        <li>“And public API access at the same speed, so I can build with it and not just chat in the window.” (PH review, verbatim)</li>
+        <li>“They are still better for long, involved reasoning, but for short questions they feel slow next to this now.” (PH review, verbatim, about ChatGPT and Claude)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Free window plus per-token API</h5><p>The chat window is free with no setup (B); GroqCloud bills per million tokens with tiered limits, Developer above Free (higher limits plus Batch and Flex, C: docs/rate-limits). No public price page was captured this run: groq.com/pricing 302s to the homepage and console.groq.com/pricing returns 404, so unit prices are deliberately omitted.</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Limit tier plus processing mode (Batch / Flex)</h5><p>The line runs through quotas and modes: the base tier was captured with four basic organization-level meters — RPM, RPD, TPM, TPD — while Developer raises limits and unlocks Batch and Flex (C: docs/rate-limits). It does not sell seats and does not sell features; it sells usage and processing mode. That is the standard shape of an inference business.</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The free tier hooks on feeling, not on features</h5><p>No 14-day trial, no gated features: the chat window is simply free (B: “Free to try, no setup”). Its claim is speed, which cannot be argued into someone — it has to be felt. The free window is the sales collateral.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Monetization aligns with value delivered, but not with the free-window entrance</h5><p>Aligned: billing per token means you pay more as you consume more, exactly matching what you bought — compute. There is no “paid for a feature I never use” waste. In tension: the free window attracts people who want fast small answers, while the people who pay are the ones embedding inference into pipelines. Those are not the same person, so free-window volume does not automatically become API revenue — and users say so: “public API access at the same speed, so I can build with it and not just chat in the window” (B).</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">The competitor set comes from three places: the PH similar-products block (Grok-2 & Grok-2 Mini, Not Diamond, ChatGPT, MyGPT, Whispr), the user's own vs Alternatives note (ChatGPT, Claude), and the “other fast-inference vendors” the user gestures at. The third has no verifiable list, so it is not invented.</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Groq Chat</th>
+          <th>ChatGPT (OpenAI)</th>
+          <th>Claude (Anthropic)</th>
+          <th>Not Diamond</th>
+          <th>Other fast-inference vendors</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Positioning</th><td class="own">Free chat window plus an OpenAI-compatible inference API, sold on lowest latency.</td><td>Users name it as the alternative for the same jobs: “I was already using ChatGPT and Claude for the same jobs” (B); it is also listed in the PH similar-products block (C).</td><td>The second alternative in the same quote (B); the user grants it the advantage of “long, involved reasoning” (B).</td><td>Listed in the PH similar-products block: “The last chatbot you'll ever need”, 3.0 score, 2 reviews (C).</td><td>No specific list was found in the PH similar-products block this run; a user does reference the category — “Alternative that provide fast inference need to step up” (B) — so buyers treat it as a group.</td></tr>
+        <tr><th>Technical base</th><td class="own">Own LPU silicon, about 54 MW across 13 data centers, SOC 2 Type II (C: homepage).</td><td>No public detail on its inference fleet was captured this run; no judgement.</td><td>No public detail captured this run.</td><td>Not verified.</td><td>No public basis found; names omitted.</td></tr>
+        <tr><th>Entry price</th><td class="own">Chat window free; API billed per million tokens (unit price not captured on a public page this run).</td><td>Current pricing was not verified line by line this run.</td><td>Not verified this run.</td><td>Not verified this run.</td><td>No public basis found.</td></tr>
+        <tr><th>Role of AI</th><td class="own">AI is the product (inference is the product).</td><td>AI is the product (conversation is the product).</td><td>AI is the product.</td><td>AI picks the model ([inferred]; basis: product name and positioning).</td><td>AI as a service is the product.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> In the “short question, answer right now” cell it is the shortest path: no setup, no payment, near-instant. The user draws the division of labour precisely — short work to it, long work to the rivals (B).</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Going deep, ChatGPT and Claude intercept: “They are still better for long, involved reasoning” (B). Going wide into workspace, every product with history and projects intercepts (B: wants saved history). Going cheap, there is no floor left to dig — its own free window already is the floor.</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>Two Product Hunt launches (2024-01-06 / 2024-02-21), 5.0 with 53 reviews (C: product page).</li>
+        <li>Developer docs and Cookbook (Quick Start / API Reference / Cookbooks / Integrations) — engineers arrive from the docs (C: docs home).</li>
+        <li>The free no-setup chat window itself (B: “Free to try, no setup”) — the lowest-friction trial in the category.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Free window → paid API</strong> — The chat window is free; its job is to make you feel the speed yourself. Shipping for real means going to GroqCloud, upgrading to Developer for higher limits, or using Batch / Flex (C: docs/rate-limits). The free window is the funnel mouth; payment happens somewhere else.</li>
+        <li><strong>Developer word of mouth → embedded in products</strong> — Both user quotes start with “we integrated Groq into our pipeline” (B: graph8 and Touring). These customers do not leave because the UI is ugly, and do not stay because it is pretty. They care about latency and unit price.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>From plain chat toward a tool-using agent: Google Workspace Connectors (Gmail / Calendar / Drive) are live over remote MCP (C: docs home banner).</li><li>From text toward other modalities: speech models already appear in the model list, and the quota system carries dedicated ASH / ASD meters (audio seconds per hour / per day) (C: docs/rate-limits and docs/models).</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Real-time voice and transcription: the PH AI summary lists “real-time voice, transcription” as a usage pattern (B).</li><li>Industrial-scale data enrichment: “analyzing millions of contact records and enriching them with AI” (B) — these customers buy throughput, not an interface.</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>GroqCloud API: OpenAI-compatible, base URL api.groq.com/openai/v1, a one-line swap (C: docs lead example).</li><li>Hardware and capacity layer: the homepage states expansion with NVIDIA Groq 3 LPX and Vera Rubin systems (C), covered by a non-exclusive licensing agreement with NVIDIA (B: PH forum post).</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **原生**. 拔电测试：拿走 AI，产品消失 → AI 原生 (basis: 品类规则（AI 品类）)</p>
+  <p class="section-intro"><strong>Evidence grade B</strong> · All four user quotes are usable (Product Hunt reviews: 3 long reviews plus 1 AI summary), and every one of the six dimensions has at least one B or C: dimensions 2, 3 and 6 are driven by user quotes; 1, 4 and 5 are triangulated from the Groq homepage and three GroqCloud doc pages. Not higher: G2 review capture failed (0 usable reviews) and the sample is 4 quotes from a single platform. Not lower: dimensions 4 and 5 rest on official mechanism evidence (rate limiting, model governance, OpenAI compatibility), not pure inference. No first-hand test exists (no test log), so it does not reach A.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>Before: getting a fast back-and-forth answer cost two things — waiting (staring at the cursor during a long generation) and paying (subscribing before you dare to try). Users name both: “I never sit there watching it type” and “without me paying per message to find out” (B). Those are what it replaces, not the writing itself: the official claim is speed only (C: the PH page positions it as an inference engine). No before/after duration figure is published, so none is invented here; the only verifiable cost claim is the word free (B: “Free to try, no setup”).</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>Three heavy jobs it takes on (C: homepage and docs): LPU silicon and data centers (about 54 MW across 13 data centers), the OpenAI-compatible layer (base URL swap-in), and rate-limit/quota operations (eight meters, organization-level, 429 with retry-after). Three jobs handed back, each with a user quote: history and context (“Saved chat history and longer context would help a lot”), model-choice judgement (“not always clear which one to pick”), and the quota split between window and API (“public API access at the same speed”). Those three are not the category's real barrier — the real barrier (silicon, data centers, power) is handled in-house. What was handed back is productization work: not done, not undoable.</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>Three bands. Short single-turn work (code fixes, rewriting): **use directly** — “I use it for quick code fixes and rewriting text” (B). Short multi-turn work: **use with minor edits**, since “the fast back and forth changes how often I reach for it” (B). Long, deep-reasoning work: **effectively redo** — users switch tools themselves: “They are still better for long, involved reasoning” (B).</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>Guardrails: **rule validation plus checkable sources**, with nothing guarding content. Three hard mechanisms (C: docs): rate limiting (429, retry-after, remaining-limit headers), model governance (Production / Preview / Deprecated, with preview labelled evaluation-only and discontinuable), and checkable inventories (the /openai/v1/models endpoint plus four columns per model: speed, price, context, max output). At the content layer there is no guardrail at all: no citations, no confidence labels, no human review — and none is intended, because the claim is speed, not accuracy.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>**Errors are cheap**. The chat window is free, writes nothing and publishes nothing, so asking again after a wrong answer costs approximately zero (B: free, no setup). On the API side an error costs tokens, and the bill can be reconciled per model (C: per-million-token pricing per model row). Nothing in the design is irreversible — which is what makes it safer than the class of AI that edits your files: it only makes mistakes, it does not cause damage.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>**Easy to leave, and users are already leaving**. The quote names the alternatives directly: “I was already using ChatGPT and Claude for the same jobs”, and assigns the split — long reasoning to the rivals, short questions to it (B). Switching cost is minimal: the API is OpenAI-compatible, one base_url line (C: docs lead example) — and that cuts both ways: easy in, easy out.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">Groq publishes no user or conversation metrics for the chat window. Everything below is [inferred] unless marked otherwise, based on the homepage capacity language, the quota structure in docs, and usage descriptions in reviews.</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>[inferred] tokens processed per week on GroqCloud</h5>
+      <p>Money is made per token on the API side (C: docs/models header “price per 1M tokens”) while the chat window earns nothing. Capacity is described in the same language: the homepage publishes no user count, it publishes about 54 MW across 13 data centers (C). It measures itself in electricity, not people.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>Conversion from free chat window to GroqCloud signup</h5>
+      <p>The free window exists to make people feel speed (B); if none of them reach the console, it is pure cost. This is the number to watch at the mouth of the funnel.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Share of users hitting quota ceilings (RPD / TPD)</h5>
+      <p>Limits are enforced at organization level (C), so hitting the ceiling is an upgrade signal; and users are extremely sensitive to quota — the moment public API speed differs from the window, they say so (B).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>Blended realized price per million tokens and model mix</h5>
+      <p>Pricing is per model (C: every row in docs/models carries a price), so the model mix — share of large models, share of preview models — drives gross margin. Preview models are labelled as discontinuable, which makes them the cost/risk balancing lever.</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>429 rate and retry latency</h5>
+      <p>The docs are explicit: exceeding limits returns 429 with retry-after, and remaining limits ride on every response header (C). If this number rises, the one and only claim — fastest — collapses first. For a product selling speed, being rate-limited is being contradicted.</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>The biggest blind spot: the behaviour change caused by speed is not measured</h5>
+      <p>It can measure latency but not “because it was fast, people asked three more times”. A user names the mechanism: “the fast back and forth changes how often I reach for it” (B) — that is the real source of value (raised usage frequency), and it lives in no public metric. If internal dashboards also watch only tokens and latency, the most distinctive part of the value gets undervalued.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">No history means no workspace</span><span class="sev">高 · High</span></div>
+      <div class="body">Users say it plainly: “Saved chat history and longer context would help a lot” (B). For a quick-answer tool that looks minor, but it decides whether this is a main workspace or a lookup window: without history, nobody will ever put anything important in here.</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">The model list keeps changing and nobody says which to pick</span><span class="sev">高 · High</span></div>
+      <div class="body">Users say it plainly: “The model list shifts and it is not always clear which one to pick, so a one line note on each would go a long way” (B). A cheap, high-return gap: the docs already publish speed, price and context columns (C); none of it reaches the chat window.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Window speed and API speed are assumed to be one thing</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Users say it plainly: “public API access at the same speed, so I can build with it and not just chat in the window” (B). That exposes a structural issue: two entrances, two quota systems, two experiences — while the user believes they are using one product.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Long reasoning was conceded to the rivals outright</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Users say it plainly: “They are still better for long, involved reasoning, but for short questions they feel slow next to this now” (B). Not a bug, a position — but it means the ceiling was self-drawn around short tasks, and short tasks have the weakest willingness to pay.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Four risks split by whether they have already happened: the first two are evidenced by user quotes, the last two are structural judgements.</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>The chat window cannot hold people: no history, no projects, no assets</strong></td><td>Product</td><td class="sev-med">Medium</td><td>High</td><td>Make history and export first-class and wire them to the GroqCloud account; stop the bleeding first with the cheap version — local history plus one-click export.</td></tr>
+      <tr><td><strong>Free-window users and paying API users are different populations</strong></td><td>Business model</td><td class="sev-high">Medium-high</td><td>Medium-high</td><td>Unify quota and API-key minting under one account, and give “window to API” users an explicit path instead of making them read the docs to find the limits table.</td></tr>
+      <tr><td><strong>Weak long-form reasoning: the ceiling is self-drawn at short tasks</strong></td><td>Competition</td><td class="sev-med">Medium</td><td>High</td><td>Do not fight on depth; take the real-time cells rivals cannot close (voice, answer-as-it-runs, streaming feedback on long jobs), and label inside the window what this product is not good at, to reduce mismatched expectations.</td></tr>
+      <tr><td><strong>Corporate messaging and governance are moving (conflicting CEO accounts, NVIDIA licensing deal)</strong></td><td>Structural</td><td class="sev-high">Medium-high</td><td>Medium</td><td>Two conflicting accounts were captured this run: the homepage news ticker names Sachin Gupta, formerly GM of infrastructure at Google Cloud, as CEO (C), while a PH forum post says Simon Edwards takes over as CEO (B). This issue does not judge which is newer. The only mitigation for customers: put continuity commitments such as “GroqCloud keeps running without interruption” into SLAs and contracts — do not build on a single vendor's verbal assurance.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>(my read) Put the model table into the chat window — one line per model is enough</h5>
+      <div class="desc">The need is already spelled out: “a one line note on each would go a long way” (B). docs/models already publishes speed, price, context and max output (C); surface them in the dropdown as three tags — fast / cheap / long context. Near-zero cost, and the payoff is that people pick correctly the first time, which is exactly where it currently leaks users.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>(my read) Merge window quota and API quota into one account</h5>
+      <div class="desc">The complaint: “public API access at the same speed, so I can build with it and not just chat in the window” (B). Today the structure is “free window, separate API limits”, and the user experience is “you lured me in and then did not let me use it”. Fix: same account, same quota, and one click to mint an API key from whatever worked in the window — tear down the wall between showroom and warehouse.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>(my read) Give conversations something portable: history and export</h5>
+      <div class="desc">Users want saved history (B); what they mean is “do not let my asking be wasted”. Minimum version: local history plus one-click export to markdown or code blocks. This does not improve speed, but it lifts the product from lookup window to somewhere things accumulate — worth far more for retention than another 0.1 second.</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>(my read) The one bet for the next 12 months: own the standard for inference speed, not build a better chat window</h5>
+      <div class="desc">Its real asset is that latency can be treated as a procurement metric. Bet on making that metric industry language: publish latency benchmarks, put them on comparison pages and in docs, make buyers ask “how many tokens per second do you get” before anything else. Once speed is the buying criterion, hardware spend turns from cost into barrier; keep polishing the chat window instead, and the upside is a few more free users.</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>Make real-time the default rather than a selling point</h5>
+      <div class="desc">When output arrives fast enough that waiting disappears, product shapes change: voice conversation, live subtitles, edit-while-it-speaks, agents reporting as they run — all of these only work below the threshold of human attention. If Groq pushes latency under that threshold and holds it, it stops being “a faster ChatGPT” and becomes the reason an entire class of real-time products is usable for the first time. That redraws the category boundary instead of fighting for an inch inside a chat box.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>It wins by picking the right physical quantity: latency. A free chat window lets anyone verify it in three seconds, with no setup and no payment — an extremely efficient showroom, and a strikingly restrained product strategy (it never pretends to be a workspace).</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>It loses if the window is treated as the product instead of the showroom: no history, no projects, unexplained model choices, split quotas between window and API. Add those four up and users only ever come here “when they are in a hurry” — and people in a hurry are the least likely to pay.</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>Worth the price? The chat window is free, so the question is about time: if your work is short and needs an answer now, it is worth it — what you save is waiting. If you need long reasoning and an accumulating workspace, it is not — you will go back to ChatGPT / Claude (B, verbatim). The barrier is not models but data centers and power, which rivals cannot close quickly; but that barrier protects the inference business, not this chat window.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 Competitor map</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Names come from the Product Hunt similar-products block, the reviewer's vs Alternatives note, and the category the user gestures at. Aside from Groq, pricing and technical base were not verified line by line and are marked as such.</p><table class="risk-table"><thead><tr><th>Product</th><th>One-line position</th><th>Role of AI</th><th>What it means here</th></tr></thead><tbody><tr><td>Groq Chat</td><td>Free chat window on LPU silicon plus an OpenAI-compatible API</td><td>Inference is the product</td><td>The subject of this issue</td></tr><tr><td>ChatGPT (OpenAI)</td><td>The default option for the same jobs in user quotes (B)</td><td>Conversation is the product</td><td>Holds long reasoning; Groq takes short questions</td></tr><tr><td>Claude (Anthropic)</td><td>The second alternative named in the same quote (B)</td><td>Conversation is the product</td><td>Main interceptor for long-form reasoning</td></tr><tr><td>Not Diamond</td><td>PH similar products: “The last chatbot you'll ever need” (3.0 / 2 reviews)</td><td>Picks the model ([inferred])</td><td>Competes for the “which model do I use” slot</td></tr><tr><td>Grok-2 &amp; Grok-2 Mini</td><td>First entry in the PH similar-products block (5.0 / 2 reviews)</td><td>Conversation is the product</td><td>Near-identical name; search-side noise</td></tr><tr><td>Other fast-inference vendors</td><td>User quote: “Alternative that provide fast inference need to step up” (B)</td><td>Inference is the product</td><td>No verifiable list captured; names omitted</td></tr></tbody></table><p>Where users actually go: the reviews answer it cleanly — long work back to ChatGPT / Claude, short work stays on Groq (B). It is not being replaced; it is being assigned a role.</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 Competitor technical base</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Only structural facts verifiable on public pages; where nothing was captured, it says so instead of guessing.</p><table class="risk-table"><thead><tr><th>Product</th><th>Base (publicly verifiable)</th><th>Moat judgement</th></tr></thead><tbody><tr><td>Groq Chat / GroqCloud</td><td>Own LPU silicon; about 54 MW across 13 data centers; SOC 2 Type II; OpenAI-compatible inference layer (api.groq.com/openai/v1) (C: homepage + docs)</td><td>Hardware, power and enterprise credentials — [inferred] hard moat</td></tr><tr><td>ChatGPT</td><td>No public detail on its inference fleet captured this run</td><td>No public basis; not judged</td></tr><tr><td>Claude</td><td>No public detail on its inference fleet captured this run</td><td>No public basis; not judged</td></tr><tr><td>Not Diamond</td><td>Not verified (positioning reads as model routing)</td><td>No public basis; not judged</td></tr></tbody></table><p>One judgement (mine): the only hard numbers in this set that can go into a procurement document are tokens per second and context window — and both are published row by row on Groq's models page (C). The more openly the base is published, the clearer it is that it sells comparable capacity, not incomparable “intelligence”.</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 Transferable opportunities</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>All judgement, each prefixed (my read).</p><p>(my read) Opportunity one: copy “the demo is the sales pitch”. It has no landing-page funnel; it lets a free window prove the claim in three seconds. Any product whose value is felt rather than explained — audio quality, image quality, latency, load speed — should put its most expensive capability behind a no-signup entrance and let people collide with it.</p><p>(my read) Opportunity two: copy “rate limits written as a contract”. Eight meters, organization-level enforcement, 429 with retry-after, remaining limits on every response header (C) — a template for honest documentation that can be lifted directly. Most products write an ops note; this one writes terms. The difference is whether a customer dares to ship to production on you.</p><p>(my read) Opportunity three: copy three-stage model governance into any product that depends on external capability. Production / Preview / Deprecated plus a deprecation policy page (C) tells customers in advance that the thing they depend on will disappear, and that you manage that. Any product built on third-party APIs, open models or platform policy should have that page.</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 Traffic and monetization</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p><strong>The three arbitrage questions.</strong> One, what does it save: waiting, plus the psychological cost of “pay before you dare to try” (B). Two, why can that be sold: because latency is a physical quantity rivals cannot close quickly, and customers can verify it themselves (C: homepage capacity language). Three, who pays most willingly: the people who embed inference in pipelines — “analyzing millions of contact records” (B) — they buy throughput, not interfaces.</p><p><strong>One spike or a long tail.</strong> A spike: two Product Hunt launches (2024-01-06 / 2024-02-21) and a 5.0 with 53 reviews (C), the classic launch-peak shape. The long tail runs through developer docs and Cookbooks (C), but that traffic is silent and invisible. So the structure is one burst plus a quiet tail.</p><p><strong>Three monetization layers.</strong> Layer one: the free chat window — earns no money, earns the feeling; it is the funnel mouth. Layer two: GroqCloud per-token billing — where money is actually made, with tiered limits and per-model prices (C: docs/models and rate-limits). Layer three: Batch / Flex and higher limits — sold by processing mode and commitment, to people shipping to production (C). Layer two earns most, layer one is hardest to replace, layer three is the steadiest.</p><p><strong>The weakest beam: the wall between layer one and layer two.</strong> The free window attracts individuals wanting fast small answers; the payers are developers embedding inference in pipelines — not the same people (B: “public API access at the same speed”). If window users grow while API conversion does not, the free window turns from marketing cost into pure cost. That is the thinnest beam in the whole chain.</p><p>(The pricing and rate-limit pages are listed among the sources; no public GroqCloud price page was captured this run — groq.com/pricing 302s to the homepage and console.groq.com/pricing returns 404 — so unit prices are omitted to avoid false precision.)</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.producthunt.com/products/groq-chat" target="_blank" rel="noopener">Product Hunt product page (5.0 / 53 reviews / 1.1K followers / two launches / similar products)</a></li>
+    <li><a href="https://www.producthunt.com/products/groq-chat/reviews" target="_blank" rel="noopener">Product Hunt reviews (4 user quotes plus Pros/Cons counts)</a></li>
+    <li><a href="https://www.producthunt.com/p/groq-chat" target="_blank" rel="noopener">Product Hunt forum post: NVIDIA non-exclusive licensing agreement and CEO change (B)</a></li>
+    <li><a href="https://groq.com/" target="_blank" rel="noopener">Groq homepage (LPU / 54 MW / 13 data centers / SOC 2 Type II / NVIDIA Groq 3 LPX)</a></li>
+    <li><a href="https://chat.groq.com" target="_blank" rel="noopener">Groq Chat window (captured body is a single line, Fuel for Developers)</a></li>
+    <li><a href="https://console.groq.com/docs/overview" target="_blank" rel="noopener">GroqCloud docs · Overview (OpenAI-compatible base URL / connectors / six doc blocks)</a></li>
+    <li><a href="https://console.groq.com/docs/models" target="_blank" rel="noopener">GroqCloud docs · Supported Models (Production/Preview/Deprecated plus speed, price, context, max output)</a></li>
+    <li><a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener">GroqCloud docs · Rate Limits (eight meters / organization-level / 429 / Developer, Batch, Flex)</a></li>
+    <li><a href="https://console.groq.com/docs/deprecations" target="_blank" rel="noopener">GroqCloud docs · Deprecations (referenced from the models page)</a></li>
+    <li><a href="https://console.groq.com/docs/quickstart" target="_blank" rel="noopener">GroqCloud docs · Quick Start</a></li>
+    <li><a href="https://console.groq.com/docs/openai" target="_blank" rel="noopener">GroqCloud docs · OpenAI compatibility</a></li>
+    <li><a href="https://console.groq.com/docs/tool-use/remote-mcp/connectors" target="_blank" rel="noopener">GroqCloud docs · Google Workspace connectors (remote MCP)</a></li>
+    <li><a href="https://www.g2.com/products/groq-chat/reviews" target="_blank" rel="noopener">G2 product page (capture failed this run: 0 usable reviews; nothing from it is used)</a></li>
+    <li><a href="https://www.producthunt.com/products/chatgpt" target="_blank" rel="noopener">Product Hunt similar products · ChatGPT (as an alternative reference)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

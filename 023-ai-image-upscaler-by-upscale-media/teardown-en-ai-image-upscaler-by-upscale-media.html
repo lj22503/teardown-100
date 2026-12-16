@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · AI Image Upscaler by Upscale.media — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-ai-image-upscaler-by-upscale-media.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-ai-image-upscaler-by-upscale-media.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-15</span>
+  <span class="dot"></span>
+  <span>Product: Upscale.media · 浏览器里一键把图片放大 2x / 4x / 8x 的 AI 画质增强工具</span>
+</div>
+
+<h1>AI Image Upscaler by Upscale.media<span class="tag">It compresses "this image is too small and too soft" into three steps:<br>drop it in, pick 2x / 4x / 8x, download — no install, and one free try before any signup.</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">AI image upscaling / enhancement · browser-native (AI upscaler / image enhancer)</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">The site only says "Join thousands of users"; no hard number. Third-party traffic estimates put it around 2.5M monthly visits in October 2026 (Similarweb-style estimate, not official, down 5.5% MoM). App Store US: 130 ratings, 4.23. [C + third-party estimate]</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Credits subscription + one-off packs + enterprise API: free 3 credits / 3 downloads a month; subscriptions at 1500 credits $49.99/yr, 3750 $69.99/yr, 7500 $99.99/yr, 15000 $119.99/yr; one-off packs of 36 credits $7.99, 78 $11.99, 300 $29.99, 720 $54.99 (valid one year); monthly credits expire at period end and are explicitly non-refundable; enterprise via sales@pixelbin.io. [C]</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Mature single-purpose tool expanding outward: the main entry only upscales, while PixelBin behind it carries batch and API, plus video upscaling, deblur, dehaze, colorize, face repair and a dozen other sub-tools. Live since 2022; the iOS app went from 1.0.7 to 1.1.13 across 2024-2026. [C]</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. 16 Competitive map: whose job it takes, who squeezes it out</a></li>
+    <li><a href="#s17">17. 17 Competitive technical base: what actually holds up 'anyone can use it'</a></li>
+    <li><a href="#s18">18. 18 Transferable opportunities: what you can take from it</a></li>
+    <li><a href="#s19">19. 19 Traffic and monetisation: where the money comes in</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Known (verifiable on official pages): PixelBin ownership, 3 free credits / 3 downloads a month, one free image a day unregistered, four annual tiers and four one-off packs with prices, expiring credits and no refunds, supported formats and the 8x claim, the 1500x1500 and 25MB caps, a dozen sub-tools, enterprise API via sales@pixelbin.io. Inferred (no official data): usage frequency and segment mix, the four experience scores (TTV, onboarding, delight, friction), moat 5/10, the three retention points. Third party (not official): 2.5M monthly visits and channel mix, competitor pricing, the 8.51/10 aggregate across 1k+ reviews, ToolGPA 2.6/4.
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>It does not sell a smarter upscaling model. It sells "no install, no signup, a bigger image right now" — twenty minutes of desktop software compressed into twenty seconds.</h2>
+    <div class="sub">On the six dimensions it holds ① and ⑤: it removes "install Photoshop plus a plugin / buy Topaz / reshoot or hunt for the original", and a mistake costs one credit, so retrying is painless. It fails ③ and ④: the published 1500x1500 / 25MB ceiling locks it into social-media sizes, while text, logos and faces frequently need redoing, and refunds are explicitly refused with credits expiring at period end — risk pushed entirely to the user. Verdict: free tier is enough for occasional use; paying only makes sense for sellers pushing dozens to hundreds of product images a month.</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★☆☆</div>
+    <div class="label">★★★☆☆ / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>What it actually sells</strong> — It sells "one no-consequence upscale". Three things: a very light input (drag a file or paste an image URL, no signup), a very shallow parameter set (2x / 4x / 8x plus output format), and an output that is the endpoint (download to your machine; the platform keeps no project). It deliberately has no library, no project management, no versions — those live in sibling product PixelBin. [C]</li>
+    <li><strong>Where the money comes from</strong> — Charged per image, and charged on the side where you will not use it all. Free gives 3 a month — enough to try, not enough to work. Paid is sold in credit bundles ($49.99/yr for 1500, roughly $0.033 per image), monthly credits expire unused, one-off packs last a year and are non-refundable. The real cash flow is not consumer singles but enterprise API and batch via sales@pixelbin.io. [C]</li>
+    <li><strong>Its most expensive mistake</strong> — Not mangling one image (that is one credit, the original is still local, just rerun). It is pushing 200 product images through a 1500x1500 squeeze, upscaling them, and only discovering at delivery that they are unusable. The ceiling is in the FAQ, but the landing page leads with 8x; by the time you find out, the money is in a one-year pack and the policy says no refunds. That is the real cost structure: tiny unit price, very high cost of picking the wrong tool. [C + inference]</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">Time to first value</div><div class="metric-value">1-3 min (untested)</div><div class="metric-note">No hands-on test this issue (per EVIDENCE.md we do not wait for one). From public material: landing page, upload or paste, pick a factor, download — the first image works without an account (one free a day unregistered). The shortest path in this category, and the reason it dares put the paywall on image four. [C + D]</div></div>
+  <div class="metric-card"><div class="metric-label">Core loop frequency</div><div class="metric-value">Occasional / event-driven</div><div class="metric-note">It never recalls you by push; it recalls you with "the size is wrong again": a new listing, old photos at holidays, an odd screenshot. Heavy users batch monthly, but those are the people PixelBin sells to. Direct traffic at 42% implies brand memory; no public data on repeat rate. [third-party estimate + D]</div></div>
+  <div class="metric-card"><div class="metric-label">Moat score</div><div class="metric-value">5 / 10</div><div class="metric-note">The moat is search position, a zero-friction entry and a dozen sub-tools feeding SEO — not the model: upscaling models are open and free to run (Upscayl), and HN users already ask what distinguishes it from dozens of similar tools. It wins on distribution, loses on technical exclusivity. [B + inference]</div></div>
+</div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Upscale.media is the free front door of Indian company PixelBin: it reduces "low-res image in, bigger and cleaner image out" to one upload and one download in a browser, buying traffic with free quota and earning with credits.</div>
+      <h4>Core user promise</h4>
+      <p>Official wording: enhance and upscale images with AI in a few clicks; "automatically upgrade images", "personal images completely free", "AI upscaling up to 8x", "no download or installation needed". [C]</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>It sits in "the emergency hatch for image specs": no design, no library, no project management, only "make this image the usable size, now". Upstream are raw files from cameras and suppliers; downstream are marketplaces, social platforms and resale apps. It deliberately avoids "professional retouching", where Topaz and Photoshop live.</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>"Occasional use, sellers monthly in batches" is inferred from landing copy, the free-quota design and review content; there is no official usage data. [D]</li>
+        <li>"1500x1500 is a hard cap" and "signed-in users can reach 20000x20000 at 1x" coexist; I read it as "1500 is the public free cap, paid/signed-in is wider". If 1500 is universal, dimension ③ and the competitor conclusions must be revised downward. [C conflict, then D]</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="(No screenshot in this issue: official site and pricing were captured as text, Product Hunt was blocked by Cloudflare, no page image could be quoted directly)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>(No screenshot in this issue: official site and pricing were captured as text, Product Hunt was blocked by Cloudflare, no page image could be quoted directly)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot in this issue: same as above)" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>(No screenshot in this issue: same as above)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot in this issue: same as above)" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>(No screenshot in this issue: same as above)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot in this issue: same as above)" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>(No screenshot in this issue: same as above)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot in this issue: same as above)" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>(No screenshot in this issue: same as above)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot in this issue: same as above)" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>(No screenshot in this issue: same as above)</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>E-commerce and resale sellers (the image will not pass the size check)</strong> — A supplier sends an 800px image while the marketplace wants 2000px, or a resale platform wants a four-figure long edge. Their job is "produce an acceptable image", not "produce a good image" — exactly the 4x sweet spot, and the reason third-party reviews say sellers and designers praise the 4x and JPEG artifact cleanup most. [third-party + inference]</li>
+        <li><strong>Occasional fixers (old photos, saved images, screenshots)</strong> — Twice a year: enlarging a re-compressed image from a chat app, restoring a family photo, making screenshot text legible. Three free credits a month fits their usage, so this group almost never pays — they are traffic, not revenue. [C + inference]</li>
+        <li><strong>Small teams needing batch and API</strong> — Hundreds to thousands of images a month, called from scripts or wired into a listing pipeline. The site routes them to PixelBin (real-time transformation, automatic optimisation, image URLs and media library) and to enterprise sales. This is where the paying demand sits. [C]</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> A marketplace rejects the upload for insufficient resolution; a new batch arrives and the supplier only sent compressed files; or you find an old photo worth posting. [D]</p>
+      <p><strong>Frequency:</strong> Event-driven and mostly occasional: a new listing, old photos at holidays, the odd screenshot; heavy users batch monthly. [D]</p>
+      <p><strong>Context:</strong> Three screens in a browser: landing page, upload or URL, download. Mobile browser and the iOS/Android app both work, but app and web are two separate account experiences (cannot sign in inside the app, quota does not sync — a recurring complaint in reviews). [C + B]</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Turn an image that is too small or too soft into a usable size and clarity, without waiting for a designer and without installing software. <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Never learn a whole application just because an image is too small; never explain to a client that "the original file is like that". <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Make buyers think "this shop invests in its imagery" rather than "this is a stitched screenshot". <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">Another image fails the size line</div>
+      <div class="why">The loop does not start with "I want AI", it starts with "this image is the wrong size": a marketplace rejects the upload, a supplier sends only compressed files, an old photo is worth posting. The trigger lives outside the product, so the product must live next to the search box. [D]</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">Drop in, pick a factor, download</div>
+      <div class="why">Drag or paste a URL, pick 2x/4x/8x and a format, wait a few seconds, download. One page, and the first image works without an account (one free a day unregistered); batch or ad removal is what drops you into accounts and credits. [C]</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">See the difference thirty seconds later</div>
+      <div class="why">The reward is immediate and visible: original left, result right, blocky edges gone, noise gone. A user puts it plainly — "Does one job, and does it well!". A clean single-purpose completion is the reward. [B]</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">Next time, the same entry point (in a search box)</div>
+      <div class="why">No reminder ever arrives (no email, no push). The reason to come back is the same one: the size is wrong again. So revisit is not designed, it is brought back by the search box and by brand memory (direct traffic at 42%). [third-party estimate + D]</div>
+    </div>
+  </div>
+  <div class="loop-note">"It does not teach editing; it teaches "check the size requirement before you start" — after one use, people make "how big does this need to be" the first question about any image."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Three pumps: ① tool-keyword SEO ("ai image upscaler", "upscale image online", "image enlarger") plus one landing page per sub-tool (deblur, dehaze, colorize, face repair); ② a no-signup first use that converts a landing visitor into a real job (unregistered users get one free image a day); ③ app-store presence so the mobile version of the same query lands somewhere. Paid social is 0 — almost all of it is organic. [C + third-party estimate]</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>A blocky image goes in, and the 4x version comes back with JPEG blocks and noise gone while the edges survive — at that second it stops being "an online tool" and becomes "a hand I can use again". Users put it plainly: "Does one job, and does it well!", "It’s free and the quality enhancer actually works well". [B]</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>Occupying the search position: owning the first screen for "upscale image" is owning the default action.</li>
+        <li>The zero-install habit: once "upscaling means that website" is set, switching to a download-and-install tool feels like friction.</li>
+        <li>Assets left on the platform are thin: no library, no projects, no history (storage sits on the PixelBin side), so retention rests on habit rather than sunk cost.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>Essentially no viral design: output is not watermarked and carries no branding (a benefit, and also a cost — nobody can tell which tool made the image). Distribution relies on search and word of mouth, not on artefacts that sign themselves.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Landing-page upload box</span><div class="desc">The first screen is the box: drag a file or paste an image URL. No navigation, no login wall, no feature copy in the way — this is the whole conversion secret. [C]</div></div>
+    <div class="surface"><span class="name">Result page (before / after)</span><div class="desc">Original left, result right, with factors and a download button; also where "one more" prompts, other tools and ad slots live. The comparison is the persuasion device.</div></div>
+    <div class="surface"><span class="name">Sub-tool matrix</span><div class="desc">Sharpen, retouch, face enhance, deblur, dehaze, motion-blur removal, restore, colorize, face repair, video upscaling — each an independent SEO landing page sharing the same upload and billing rails. [C]</div></div>
+    <div class="surface"><span class="name">Pricing and credits</span><div class="desc">Four annual subscription tiers, four one-off packs, enterprise custom; the page states "one upscale usually costs one credit", "unused monthly credits expire", "paid packs are non-refundable". Billing measured in single images is part of the psychology. [C]</div></div>
+    <div class="surface"><span class="name">PixelBin console and API</span><div class="desc">Batch transformation, automatic optimisation, image URLs and media library, preset-based batch work (background removal and replacement included). The FAQ says outright: for batch or commercial use, use PixelBin.io — the front tool does not carry the heavy work. [C]</div></div>
+    <div class="surface"><span class="name">Mobile app</span><div class="desc">Standalone iOS/Android apps with ads and a daily quota. The problems concentrate here: cannot sign in, quota not shared, uploads failing, output identical to the input — nearly every 1-star review points at the app. [B]</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">job (one upscale: one input, one output)</span>
+    <span class="entity">tool (sub-tool: upscale / deblur / colorize / face repair / video)</span>
+    <span class="entity">credit (billing unit, usually one credit per image)</span>
+    <span class="entity">account (web account vs in-app account, two of them)</span>
+    <span class="entity">batch and API (on the PixelBin side: presets, bulk, media library)</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>There is no information architecture, only a pipeline: input, parameters, output. It deliberately avoids containers like "my projects" or "history" because they add cognitive load and dilute the use-and-leave conversion. The price: every need that requires saving and returning is pushed to PixelBin.</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>The daily path is three steps and fits on one screen: paste URL, pick factor, download. The only place you must read is the pricing page (how credits work, when they expire), which is also where users get confused most. [C]</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">Remove every unit of friction between "I need this bigger" and "I have a big image" — signup, install, parameters, project management, even the name of the thing (it simply lives on the search term).</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Signup pushed behind the first use</span><div class="body">Unregistered users get one free upscale a day; batch and full console need an account. That order lets a landing visitor see a result within ten seconds instead of handing over an email first. [C]</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Accepts a URL, not just a file</span><div class="body">"Or paste image URL" sits in the input placeholder. For sellers the image often lives on a marketplace or CDN, and pasting a link saves two steps over downloading and re-uploading — an underrated conversion detail. [C]</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">The before/after is the manual</span><div class="body">The result page puts original and output side by side, with no parameter table and no jargon. Judging "is this worth it" takes one second — and it also exposes bad results immediately (honest, but it costs retention).</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">A sub-tool matrix that eats long tail</span><div class="body">A dozen sub-tools share one upload and one billing system, so a single build amortises a dozen search intents. Standard playbook for a traffic product, and the reason it runs on organic traffic with zero paid social. [C + third-party estimate]</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Billing granularity down to one image</span><div class="body">"Usually one credit per upscale" translates an abstract subscription into countable images, so a user can work out "80 images, how much?"; meanwhile credits expire, which turns "hard to calculate" into a side that favours the vendor. [C]</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:92%"></div></div><span class="val">Time to first value</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:15%"></div></div><span class="val">Onboarding cost: low</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:58%"></div></div><span class="val">Delight: medium</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:45%"></div></div><span class="val">Trust: medium-low</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:55%"></div></div><span class="val">Friction: medium</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>Paste a URL and upscale, no download-then-upload dance.</li>
+        <li>A first result without signing up, and the output carries no watermark.</li>
+        <li>The same site also deblurs, colorizes and repairs faces — one visit solves a chain of problems.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>The size cliff: the public FAQ caps output at 1500x1500 and 25MB, so enlarging a 4K image means shrinking it first — a loop that cannot be right.</li>
+        <li>Credits and accounts: monthly quota expires, packs are non-refundable, and app and web accounts do not talk — "cannot sign in" is a fixed item in reviews.</li>
+        <li>Opaque quality boundary: text, logos and skin often fail, and the page never warns you that this content type is a bad fit.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Credits subscription, one-off packs, enterprise API</h5><p>Free 3 credits / 3 downloads a month; subscriptions at 1500 / 3750 / 7500 / 15000 credits for $49.99 / $69.99 / $99.99 / $119.99 a year; one-off 36 / 78 / 300 / 720 credits for $7.99 / $11.99 / $29.99 / $54.99, valid one year; enterprise and API via sales@pixelbin.io. The site states "each upscale is usually one credit", "complex transformations may differ", "unused monthly credits expire at period end", "higher pricing reflects AI cost, non-refundable", "no automatic charging". [C]</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Free is "one image"; paid is "a batch"</h5><p>Free: 3 credits / 3 downloads a month, one image a day unregistered, no watermark on output (official and third-party agree). Batch, console, API and higher volume sit on the paid side. The boundary is not "better quality" but "more images, batchable, automatable". [C]</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The paywall sits at "the fourth image"</h5><p>Three free credits a month are enough for a person to try and not enough for a seller to list a batch. The first paying impulse happens on image four, not on "I want to upgrade"; hence the pricing leans on annual packs being cheaper (monthly entry from $11.99) to push a year-long commitment. [C + inference]</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Mostly aligned: it charges for volume, not for quality</h5><p>Aligned: the free tier gives the real model output, not a crippled sample, which is more honest than many tools that only show a preview. Tension in three places: ① the 1500x1500 ceiling lives in the FAQ while the landing page leads with 8x, so users meet the ceiling late; ② monthly credits expire, punishing people who come rarely but use a lot in one burst; ③ explicit no-refunds, while output quality is highly content-dependent (text and faces fail often). [C + B]</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">These four scores are my own judgement ([inference]), based on each vendor’s site, pricing page and user reviews — not measurements.</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>AI Image Upscaler by Upscale.media</th>
+          <th>Topaz Gigapixel AI</th>
+          <th>Magnific AI</th>
+          <th>Upscayl</th>
+          <th>Photoroom / Cutout Pro (product-image workflows)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Scale factor and size ceiling</th><td class="own">Medium-strong (claims 8x, but the published ceiling is 1500x1500)</td><td>Strong (up to 16x, large files locally)</td><td>Strong (creative enhancement, redraws detail)</td><td>Medium (mostly 4x)</td><td>Medium (upscaling is a side feature)</td></tr>
+        <tr><th>Output usability (text / faces / products)</th><td class="own">Medium (products and landscapes fine, text and faces often fail)</td><td>Strongest (best reputation on faces and detail)</td><td>Strong for creative, "adds things" for realistic work</td><td>Medium (open models, controllable but needs tuning)</td><td>Strong (product images work out of the box)</td></tr>
+        <tr><th>Price entry</th><td class="own">From $0; paid from $11.99/mo, $49.99/yr for 1500 images</td><td>$99 one-time, no real free tier</td><td>About $39/month (Pro)</td><td>Free and open source</td><td>Free tier plus subscription</td></tr>
+        <tr><th>Local vs cloud and privacy</th><td class="own">Cloud (third party says videos are not stored)</td><td>Runs locally</td><td>Cloud</td><td>Runs locally</td><td>Cloud</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> It wins on "least friction plus lowest price entry": no install, no signup, paste a URL and get an image; the free tier gives real output rather than a preview; and a dozen sub-tools plus SEO matrix swallow the shallowest need — "I just want a bigger image".</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Upscayl takes the underlying value directly with "free plus local" (someone on HN asked exactly what distinguishes it from "the dozens of other free/pay upscalers"); Topaz takes the professionals who will pay with "one-time purchase plus large local files"; Photoroom and Cutout Pro keep sellers inside a product-image workflow so they never come to upscale separately; Magnific pulls creative users with generative enhancement. [B + inference]</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>Tool-keyword SEO: the main term plus a dozen sub-tool landing pages (deblur, dehaze, colorize, face repair, video); organic search is 48% of traffic. [third-party estimate]</li>
+        <li>No-signup trial: a landing visitor gets a result within ten seconds, making "search to first use" extremely short. [C]</li>
+        <li>App-store presence on mobile, plus cross-promotion with Erase.bg and PixelBin inside the same account system. [C]</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Tool-keyword SEO plus a sub-tool matrix → free trial</strong> — One main tool carries a dozen long-tail tools (sharpen, deblur, dehaze, motion-blur removal, restoration, colorize, face repair, video upscaling), each matching a search intent, all landing on the same upload box. Organic search is 48% of traffic and its main pump. [C + third-party estimate]</li>
+        <li><strong>App stores plus sibling products</strong> — On iOS and Android, catching "enlarge image" on phones; Erase.bg (background removal) and PixelBin (batch, API, media library) from the same company share one account and billing system, turning a single tool into a chain of tools. [C]</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>Deepen batch and API: steer the single-image entry into PixelBin batch, presets and media library, moving from "one at a time" to "run before every listing".</li><li>Move into product-image workflows: background removal, background replacement, sharpening and upscaling as one pipeline matching what sellers actually do.</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Verticalise for e-commerce: a "listing spec pack" that outputs every size required by marketplaces in one go.</li><li>Verticalise for photo restoration: colorize plus face repair plus upscale as a "family album" bundle, the segment with the highest emotional premium.</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Turn the API into image infrastructure: let listing pipelines, CMSs and batch scripts call it directly, priced by volume.</li><li>Ship sub-tools as embeddable components: drop "upscale" into someone else's admin panel as a JS snippet so the capability spreads invisibly.</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **原生**. 拔电测试：拿走 AI，产品消失 → AI 原生 (basis: tagline 以 AI 为核心动作（兜底规则）)</p>
+  <p class="section-intro"><strong>Evidence grade B</strong> · Evidence distribution across six dimensions: ① which step it replaces — official feature and pricing pages (8x claim, free quota, supported formats) plus competitor prices (Topaz $99, Magnific $39/month, Upscayl free), mostly C; ② who does the dirty work — official FAQ caps of 1500x1500 / 25MB, credit expiry and no refunds, plus App Store verbatim reviews (cannot sign in, quota reset, accounts not shared), C and B together; ③ whether the output is usable — App Store verbatim "Does one job, and does it well" and "quality enhancer actually works well" against "outputs the same image with no upscaling at all", plus third-party aggregate (4x and JPEG repair praised, text blurred, faces waxy), B + D; ④ how failure is covered — only the pricing page (no refunds, expiring credits, no auto-charge), C alone; ⑤ how expensive a mistake is — C (one credit per image, expiry rules) plus B (quota wiped, "coin thing"); ⑥ alternatives — indirect only: an HN user naming the same-tool list and asking what distinguishes it from "dozens of free/pay upscalers", plus third-party competitor pricing, with no first-hand migration quote. No hands-on test (TTV, onboarding cost, delight and friction are inferences from public material); Product Hunt blocked by Cloudflare, G2 capture failed, App Store has only 130 ratings with a dense recent 1-star cluster; two official numbers also conflict (1500x1500 vs 20000x20000; $49.99/yr vs a third-party $11.99/month claim). Hence no A — graded B overall.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>It replaces "the image is too small, get a usable one". Four old paths: Photoshop detail-preserving upscale (half a day to learn the parameters); buy Topaz Gigapixel ($99 one-off, needs a GPU); hunt for the original or reshoot (often impossible); ask a designer (wait). Now: open a page, drag or paste a URL, pick 2x/4x/8x, download — and the first image works without any account (C). The cost moves elsewhere: the ceiling and the content boundary are set by the vendor, and the published 1500x1500 / 25MB cap forces the absurd "shrink first, then upscale" move (C), while text and logos blur and faces over-smooth (third-party aggregate), leaving users to judge whether this particular image is usable (B/D). Verdict: it trades "learn software" for "live inside its limits" — a fair trade for occasional social-size needs, a bad one for print or professional delivery. [C + B]</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>It eats half the dirty work and hands back the other half, quietly. It eats: format compatibility (PNG/JPEG/JPG/WEBP/HEIC, with a nudge toward PNG/TIFF for detail), denoise and deblock, batch and API (pushed to PixelBin), video upscaling (C). Handed back, first, is size: the public 1500x1500 / 25MB cap means a 4000px camera file must be shrunk first (C). Second is accounting: 3 credits a month, expiry at period end, one-year non-refundable packs — the user must calculate whether 80 images fit and what expires (C). Third is the account: web and in-app accounts do not talk, and the app often refuses login — verbatim "Can’t sign in within app", "It tells you to sign up on browser after you use 10 credits. I have an account, which offers 45 free credits… nothing" (B). So the dirty work returns three times: shrink it yourself, count it yourself, fix your account yourself. [C + B]</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>Whether the output is usable depends on what is in the picture. Product shots, landscapes, pets, compressed screenshots: 4x is basically ready to use — a third-party aggregate says the 4x output and JPEG repair are what sellers and designers praise most, and users write "Does one job, and does it well!", "It’s free and the quality enhancer actually works well" (B). Text, logos, line art: often blurred or warped. Faces: skin smoothed to wax, needs redoing (third-party reviews, D). Plus a hard constraint: the published 1500x1500 ceiling puts print-grade work out of range entirely. Verdict: mostly usable with one or two fixes, basically a redo when text or faces dominate, and a different tool when print is required. It never promises content fidelity, only "bigger" (C). [B + C + D]</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>There is almost no safety net, and this is its thinnest dimension. No undo, no history, no archived original comparison — download is the endpoint and no project or version persists; the pricing page states "non-refundable", "unused monthly credits expire at period end", "higher pricing reflects AI cost", pushing the risk of wrong tier, unused quota or disappointing output entirely onto the user (C). Only two things count as a net: one free image a day unregistered, which drives the cost of "try before deciding" to near zero (C), and no automatic charging (C). When something goes wrong, the actual remedy is re-upload and re-run, metered in credits. Verdict: a "nothing is covered" model — coherent for a one-credit-per-image business, catastrophic for "200 images processed before anyone noticed". [C]</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>A mistake is cheap, and a mistake is expensive, depending on which layer it happens in. Per image: one credit (about $0.033 on the annual tier), the original is still local, just rerun — fully reversible, the healthiest part of the design. Per pack: buy the wrong tier or not use it that month and the money is gone (monthly credits expire, one-off packs are one-year non-refundable), a "redo by repurchasing". Per batch: squeeze a product batch under 1500, upscale, discover at delivery that it is unusable, and the rework is all yours while refunds are refused. So the cost structure is: tiny unit price, high reversibility, and an almost irreversible "wrong tool / wrong tier" step. User complaints land exactly there — "Downloaded and immediately was prompted that my daily limit was exceeded", "good but the coin thing is annoying" (B). [B + C]</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>Alternatives fall into five groups, each intercepting demand upstream or downstream. ① Free local: Upscayl (open source, free, batchable) takes the underlying value directly; on HN someone asks what model it uses and what sets it apart from "the dozens of other free/pay upscalers" (B). ② Paid professional: Topaz Gigapixel ($99 one-off, big local files, best faces) — the professionals who will pay end up there. ③ Creative: Magnific (about $39/month, adds detail) for people who want style, not fidelity. ④ Same-generation web tools: Bigjpg, VanceAI, imglarger, ImageUpscaler — head-on competitors for the same queries; a user on HN: "There’s nothing automated that produces reliably good results with a variety of content currently. I’ve tried bigjpg, imglarger, vanceai, upscale.media…" (B). ⑤ Workflow substitutes: Photoroom and Cutout Pro, where sellers never upscale separately because the product-image pipeline already includes it. And finally "do nothing": post the original and let the platform compress it. Evidence gap: no first-hand quote of someone migrating away from a specific competitor, so dimension six rests on indirect evidence. The three mandatory conclusions: worth the price — free tier suffices for occasional users, $49.99/yr works for sellers, print-grade is out of reach; is the barrier the model or elsewhere — not the model, but the distribution engineering of search position and zero-friction entry; does it stay — light users do, professional and batch users leak, moat 5/10. [B + C + D]</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">These four metric groups are my judgement, not disclosed figures. [inference]</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>Upscaled results downloaded per week (distinct users)</h5>
+      <p>Its value only materialises at the download: an upload with no download did not happen. Counting visits inflates with SEO traffic; counting signups is polluted by the app's broken login.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>Images processed per session</h5>
+      <p>One image equals a passer-by; five or more means real work. This decides whether engineering goes into the single experience or into a batch pipeline.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Free-quota saturation rate (conversion on image four)</h5>
+      <p>Its paywall is literally the fourth image; saturation and post-saturation purchase rate are close to being the whole business model health check.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>Sub-tool page to upload conversion</h5>
+      <p>A dozen sub-tools are the traffic pump, but they only count when they land on the same upload box; if this drops, the expansion is just diluting attention.</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>Share of paid credits expiring unused</h5>
+      <p>High expiry helps revenue short term and kills repeat purchase long term; uncontrolled, it means earning from "users forgot", and the brand rots first.</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>People who bounce at the 1500x1500 ceiling and leave no trace</h5>
+      <p>They see the ceiling in the FAQ or on the result page and leave without uploading or complaining, so every dashboard looks clean. This silent loss is exactly what it should measure and exactly what it cannot.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">The size ceiling keeps professional needs outside</span><span class="sev">高 · High</span></div>
+      <div class="body">The official FAQ states maximum output of 1500x1500 pixels and 25MB. To enlarge a 4000px image you must first shrink it below 1500 — logically self-defeating; meanwhile a third-party review says signed-in users can upload up to 20000x20000 at 1x. Two口径 coexist and users cannot tell which tier they are buying. This is not a UX blemish; it is a crack in the product's positioning. [C + third party]</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">No refunds plus expiring credits: all risk on the user</span><span class="sev">高 · High</span></div>
+      <div class="body">The pricing page states: unused monthly credits expire at period end, one-off packs are valid one year and non-refundable, and "higher pricing is because of AI cost, non-refundable". Buy the wrong tier, get disappointing output, or simply not use it that month, and the money is gone — while quality depends heavily on content type. [C]</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">App and web are two products, and the app breaks</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Verbatim (1 star): "The service is good from the website. The app is useless garbage in its current state and should be removed from the app store until fixed." Another: "Website seem to work very well but all images I’ve tried to upload to the app don’t work… transformation failed". Also "Can’t sign in within app" and "It just accesses your photo library and outputs the same image with no upscaling at all". Brand trust is dragged down by the mobile endpoint alone. [B]</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Opaque quota and ad pressure</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Verbatim: "Downloaded and immediately was prompted that my daily limit was exceeded. Never used the app before."; "good but the coin thing is annoying"; "Get rid of the ads or tone it down greatly… this app, compared to others I’ve tested that are free or hidden subscription, at least works as intended and I wanna recommend it more". One star while praising the product means the deduction is about quota and ads, not quality. [B]</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Four risks ranked by likelihood times severity; ratings are my judgement. [inference]</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Free open-source alternatives erase the zero-friction edge</strong></td><td>Market</td><td class="sev-sev-high">High</td><td>High</td><td>Upscayl is free, open source, local and batchable; HN users already ask what model it uses and what sets it apart from "the dozens of other free/pay upscalers". Once local tools drop the install barrier one more notch, "no install" is all that is left. [B]</td></tr>
+      <tr><td><strong>The size ceiling locks it into social sizes</strong></td><td>Product</td><td class="sev-sev-mid">Medium</td><td>High</td><td>The official 1500x1500 / 25MB caps coexist with a third-party 20000x20000 claim, which means even it has not explained how large it can go. Professionals who hit the wall leave and do not return. [C]</td></tr>
+      <tr><td><strong>Mobile reputation drags the brand</strong></td><td>Product</td><td class="sev-sev-mid">Medium</td><td>High</td><td>Recent App Store 1-star reviews cluster: "app is useless garbage", "Can’t sign in within app", "outputs the same image with no upscaling at all" — while the same people praise the website. Search results and store ratings are one brand asset; a good web app cannot carry a bad store screen. [B]</td></tr>
+      <tr><td><strong>Search traffic intercepted by AI overviews</strong></td><td>Growth</td><td class="sev-sev-high">High</td><td>Medium</td><td>Organic search is 48% of traffic with zero paid social, so almost all acquisition hangs on one thing: the results page still sending people to its homepage. The moment AI overviews answer with "use this tool", that pump leaks.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>Make the size ceiling a purchasable tier — and say so</h5>
+      <div class="desc">Public messaging mixes 1500x1500 with 20000x20000, so buyers cannot tell which tier handles a 4K image. Do: on the result page, state "this image needs tier X", and put per-tier size handling on the pricing page. Why: the biggest loss is not bad output, it is ceiling information arriving at the wrong moment. [C]</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>Route models by content type, and say "not for this" upfront</h5>
+      <div class="desc">Detect text, logos, faces and landscapes and route to different models, with a note on the result page that text-heavy images need another tool. Why: third-party reviews and users both point at blurry text and waxy skin; stating the boundary is cheaper than refusing refunds later.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>Make quota a predictable promise</h5>
+      <div class="desc">Roll unused monthly credits forward for one month, allow a 7-day tier change, refund the unused portion when the output disappoints. Why: half of its bad reviews are not about quality but about money spent that could not be used.</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>From "online upscaler" to "image specification infrastructure"</h5>
+      <div class="desc">Promise: any image spec a platform demands, one pass in and it comes out compliant. If it truly delivers, it stops selling "one upscale" and starts selling "your listing never fails" — turning occasional users into process dependencies.</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>Let the spec come find it</h5>
+      <div class="desc">Build a queryable spec map of what each platform requires — size, format, clarity — so a single upload yields every platform version. Then it no longer waits for users to remember "I need to upscale"; it remembers "what this platform wants" for them.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>Least friction (no install, no signup, paste a URL) + a free tier with real output + a dozen sub-tools feeding SEO (48% organic) + the lowest price entry ($0, $49.99/yr).</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>The 1500x1500 / 25MB ceiling; unstable quality on text and faces; expiring credits with explicit no-refunds; two separate accounts and a broken app (1-star quotes in bulk); inconsistent public numbers (price and upload limits contradict each other across pages).</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>Worth the price? Occasional users are fine on free; sellers pushing dozens to hundreds of product images a month get real value at $49.99/yr for 1500 images (about $0.033 each), cheaper than Topaz at $99 and Magnific at $39/month, with no GPU needed. But for print-grade output it cannot deliver, and the money is wasted. Is the barrier the model or something else? Not the model (open models run free) — the barrier is the distribution engineering: search position, zero-friction entry, free-quota design. Does it stay? Light users stay (direct traffic at 42% implies brand memory); professional and batch users leak out to local tools or APIs. Moat 5/10.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 Competitive map: whose job it takes, who squeezes it out</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>What it takes is not a designer's job, it is the slot on the IT schedule and the "should we buy software" decision. In one line: <strong>it sells "usable right now", not "best possible output".</strong></p><ul>
+<li><strong>Free local camp</strong>: Upscayl, Real-ESRGAN — takes the underlying value directly: free, batchable, nothing leaves the machine. The price is installing, a GPU, tuning, and the same weakness on text and extremely low-res inputs.</li>
+<li><strong>Buy-once professional camp</strong>: Topaz Gigapixel (about $99 one-off, up to 16x, best reputation on faces and detail) — the professionals who pay end up here and cannot be taken.</li>
+<li><strong>Generative creative camp</strong>: Magnific (about $39/month, redraws detail) — pulls away people who want style rather than fidelity; a different customer.</li>
+<li><strong>Same-generation web camp</strong>: Bigjpg, VanceAI, imglarger, ImageUpscaler — head-on competitors on the same queries. A user on HN put the whole segment in one sentence: "There's nothing automated that produces reliably good results with a variety of content currently. I've tried bigjpg, imglarger, vanceai, upscale.media…".</li>
+<li><strong>Workflow substitutes</strong>: Photoroom and Cutout Pro (the top two by traffic) — sellers never upscale separately because the product-image pipeline already includes it; its single-point advantage is absorbed inside that chain.</li>
+<li><strong>Traditional paths</strong>: hire a designer, reshoot, or just don't post a large image — safe but slow.</li></ul>
+<p><strong>Its position</strong>: it holds only while three things are true at once — no install, no signup, paste a link and get an image; a 4x output that passes platform review; and a price entry low enough that lazy users do not comparison-shop. When all three hold, it is the default action. The moment local free tools and end-to-end workflows squeeze the third one, all that remains is "no install".</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 Competitive technical base: what actually holds up 'anyone can use it'</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>The base is not one stronger upscaling model; it is four assembled layers:</p><ul>
+<li><strong>Model layer</strong>: super-resolution/enhancement (denoise, deblock, detail synthesis) plus a set of specialised small models (face repair, colorisation, dehazing, motion-blur removal). No generative redraw, so output stays conservative — content is preserved, and that is also why it is criticised for waxy faces. Neither the site nor third parties disclose the model source; HN users ask exactly that.</li>
+<li><strong>Rendering and delivery layer</strong>: browser upload or URL fetch, cloud inference, before/after result page. The real engineering difficulty is not the model but "one image in seconds, reachable worldwide" — edge and queueing.</li>
+<li><strong>Billing layer</strong>: credits atomised to "one image, one credit", plus expiry rules. This layer is closer to a moat than the model: it decides how wide the free tier can be, why charging starts on image four, and why "non-refundable" can be stated outright.</li>
+<li><strong>Platform layer</strong>: PixelBin batch transformation, presets, media library, API. It does not carry the heavy work; batch and commercial use are outsourced to the sibling product — which is what keeps its own single-page pipeline minimal.</li></ul>
+<p><strong>Conclusion</strong>: what sustains "anyone can use it" is the combination, not any single model. The model is the easiest to copy (open source exists); billing design and search position are the hardest. The most fragile link is the platform layer — the moment a user wants batch, they are pushed to another domain, and conversion breaks between siblings.</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 Transferable opportunities: what you can take from it</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Four mechanisms you can lift directly, and one trap to avoid:</p><ul>
+<li><strong>① Push the signup wall behind the first result</strong>: one free image a day unregistered; batch and full console need an account. A landing visitor sees real output within ten seconds — the highest-leverage move for any tool whose value must be seen to be believed.</li>
+<li><strong>② Accept a URL, not only a file</strong>: "or paste image URL" sits in the input placeholder. Your users' assets often already live elsewhere (marketplace, CDN, image host); pasting a link saves two steps at near-zero cost and pays in conversion.</li>
+<li><strong>③ One main tool plus a dozen long-tail sub-tools</strong>: each eats one search intent and shares the same upload and billing rails. 48% organic with zero paid social is exactly this wall of search terms. If you build a tool, do not build only one entry.</li>
+<li><strong>④ Billing granularity down to the smallest unit</strong>: "one image, one credit" lets users compute "80 images, how much?", which sells far better than "$49.99/yr professional plan".</li>
+<li><strong>The trap</strong>: hiding hard limits in the FAQ. Its 1500x1500 / 25MB is stated clearly, but the landing page leads with 8x — users meet the big number first and the ceiling later, and that disappointment turns into bad reviews and refund demands the policy refuses. A ceiling must be visible at the moment someone decides whether to use the tool.</li></ul>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 Traffic and monetisation: where the money comes in</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p><strong>Traffic</strong> (third-party estimates, not official): about 2.5M monthly visits in October 2026, down 5.5% MoM, fourth in its category; the channel mix is roughly 48% organic search, 42% direct, 6% referral, 2% AI traffic, 1% social, 0% paid social. In plain terms: <strong>it runs almost entirely on search plus brand memory and spends nothing on acquisition</strong> — which also means its acquisition hangs on one rope, the search results page. The moment AI overviews answer directly, that rope snaps first.</p>
+<p><strong>Monetisation</strong>: three legs — ① consumer credits: 3 free a month, paid annual from 1500 images at $49.99 (about $0.033 each), monthly quota expires, one-off packs valid a year and non-refundable; ② top-up packs: 36/78/300/720 credits at $7.99/$11.99/$29.99/$54.99; ③ enterprise: batch and API via sales@pixelbin.io, pricing not published.</p>
+<p><strong>Its business structure in one line</strong>: it converts traffic into zero-cost acquisition with "3 free images plus a dozen search landing pages", then converts occasional demand into cash flow with "charging from image four plus expiring quota". The scalable revenue is not consumer singles; it is PixelBin's enterprise side.</p>
+<p><strong>The most fragile part</strong>: consumer unit economics are too thin to fund any paid acquisition, so it can never buy traffic, while the enterprise side has to split revenue with its own sibling. Both ends squeeze the single-page tool in the middle — its best exit is upgrading from "one upscale" to specification infrastructure where "your listing never fails".</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.upscale.media/zh" target="_blank" rel="noopener">Upscale.media homepage (one-click make images clearer; upload an image or paste a URL; Image Upscale / Video Upscale; more tools incl. sharpen, retouch, face enhance, deblur, dehaze, motion-blur removal, restore, colorize, face repair; enterprise batch and API; PNG/JPEG/JPG/WEBP/HEIC; "join thousands of users")</a></li>
+    <li><a href="https://www.upscale.media/faq" target="_blank" rel="noopener">Upscale.media official FAQ (automatically upgrade images; personal images completely free; commercial use via PixelBin.io subscription; PNG/TIFF recommended; max output 1500x1500 and 25MB; no download or installation; AI upscaling up to 8x; multiple images per upload)</a></li>
+    <li><a href="https://www.upscale.media/pricing" target="_blank" rel="noopener">Upscale.media pricing (free 3 credits / 3 downloads a month; one free upscale a day unregistered; annual tiers of 1500/3750/7500/15000 credits at $49.99/$69.99/$99.99/$119.99; one-off 36/78/300/720 credits at $7.99/$11.99/$29.99/$54.99; monthly credits expire at period end; one-off packs valid one year and non-refundable; no automatic charging; enterprise via sales@pixelbin.io)</a></li>
+    <li><a href="https://apps.apple.com/us/app/upscale-ai-photo-enhancer/id1612626658" target="_blank" rel="noopener">App Store, Upscale: AI Photo Enhancer (the related mobile app under the same brand; US 130 ratings, 4.23; main source of B-grade verbatim user quotes, incl. "app is useless garbage", "Can’t sign in within app", "daily limit was exceeded", "coin thing is annoying")</a></li>
+    <li><a href="https://hn.algolia.com/?q=upscale.media" target="_blank" rel="noopener">Hacker News threads (verbatim user quotes: "What model does this use? Anything that sets it apart from the dozens of other open-source/free/pay upscalers?"; "There’s nothing automated that produces reliably good results with a variety of content currently. I’ve tried bigjpg, imglarger, vanceai, upscale.media…")</a></li>
+    <li><a href="https://tooliverse.ai/tools/upscale-media" target="_blank" rel="noopener">Tooliverse review of Upscale.media (third-party aggregate of 1k+ reviews, 8.51/10; 4x output and JPEG repair praised by sellers and designers, clean interface, no watermark on free output; text blurred or warped, faces over-smoothed, three free credits run out fast; quotes a Product Hunt reviewer: "fast and simple tool")</a></li>
+    <li><a href="https://toolgpa.com/tools/upscale-media" target="_blank" rel="noopener">ToolGPA review of Upscale.media (third-party: 1x/2x/4x/8x; signed-in users may upload up to 20000x20000 at 1x; video upscaling limited to one-minute mp4/mov/webm; batch and API; one-off packs from 60 credits at $7.99; no refunds, credits expire, overall 2.6/4)</a></li>
+    <li><a href="https://seektool.com/" target="_blank" rel="noopener">SeekTool AI image-enhancer traffic ranking (third-party estimate, October 2026: Upscale.media about 2.5M monthly visits, down 5.5%, behind Photoroom, Cutout Pro and Topaz Labs)</a></li>
+    <li><a href="https://www.producthunt.com/products/ai-image-upscaler-by-upscale-media" target="_blank" rel="noopener">Product Hunt, AI Image Upscaler by Upscale.media (used to cross-check product fields; blocked by Cloudflare this run, review capture empty, not used as evidence)</a></li>
+    <li><a href="https://www.g2.com/products/ai-image-upscaler-by-upscale-media/reviews" target="_blank" rel="noopener">G2, AI Image Upscaler by Upscale.media reviews (used to cross-check rating and reviews; capture failed and returned empty this run, not used as evidence)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

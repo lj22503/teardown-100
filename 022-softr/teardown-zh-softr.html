@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Softr — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-softr.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-softr.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-13</span>
+  <span class="dot"></span>
+  <span>产品：Softr · 面向运营团队的无代码业务应用与客户门户搭建平台</span>
+</div>
+
+<h1>Softr<span class="tag">把「请研发做一个客户门户 / 内部系统」拆成三样塞进浏览器：<br>连着你现有数据（Airtable、Sheets、Postgres、HubSpot…）的界面、按角色切的权限、和从一句提示词直接生成页面与数据库的 AI——它卖的不是无代码，是「运营自己就能交付一个能登录、能控权限的系统」。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">无代码 AI 业务应用搭建 · 客户端口与内部工具（no-code / client-portal）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官网首页口径：全球 100 万+ 运营与 IT 团队在用（1M+ operations and IT teams）；G2 页头 4.7/5、761 条评论，5 星 84%、4 星 14%（抓取页头分布）。【证据：C + C】</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">按「构建者 / 应用用户 / 记录 / 工作流动作 / AI 点数」五条线切档：Free $0（最多 3 名构建者、5 个应用用户、5K 条记录、500 次/月工作流动作、5 个 AI 点数）；Basic $25/月（年付 $19，$228/年）；Pro $119/月（年付 $99，$1,188/年）；Business $395/月（年付 $329，$3,948/年）；Enterprise 定制（SSO、SCIM、审计日志、SOC 2 访问报告、自定义配额）。年付比月付省约 17%–24%。【证据：C（定价页）；Free 档配额取自定价表整行，其余档按同表四列逐档放大（Basic 50K 记录 / 2.5K 动作 / 10 点数，Pro 500K / 10K / 50，Business 1M / 25K / 100），构建者与应用用户数行内错位不可靠，故不写】</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成熟期、平台型：客户端口 / 内部工具 / 工作流 / AI agents 四条线，加 Softr Databases 自有库、近 20 类数据源连接器、以及 App MCP Server（让终端用户用自己的 AI 助手操作应用）；订阅四档（Free / Basic / Pro / Business）+ Enterprise，年付约为月付的 8 折。官网本轮未披露融资、估值与 ARR。【证据：C；未公开项不补】</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 竞品地图：它抢的是谁的活，谁又把它挤掉了</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座：撑住「任何人都能用」的是什么</a></li>
+    <li><a href="#s18">18. 18 可迁移机会：从它身上能拿走什么</a></li>
+    <li><a href="#s19">19. 19 流量与变现：钱从哪个口子进来</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已知与推断的分界：定位语、100 万+ 团队口径、四档价格与配额、连接器清单、安全口径（SOC 2 / GDPR / 99.9% uptime / EU-US 托管）、MCP 与 App MCP Server 的权限行为、App History 的 10 动作快照与四类不可撤销操作、按角色预览、用户组机制，全部取自官网、定价页与官方文档（C）；用户原话全部来自本地抓取的 G2 评论页（4.7/5、761 条，含 1 星与 3 星），Product Hunt 本次抓取为空（total=null、latest=[]），未用作证据（B）。推断项：TTV、上手成本、惊喜度、摩擦四项为公开材料推断，未实测；竞品四维评分是主观判断；六维中第六维（竞品与替代）只有「比 Airtable Interfaces 快得多」一条间接原话，故全篇评 B+。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>它卖的不是「不用写代码」，是「不用等研发排期，也能上线一个有登录、有权限、有品牌的内部系统」。</h2>
+    <div class="sub">六维里最能打的是 ①③：接上现成数据、套模板、配好用户组，一个能登录的客户门户当天就能发出去，官方客户故事里 5 天搭完 1,500 人门户、每周省几百小时（官方口径，未独立核实）。② 开始漏：数据建模与权限矩阵必须你自己想清楚，官方文档自己都提醒「每个组都是一次发布前的测试用例」；样式精修要写自定义代码，可代码里没地方存密钥。④⑤ 是暗面：App History 只回滚构建动作，页面路径改名、用户增删明确不可撤销，而最贵的一次错发生在生产环境——G2 那条 1 星就是「关键时刻撑不住并发，团队还没兜住」。所以它不是「开发替代品」，是「运营交付系统的脚手架」：前者买自由，后者买按时上线。</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">★★★★☆ / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>它到底卖什么</strong> — 卖「一个能登录的业务系统，你自己就能搭」。四根柱子：① 连数据（Softr Databases 或现成的 Airtable / Sheets / Postgres / HubSpot / Salesforce）；② 按角色切权限（用户组 + 页面与记录级可见性，发布前可按角色预览）；③ 品牌化页面（logo、配色、字体、自定义域名）；④ 共享底座（数据、用户、权限、工作流一套打通，不用重造登录）。AI 从一句提示词生成页面、数据库结构、权限与工作流，落回 builder 里可改。【证据：C】</li>
+    <li><strong>它的钱从哪来</strong> — 不按「做几个应用」收，按「这条系统要跑多重」收：构建者数、应用用户数、记录数、工作流动作、AI 点数五条线同时卡。免费档给 5 个应用用户——够你自己试，不够给客户用；Basic 年付 $19 是个人生产力；Pro 年付 $99 起才给完整品牌与自定义角色权限；Business 年付 $329 起接多部门、多集成与复杂逻辑。真正的付费墙不是「能不能搭」，是「能不能对外交付」与「能装多少人和数据」。【证据：C（定价页）】</li>
+    <li><strong>它最贵的一次错</strong> — 不是搭歪一个页面（App History 每 10 个动作一个快照，能回滚），是生产环境上的那次崩：G2 那条 1 星写的是「无法承受数千并发访问，在我们最关键的时刻没能扛住，团队出面了但没把事情兜住」。第二贵的错更隐蔽——「停止推送那些不断弄坏或删掉原有可用功能的更新」。这两种错都不在你的配置里，在平台的节奏和容量里：你既不能回滚，也不能自己修。【证据：B（G2 原话）】</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">价值到达时间</div><div class="metric-value">未测</div><div class="metric-note">本期无一手实测（按 EVIDENCE.md 不等实测）。公开口径推断：注册 → 连一张 Airtable → 套模板 → 发布，半天内能给自己看；但「能给别人用」要等用户组配好，官方文档自己说组越多、发布前要测的用例越多，那一步常从半天拉成几天。</div></div>
+  <div class="metric-card"><div class="metric-label">核心循环频次</div><div class="metric-value">终端用户按业务 / 搭建者随需求</div><div class="metric-note">它不靠「想搭系统」召回，靠业务里随时冒出来的「谁能看这个」召回。搭建者在需求期一周多次，稳定期一月几次。</div></div>
+  <div class="metric-card"><div class="metric-label">护城河评分</div><div class="metric-value">6 / 10</div><div class="metric-note">护城河是「权限矩阵 + 近 20 类连接器 + 可发布界面 + SOC 2/SSO 合规」这套工程累加，单点都能抄，组合要时间；但 AI 生成整站正在把界面层商品化，它自己的 AI 也靠 MCP 挂在别人的入口里。【推断】</div></div>
+</div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Softr 把「内部系统 / 客户门户」拆成界面 + 数据 + 权限三件可配置的零件，让人不写代码也能交付一个能登录、能按角色放权限、能上线的东西。</div>
+      <h4>核心用户承诺</h4>
+      <p>官网原话：Build what runs your business——AI agents、客户端口、内部工具与工作流，围绕你的流程搭；并写明 Security and access control built in。【证据：C】</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>它站的位置不是「开发工具」，也不是「AI 生成器」，而是「运营交付系统的脚手架」这一格：不追求任意自由，追求按时上线且权限正确。这一格的护城河不是最强的功能，而是最不容易出事的结构——组、块、预览、快照、合规。也正因为它把「不出事」当卖点，任何一次更新破坏线上功能，都是对它立身之本的直接打击。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>「终端用户按业务 / 搭建者随需求」的使用频次是按场景与评论描述推的，没有官方使用数据支撑。【D】</li>
+        <li>「100 万+ 团队」按累计口径理解，若为月活，则实际规模与留存结论需上修。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="（本期未内置截图：Product Hunt 评论页抓取为空、官网与定价页为文本采集，未取到可直引的页面原图）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：Product Hunt 评论页抓取为空、官网与定价页为文本采集，未取到可直引的页面原图）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 02</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 03</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 04</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 05</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 06</span>（本期未内置截图：同上）</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>运营与业务团队（没有研发排期）</strong> — 官网 use case 直接列 Portals、CRM、库存管理、公司内网、看板与报表、ERP、知识管理——全是运营自己要的活，过去要提给 IT。G2 原话：Softr + Airtable 能把一个本该写代码的高级产品做得快得多。【证据：C + B】</li>
+        <li><strong>要给客户开账号的服务型公司</strong> — 客户门户是最典型的场景：每个客户只看自己的项目、请求、发票。官方客户故事里，一个俱乐部用 6 条工作流服务 570+ 船主、23 名内部用户。【证据：C】</li>
+        <li><strong>有 IT 合规要求的组织</strong> — Enterprise 卖的是 SSO、SCIM、审计日志、SOC 2 访问报告、EU/US 数据驻留；首页挂 SOC 2 与 GDPR Ready，是把「运营自建」卖给 IT 的通行证。【证据：C】</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 客户数过了手工维护的临界点（第 30 个客户、第 5 张共享表），或者某张 Excel 已经三个人同时在改。【证据：D】</p>
+      <p><strong>使用频次：</strong> 搭建期一周多次，上线后按业务节奏被使用。【证据：D】</p>
+      <p><strong>使用场景：</strong> 搭建在浏览器里的 builder；终端用户从网页或自定义域名登录，也可以用 App MCP Server 让自己的 AI 助手代操作应用。【证据：C】</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">在没人给你排期的情况下，把一张表格 / 一个流程变成别人能登录、能看、能提交的系统。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">别再被人问「这个系统什么时候能上」，也别在 Excel 的第 8 个版本之间来回找。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">让客户觉得「这家公司是有系统的」，让老板觉得「这事我们自己能搞定」。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">有人要查看 / 提交 / 审批</div>
+      <div class="why">循环起点不是「我想搭个系统」，是「客户来问进度」「仓库要报库存」「新员工要入职」。有人要看或要填，才有一次系统往返。【证据：D】</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">登录 → 看自己那份 → 提交或改</div>
+      <div class="why">用户组决定看到哪些页面与记录，magic link 或邮箱密码登录；表单提交、状态更新、审批都在同一套块里完成。【证据：C + B（一位用户明确说，采用 Softr 的首要原因就是它的用户访问管理与 magic link）】</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">一眼只看到属于我的那份</div>
+      <div class="why">对终端用户，回报是「不用再发邮件问」；对搭建者，回报是「这东西是我自己上线的」——后者才是这个品类真正的成瘾点。【证据：D】</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">下一个需求在同一个底座上加</div>
+      <div class="why">新需求不用新开系统：加一个页面、加一个用户组、加一条工作流。用得越久，数据、用户、权限、工作流越集中，搬走越疼。【证据：D】</div>
+    </div>
+  </div>
+  <div class="loop-note">"它教的不是编程，是「把权限和数据结构想清楚」——一旦你按角色 + 表结构思考业务，回到共享文件夹传 Excel 就回不去了。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>场景页与对比页 SEO（client portal、internal tool，以及 vs Airtable / Glide / Retool / Noloco / Bubble / Lovable 一串决策页）+ 集成生态互相导流（Airtable、Sheets、Notion、HubSpot 的用户缺前端）+ 第三方口碑（G2 761 条、4.7 分）+ 把 MCP 服务器挂进 Claude / ChatGPT / Codex / Cursor 的连接器目录，等于把「在 AI 里一句话建应用」变成新入口。【证据：C】</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>接上自己那张 Airtable，点发布，用手机打开域名、登录、看到只属于自己的一条记录。那一刻它不是「搭站工具」，是「我也有系统了」。【证据：D + C（连接器与预览为官方能力）】</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>数据与用户在这里：客户账号、历史记录、权限组一旦落地，搬走等于重做一次系统。</li>
+        <li>权限矩阵是沉没成本：组越多、条件越细，越没人愿意在新平台重配一遍。</li>
+        <li>工作流嵌进日常：审批、通知、定时任务跑起来之后，停掉就等于业务停摆。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>弱病毒：应用本身对外可见（客户会看到你的域名与品牌），但没有强制标识或邀请裂变；真正的传播是客户那句「你们这系统谁做的」。【证据：D】</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Builder（构建端）</span><div class="desc">左侧页面树 + 中间画布 + 右侧块与设置，数据源、用户组、工作流、域名都在同一层设置里。它是「搭」的地方，也是复杂度集中的地方。【证据：C + B（界面不够友好、样式编辑繁琐的原话）】</div></div>
+    <div class="surface"><span class="name">页面与块（Blocks）</span><div class="desc">页面由块拼成：列表/网格/表格读记录，表单建记录，详情/个人资料块改记录，图表做看板。块还决定「AI 能碰到什么」——没有指向某张表的块，AI 就摸不到那张表。【证据：C】</div></div>
+    <div class="surface"><span class="name">用户与用户组</span><div class="desc">默认两组：访客与已登录；自定义组按手动或条件（数据字段命中即入组）加人。页面、记录、按钮、菜单全部跟着组走，配一次管一批人。【证据：C】</div></div>
+    <div class="surface"><span class="name">数据层（Softr Databases / 外部源）</span><div class="desc">自有库可直接建表；外部源接 Airtable、Google Sheets、Notion、HubSpot、Salesforce、monday.com、ClickUp、Excel、Supabase、Xano、SmartSuite、Coda、PostgreSQL、MySQL、SQL Server、Snowflake、BigQuery、MariaDB 等，另加任意 REST API。数据在哪，决定你能不能改结构。【证据：C】</div></div>
+    <div class="surface"><span class="name">工作流（Workflows）</span><div class="desc">触发器 + 动作，把审批、通知、同步串起来；MCP 可以「把整条流程描述成一段话，让 AI 组装并试跑，跑通再启用」。【证据：C】</div></div>
+    <div class="surface"><span class="name">发布与 App MCP Server</span><div class="desc">发布前后可按角色或具体用户预览权限；开启 App as MCP 后，应用对外有一个 MCP 地址，用户用自己的 AI 助手登录，就能读写自己被允许的那一小块。【证据：C】</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">app（一个应用 / 门户）</span>
+    <span class="entity">page 与 block（页面与块）</span>
+    <span class="entity">user group（用户组，手动或条件）</span>
+    <span class="entity">table 与 record（表与记录，自有库或外部源）</span>
+    <span class="entity">workflow（工作流：触发器 + 动作）</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>三层：数据层（表与记录）→ 权限层（用户组把人和页面/记录对上）→ 界面层（块把数据摆成能看能填的样子）。和「文档树」或「自由画布」不同，它的结构本质是一张矩阵：先想清楚谁是谁、谁能看什么，界面只是这张矩阵的渲染。所以它的学习曲线不在操作，在数据建模与权限设计——这也是好评与差评里被反复提到的同一件事。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>日常动线是：设置里接数据 → 用户里建组 → 页面里加块并绑定数据 → 每块可见性绑组 → 按角色预览 → 发布。重度用户会在样式上撞墙：连水平内边距都要写自定义代码，而代码里没地方放密钥（G2 3 星原话）。【证据：C + B】</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">让不懂代码的人交付一个「权限正确」的系统，而不是一个「看起来能用」的页面——它的全部克制（块、组、预览）都指向这一点。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">权限是一等公民</span><div class="body">页面、记录、按钮、菜单四层都跟用户组走，条件组可以按数据字段自动进人。这不是「加个登录」，是把「谁能看什么」当成产品的第一结构。【证据：C】</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">拿现成数据当后端</span><div class="body">不逼你迁数据：Airtable、Sheets、Postgres、HubSpot 直接当后端，Softr 只做界面与权限，Softr Databases 补「还没有库」的情况。把第一天的迁移成本降到零，是这个品类最有效的破冰。【证据：C】</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">发布前按角色预览</span><div class="body">官方把「以某个角色或某个用户身份预览」写进主流程——权限这种最容易错的东西，给你一个不用真开账号就能验证的办法。同类产品多数是「配完就发」，它多这一道闸。【证据：C】</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">块即能力边界</span><div class="body">块不只是 UI：列表块决定能读，表单块决定能建，删除动作决定能删。App MCP Server 里「AI 能做什么」也由块决定——没有块指向的表，AI 摸不到。把可能性收敛成可枚举的块，是无代码产品能保证「不出大事」的办法。【证据：C】</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">AI 落在 builder 内，不另起一层</span><div class="body">从提示词生成的页面、库结构、权限与流程，全部落回 builder 里可改，官方明确「没有单独一层 AI 保存你的副本」；MCP 按你授权的范围执行，第一次删除仍含数据的库表会被直接拒绝。AI 被放进权限体系里，而不是绕过它。【证据：C】</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:68%"></div></div><span class="val">首次价值</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:55%"></div></div><span class="val">上手成本 中</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:68%"></div></div><span class="val">惊喜度 中高</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:58%"></div></div><span class="val">信任度 中</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:60%"></div></div><span class="val">摩擦 中高</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>接上自己那张表，半小时就有一个能登录的门户。</li>
+        <li>按角色预览——不用真开账号就知道客户会看到什么。</li>
+        <li>客户用自己的 AI 助手就能改状态、提记录，根本不打开应用。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>样式精修撞墙：水平内边距都改不了，只能写自定义代码，而代码里没地方存密钥。</li>
+        <li>更新会把原来能用的功能改坏，而且不提前通知。</li>
+        <li>复杂动态逻辑要绕：未登录状态下的过滤、表单提交后按输入跳转，都做不干净。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>按使用规模五线切档的订阅 + 企业版</h5><p>Free / Basic $25（年付 $19，$228/年）/ Pro $119（年付 $99，$1,188/年）/ Business $395（年付 $329，$3,948/年）/ Enterprise 定制；构建者、应用用户、记录、工作流动作、AI 点数同时卡档；MCP 与 App MCP Server 全档免费且不消耗 AI 点数。【证据：C】</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费是样品，Basic 是个人生产力，Pro 才是能对外的东西</h5><p>免费：最多 3 名构建者、5 个应用用户、5K 记录、500 次/月工作流动作、5 个 AI 点数；Basic 年付 $19，官方定位「2–3 人用的轻内部工具」；Pro 年付 $99 起给完整品牌与自定义角色权限，官方原话是「如果你的应用要完全品牌化、要有基于角色的自定义权限，从这里开始」。【证据：C】</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>收钱的口子在「给别人用」这一步</h5><p>自己搭自己看几乎不花钱；一旦要给客户开账号，应用用户数、完整品牌与自定义角色权限（Pro 起）、记录量就逐档打开。Business 再卖「多部门 + 多集成 + 复杂权限」，Enterprise 卖 SSO / SCIM / 审计日志 / 数据驻留。【证据：C】</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>基本对齐，但张力在「谁付钱」</h5><p>基本对齐：定价页每档的描述与产品里的卡点一一对应——Free 是探索（5 个应用用户）、Basic 是「2–3 人用的轻内部工具」、Pro 是「要完全品牌化 + 自定义角色权限就从这里开始」、Business 是「多部门、多集成、复杂逻辑与权限」。张力在另一处：它对外讲「不用工程师」，实际最花时间的是数据建模与权限矩阵，这两件事恰好是工程师的活；所以它真正省下的不是技术，是排期与预算审批。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">以下四维评分是我的主观判断（【推断】），依据各家官网定位、定价页与用户评论，不是测量值。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Softr</th>
+          <th>Airtable Interfaces</th>
+          <th>Glide</th>
+          <th>Bubble</th>
+          <th>Lovable / Bolt（AI 生成整站）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>接现成数据</th><td class="own">强</td><td>最强（原生就是数据）</td><td>强</td><td>弱（要自己建库）</td><td>中</td></tr>
+        <tr><th>权限与合规深度</th><td class="own">强</td><td>中</td><td>中偏高</td><td>中</td><td>弱</td></tr>
+        <tr><th>界面自由度</th><td class="own">中偏弱</td><td>中</td><td>中</td><td>强</td><td>强</td></tr>
+        <tr><th>价格入口</th><td class="own">$0 起，对外交付从 Pro 起</td><td>已含在 Airtable 订阅里</td><td>免费档可用</td><td>免费档偏紧</td><td>低（按生成量）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> Softr 赢在「权限 + 连接器 + 可发布的界面」三件同时具备：近 20 类数据源直接当后端、用户组细到页面与记录、发布前可按角色预览。Bubble 更自由但门槛高，Airtable Interfaces 更原生但自由度低，AI 生成整站更快但不管权限。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> Airtable Interfaces 吃「数据已经在 Airtable、界面要求不高」的人（订阅里已含，等于零决策成本，还有用户说 Softr 比它快得多）；Glide 吃移动端与快速出活；Bubble 吃要复杂逻辑与像素级控制；Lovable / Bolt 与 Claude / ChatGPT 从上游截「我就要一个能跑的界面」——它们越快，Softr 的「搭」这一层就越薄。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>场景与对比页 SEO：client portal / internal tool 与一串 vs Airtable、vs Glide、vs Retool、vs Noloco、vs Bubble、vs Lovable 的决策页。【证据：C】</li>
+        <li>集成生态导流：Airtable、Sheets、Notion、HubSpot 的用户缺前端，官方在集成页与帮助文档里互链。【证据：C】</li>
+        <li>AI 工具目录：MCP 服务器进 Claude / ChatGPT / Codex / Cursor 的连接器目录，把「一句话建应用」变成获客入口，全档免费、不耗 AI 点数。【证据：C】</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>场景页与对比页 SEO → 免费注册</strong> — 「client portal」「internal tool」这类词意图极强，配一堆 vs 页把决策流量接住；免费档给 5 个应用用户，正好够一个人验证完一个想法。【证据：C】</li>
+        <li><strong>集成生态 + MCP 目录 → 新入口</strong> — Airtable / Sheets / HubSpot 的用户缺前端，Softr 补位；并把 MCP 服务器挂进 Claude、ChatGPT、Codex、Cursor 的连接器目录，用户在 AI 里一句话就能建库建应用，落地仍在 Softr 的权限里，且全档免费、不消耗 AI 点数。【证据：C】</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>往「权限与审计」深挖：把用户组升级成策略中心（谁在什么时候看了哪条记录），从搭建工具变成合规系统。</li><li>往「业务流程」横向走：工作流 + AI agents 接管重复动作，从做界面扩张到替人做事。</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>垂直做客户门户：按行业给现成模板与权限范式（代理、诊所、俱乐部、SaaS 客服）。</li><li>垂直做受监管行业：金融、医疗、教育的数据驻留与留痕，卖的是过审，不是搭得快。</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>把 App MCP Server 做成「应用的 AI 接口标准」：每个应用天然对任何 AI 助手可读写，且按人授权。</li><li>把连接器市场做成生态：让第三方在它的数据与权限底座上卖行业组件与工作流。</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **原生**。拔电测试：拿走 AI，产品消失 → AI 原生。（依据：品类规则（AI 品类））</p>
+  <p class="section-intro"><strong>证据等级 B+</strong> · 六维证据分布：① 定位与用户 有官网口径（1M+ 团队、四档定价定位）+ G2 4.7/761 + 多条用户原话；② 需求与 JTBD 有官方 use case 列表 + 用户原话（采用原因=用户访问管理与 magic link、动态能力不足）；③ 体验与结构 有 G2 逐字原话（界面简陋、样式编辑繁琐、DOM 自定义难、无密钥存放、动态逻辑绕行、配置重复）三条以上；④ 增长与变现 有官方定价页全档配额、场景/对比页、MCP 博客与连接器说明；⑤ 留存与护城河 有用户原话（数据落在 Sheets 需绕 Make 灌、依赖 Airtable 结构）+ 官方 App History 快照机制；⑥ 竞品与替代 只有间接证据：G2 一条「比 Airtable Interfaces 快得多」，加上官方 vs 页与第三方测评，缺「实际从竞品迁走」的一手原话。无实测（未跑产品，TTV/上手成本/惊喜度/摩擦均为公开材料推断）；Product Hunt 评论本次抓取为空（total=null、latest=[]），故 B 级证据主要来自 G2。综合判 B+ 而非 A：六维中五维有 B 或 C，第六维仅间接证据。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>替掉的是「内部系统 / 客户门户从提出到上线」这一段。原来两条路：提给 IT 排期（等预算、等档期），或自己上 Bubble / 写代码（要会建库、要会写逻辑）。现在：连一张已有的 Airtable 或 Postgres，套模板，配用户组，按角色预览，发布。官网把这条链拆成五件并写明可直接看：接数据（近 20 类源 + REST API）、按角色切权限、品牌化、工作流、AI 生成（C）。代价同样明确：数据建模与权限矩阵是用户自己的活，官方文档承认组越多、发布前要测的用例越多（C），G2 上「界面简陋、样式编辑繁琐、配置重复」的原话成串（B）。判断：它把「等排期」换成了「自己负责正确性」，这笔交易对运营成立，对追求像素级控制的团队不成立。【C + B】</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>需求侧最硬的一句话来自用户自己：选它的首要原因是用户访问管理与 magic link（B）。这说明它卖中的不是「搭页面」，是「谁能看什么」——企业里最贵、最容易出事的那件事。JTBD 可拆三层：功能上把表格变成能登录能提交的系统；情绪上不再被人追问「什么时候能上」；社交上让客户觉得这家公司有系统（D）。触发时刻很具体：客户数过了手工维护的临界点，或同一张表格三个人同时改（D）。反面证据也在：一旦要「未登录按匿名码过滤」「表单提交后按输入跳转」，限制立刻显形，用户只能绕（B）。所以需求真实，但需求的天花板是「中等复杂度」。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>结构是矩阵而非文档树：数据层（表与记录）→ 权限层（用户组 × 页面 × 记录 × 按钮 × 菜单）→ 渲染层（块拼页面）。这个结构让它能把「同一份数据，不同人看到不同部分」做成一等公民——发布前可按角色或具体用户预览，是同类里少见的闸门（C）。代价全在细节里：G2 3 星原话称 UI 选项极其简陋、连水平内边距都改不了，精修要写自定义代码、操作 DOM 很难、且「没有地方存自定义代码的密钥」，于是卡在「只用基本组件」与「安全上瞎搞」之间（B）；另一位用户说同一条记录能从多处 add/edit，导致同样的配置要重复配几遍（B）。体验真相：骨架清楚，肉难长。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>增长靠三台泵：场景与对比页 SEO（client portal、internal tool、vs Airtable / Glide / Retool / Noloco / Bubble / Lovable）、集成生态导流（Airtable / Sheets / Notion / HubSpot 用户缺前端）、AI 工具目录（MCP 挂进 Claude / ChatGPT / Codex / Cursor，全档免费不耗 AI 点数）（C）。变现是把「规模税」拆成五条线同时卡：构建者、应用用户、记录、工作流动作、AI 点数（C）。转化设计很克制：免费 5 个应用用户，够自己验证、不够给客户；Basic 年付 $19 是个人生产力；Pro 年付 $99 起才给完整品牌与自定义角色权限；Business 年付 $329 起接多部门与复杂逻辑；Enterprise 卖 SSO / SCIM / 审计日志 / 数据驻留（C）。我的判断：这套定价不惩罚「多搭」，惩罚「给出去」，因此增长必须来自真实终端用户数而非应用数。【C + 推断】</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>留存三条都成立：数据与用户在这里（客户账号、历史记录）、权限矩阵是沉没成本（组越多越不愿重配）、工作流嵌进日常（审批通知一停业务就停）（D）。护城河是工程组合而非单点：权限体系 + 近 20 类连接器 + 可发布界面 + SOC 2 / SSO / 数据驻留（C）。但两侧同时泄压：上游 AI 把「生成界面」商品化，它自己还要靠 MCP 挂在别人入口里获客（C）；下游用户把动态内容绕去 Sheets 加 Make 灌进来，说明它在复杂逻辑上留了缺口（B）。所以护城河 6/10：组合够厚，单点不硬，且越来越多价值被托在别人的数据源与别人的模型上。【推断】</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>替代品四类：数据表格阵营（Airtable Interfaces、Glide）——数据本来就在，界面直接长在上面，订阅里已含或免费可试，一位用户明确说它加载数据比 Airtable Interfaces 快得多（B）；无代码应用阵营（Bubble、Retool、Noloco）——更自由或更面向工程团队，Noloco 正面撞客户门户；AI 生成整站阵营（Lovable、Bolt、Claude、ChatGPT）——最快，但不管权限、登录与审计（C）；传统路径（外包、买 SaaS、等排期）——可控但慢且贵。官方自己出了一串 vs 页（C），说明这些对手是真实流量争夺者。缺口在证据：没有「实际从某竞品迁走」的一手原话，故第六维只有间接证据，这也是全篇评级停在 B+ 而不是 A 的原因。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">以下四组指标是我的判断，不是披露值。【推断】</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>每周被真实终端用户（非搭建者）登录并完成一次业务动作的应用数</h5>
+      <p>价值只发生在「别人在你的系统里做成了事」那一刻；数建了多少应用，会把一堆没人登录的空壳算成成功。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>用户组数与应用用户数之比</h5>
+      <p>组多而人少，说明权限在过度设计；组少而人多，说明权限不是太松就是靠人工兜。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>外部数据源占比</h5>
+      <p>外部源占比越高，越说明它是别人现有系统的前端，而非新系统——迁移成本低、上手快，但留存吊在别人的集成上。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>「按角色预览」到「第一次发布」的转化</h5>
+      <p>预览用得越多，说明搭建者真在管权限；这个动作比应用总数更能预测它会不会上线。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>平台变更导致的线上功能回归数</h5>
+      <p>它最贵的错是更新把用户线上的东西改坏；这条烂掉，就没人敢把关键流程放上来。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>发布后 7 天内由权限配置错误造成的越权访问</h5>
+      <p>官方给了预览，但没人统计「预览没覆盖到的组」；越权不出声，直到客户看见别人的数据。这是这个品类最该被计量、也最难计量的一项。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">更新会破坏既有功能</span><span class="sev">高</span></div>
+      <div class="body">原话：「停止推送那些不断弄坏或删掉原有可用功能的更新」；另一位写「2–3 周至少 8 个 bug」「发布很快，但带着 bug，还把别处的功能弄坏」。对自建系统的人，平台改一次就等于你线上改一次，而你没法回滚。【证据：B】</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">样式与自定义代码的两难</span><span class="sev">高 · High</span></div>
+      <div class="body">原话：UI 选项极其简陋，连水平内边距都改不了；要精修就得写自定义代码，操作 DOM 很难，而且「没有地方存自定义代码的密钥」——于是卡在「只用基本组件」与「安全上瞎搞」之间。这是它最诚实的短板：给你 80%，剩下 20% 要你用不安全的办法补。【证据：B】</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">复杂动态逻辑做不干净</span><span class="sev">中</span></div>
+      <div class="body">原话：一旦要建更动态的东西（未登录、按匿名码过滤的仪表盘），限制立刻明显——表单提交后无法按输入跳转、条件可见性不灵活、未登录状态下过滤动态内容受限，绕法笨重且难维护；动态组件还得绕去 Google Sheets 灌数据。【证据：B】</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">容量与关键时刻的支持</span><span class="sev">中 · Medium</span></div>
+      <div class="body">原话（1 星）：无法承受数千并发访问，在我们最关键的时刻没能扛住打过去的流量，团队有回应但没把事情兜住。对「把客户放到你的门户上」的人，这条比任何功能缺陷都重——它决定这套东西能不能放在关键路径上。【证据：B】</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四条风险按「可能性 × 严重度」排，评级是我的判断。【推断】</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>平台更新破坏线上功能</strong></td><td>产品</td><td class="sev-sev-high">高</td><td>高</td><td>G2 原话：「停止推送那些不断弄坏或删掉原有可用功能的更新」；另一位写「2–3 周至少 8 个 bug」「发布很快，但带着 bug，还把别处的功能弄坏」。自建系统的人无法回滚也无法自修，这不是功能缺陷，是可控性缺陷。【B】</td></tr>
+      <tr><td><strong>容量与关键时刻的可靠性</strong></td><td>技术</td><td class="sev-sev-high">高</td><td>中</td><td>1 星原话：无法承受数千并发访问、在最关键时刻没能扛住流量、团队有回应但没把事情兜住。这条把它锁在「不致命的内部工具」，而客户门户正是它最想卖的场景。【B】</td></tr>
+      <tr><td><strong>上游 AI 把「搭」这一层吃平</strong></td><td>市场</td><td class="sev-sev-mid">中</td><td>高</td><td>Claude、ChatGPT、Lovable 已能一句提示词生成可跑界面，而它自己把 MCP 挂进这些入口——短期获客、长期把创建动作交给别人。剩下的权限与数据恰好是用户看不见的部分，价值感最弱。【C + D】</td></tr>
+      <tr><td><strong>复杂度反噬目标用户</strong></td><td>产品</td><td class="sev-sev-mid">中</td><td>中</td><td>它承诺给不懂代码的运营，真正花时间的是数据建模与权限矩阵；用户还抱怨配置重复、学习曲线陡、培训材料稀疏。复杂度一旦超过运营耐心，用户退回共享表格或更笨更省心的工具。【B + D】</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>把「发布前权限体检」做成产品</h5>
+      <div class="desc">自动枚举所有用户组 × 所有页面 × 所有记录规则，生成「谁会看到什么」的矩阵与差异报告，发布前一键出。为什么：官方文档自己承认「每个组都是一次发布前的测试用例」，组是组合爆炸；越权是这个品类最贵的错，却没人给它做工具。【判断】</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>把「平台变更的影响面」提前告知</h5>
+      <div class="desc">任何一次块或组件更新，标注「影响哪些块类型、哪些应用」，并给「旧块继续可用」的保留期。为什么：最伤人的差评不是功能少，是「更新把原来能用的弄坏了」；把变更做成可预期的，等于把最大的口碑负债转成信任资产。【判断】</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>把 AI 从「生成」挪到「守门」</h5>
+      <div class="desc">让 AI 在发布前跑一遍：这个组能不能看到别人的记录、这条工作流会不会重复触发、这个表单缺哪个必填。为什么：生成已经商品化（Claude、Lovable 都会），而「生成错了也不出事」还没人做——这才是它权限底座能变现的地方。【判断】</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>从「无代码搭界面」变成「业务系统的权限与数据底座」</h5>
+      <div class="desc">对外承诺：任何人在 Softr 上搭的系统，权限可验证、变更可追溯、AI 只能在授权范围内动手。这句话一旦真做到，它卖的不是构建席位，是「让运营自建、让 IT 放心」这件事本身。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>让系统自己长出权限</h5>
+      <div class="desc">把「谁该看什么」从配置变成推断：从组织架构、历史访问、数据关系里自动生成权限策略，人只做例外审批。这样「搭系统」最后一个专业门槛（权限设计）也消失，品类价值锚点从「搭得快」挪到「管得住」。【判断】</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>最省排期 + 权限体系最完整（组 / 记录 / 按钮 / 菜单 / 发布前按角色预览）+ 连接器最广（近 20 类数据源）+ 合规通行证最实（SOC 2、GDPR Ready、SSO / SCIM / 审计日志）。对没有研发排期的运营团队，它是「当天就能给客户开账号」的那一档。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>样式与精修天花板明显，自定义代码没地方放密钥；动态逻辑要绕 Sheets 与 Make；平台更新会破坏线上功能且用户无法自修；关键时刻的并发能力被 1 星原话直接质疑。它的上限是「中等复杂度的内部系统与客户门户」，不是关键业务系统。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>值不值看场景：给客户开账号、给内部跑流程，Pro 年付 $99/月起买到的是「不等研发」与「权限正确」；只给自己看一张表，Airtable Interfaces 已经够，不必多买一层。护城河 6/10——组合够厚、单点不硬，且越来越依赖别人的数据源与别人的模型入口。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 竞品地图：它抢的是谁的活，谁又把它挤掉了</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>它抢的不是「开发者的活」，是「IT 排期表上的那一格」。一句话：<strong>它卖的是按时上线，不是技术自由。</strong></p><ul><li><strong>数据表格阵营</strong>：Airtable Interfaces、Glide——数据本来就在，界面直接长在上面，订阅里已含或免费就能试，决策成本接近零；但界面自由度与权限深度浅一层。</li><li><strong>无代码应用阵营</strong>：Bubble、Retool、Noloco——Bubble 更自由但要自己建库，Retool 面向懂 SQL 的工程团队，Noloco 与它正面撞客户门户。</li><li><strong>AI 生成整站阵营</strong>：Lovable、Bolt、Claude、ChatGPT——从上游直接截走「我就要一个能跑的界面」，最快，但不管权限、不管登录、不管审计。</li><li><strong>传统路径</strong>：外包、买现成 SaaS、找研发排期——赢在可控，输在慢与贵。</li></ul><p><strong>它的位置</strong>：三件事同时具备才站得住——接现成数据、按角色切权限、对外可发布的界面；其中「权限 + 合规（SOC 2 / SSO / 数据驻留）」是它最难被 AI 生成替代的一块。【判断】</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座：撑住「任何人都能用」的是什么</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>三层：<strong>数据层 / 权限层 / 渲染层</strong>，加一条把 AI 关进权限的通道。</p><ul><li><strong>数据层</strong>：Softr Databases 自有表，或外部源（Airtable、Sheets、Notion、HubSpot、Salesforce、monday、ClickUp、Excel、Supabase、Xano、SmartSuite、Coda、PostgreSQL、MySQL、SQL Server、Snowflake、BigQuery、MariaDB）+ 任意 REST API。</li><li><strong>权限层</strong>：用户组（手动 / 条件）× 页面 × 记录 × 按钮 × 菜单，发布前可按角色或具体用户预览。</li><li><strong>渲染层</strong>：块（列表、网格、表格、表单、详情、图表）拼页面，块即能力边界——没有块指向的表，AI 也摸不到。</li><li><strong>AI 通道</strong>：MCP 连接 <code>https://mcp.softr.io/mcp</code>，可设 scope 与 View only / 完整编辑；App MCP Server 让终端用户用自己的 AI 助手登录应用，能碰到什么由应用里的块决定。</li><li><strong>运维面</strong>：App History 每 10 个动作一个快照、可恢复；但页面名与路径、应用名、域名设置、用户增删改不在其内，不可撤销——这条决定了「回滚」只覆盖构建动作，不覆盖配置与权限。</li></ul><p><strong>它的技术选择暴露了定位</strong>：不用自己做数据库、不用自己做模型，把力气全压在权限与连接器上——这是「交付型」产品的正确姿势，也意味着它的上限被别人（数据源与模型）托着。【判断】</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移机会：从它身上能拿走什么</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <ul><li><strong>「拿现成数据当后端」是最便宜的破冰</strong>：不要求迁移，直接接用户已有的表；第一天成本为零，才有第二天的留存。任何工具型产品都该问：能不能先寄生在用户已有的数据上。</li><li><strong>把最容易错的一步做成一键预览</strong>：权限是这个品类最贵的错，官方给「按角色预览」；同理，任何配置型产品都该给「以目标对象视角看一眼」。</li><li><strong>能力上限用可枚举的块表达</strong>：不是给你任意自由，而是给你一组能保证不出事的零件——自由换安全，是这个品类能卖给非专业用户的唯一交易。</li><li><strong>AI 要关进权限，不要另起一层</strong>：生成结果落回可编辑的实体、按授权执行、危险动作直接拒绝（第一次删仍有数据的库表被挡），比「AI 很聪明」更能换来信任。</li><li><strong>风险清单</strong>：① 靠别人的入口获客（MCP 挂 Claude / ChatGPT），入口一变就断；② 复杂度反噬目标用户（数据建模 + 权限矩阵），运营的耐心是硬上限；③ 平台更新破坏既有功能，用户无法自修，口碑负债会累积。</li></ul><p><strong>一句话可迁移</strong>：把「专业活」拆成「可枚举的零件 + 一步验证 + 一句生成」，卖交付确定性，不卖自由。【判断】</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现：钱从哪个口子进来</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p><strong>流量三口</strong>：场景与对比页 SEO（client portal、internal tool、vs Airtable / Glide / Retool / Noloco / Bubble / Lovable）→ 免费注册；集成生态导流（Airtable、Sheets、Notion、HubSpot 用户缺前端）；AI 工具目录（MCP 进 Claude / ChatGPT / Codex / Cursor 连接器，全档免费、不耗 AI 点数）。</p><p><strong>变现五档五线</strong>：构建者 / 应用用户 / 记录 / 工作流动作 / AI 点数同时卡；Free $0 → Basic $25（年付 $19）→ Pro $119（年付 $99）→ Business $395（年付 $329）→ Enterprise 定制（SSO、SCIM、审计日志、SOC 2 访问报告、数据驻留）。</p><p><strong>转化机制</strong>：免费给 5 个应用用户——够自己试，不够给客户；想对外交付就撞 Pro 的品牌与自定义角色权限，想规模化就撞 Business 的记录与多部门。</p><p><strong>这条曲线的真相</strong>：它收的是「规模税」不是「创作税」——搭多少应用几乎不影响价格，装多少人和数据才影响。对用户是好消息（敢多做几个应用），对它是硬约束（增长必须来自真实用户数，不是应用数）。【判断】</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.softr.io/" target="_blank" rel="noopener">Softr 官网首页（Build what runs your business：AI agents / 客户端口 / 内部工具 / 工作流、安全与访问控制内建、GDPR Ready、SOC 2、99.9% Uptime、100 万+ 运营与 IT 团队口径、连接器清单、按角色预览）</a></li>
+    <li><a href="https://www.softr.io/pricing" target="_blank" rel="noopener">Softr 定价页（Free / Basic / Pro / Business / Enterprise 四档，月付与年付价格、构建者与应用用户、记录、工作流动作、AI 点数配额、各档定位说明）</a></li>
+    <li><a href="https://docs.softr.io/" target="_blank" rel="noopener">Softr 官方文档首页（文档支持 MCP / HTTP API / .md 读取，给出 llms.txt 与全文索引）</a></li>
+    <li><a href="https://docs.softr.io/apps/user-groups" target="_blank" rel="noopener">Softr 官方文档·用户组（按角色建组、手动组与条件组、页面/记录/按钮/菜单跟随用户组、默认访客与已登录两组）</a></li>
+    <li><a href="https://softr.gitbook.io/softr-documentation/studio/application-settings/app-history" target="_blank" rel="noopener">Softr 官方文档·App History（变更时间线、每 10 个动作自动快照与恢复、页面名与路径/应用名/域名设置/用户增删改不可撤销）</a></li>
+    <li><a href="https://www.softr.io/blog/softr-mcp" target="_blank" rel="noopener">Softr 官方博客·Introducing Softr MCP（在 Claude / ChatGPT / Codex / Cursor 内构建，Databases / App-building / Vibe code block / Workflows 四类 MCP，App MCP Server 让终端用户驱动应用，免费且不耗 AI 点数）</a></li>
+    <li><a href="https://www.g2.com/products/softr/reviews" target="_blank" rel="noopener">G2·Softr 评论页（4.7/5、761 条、5 星 84% / 4 星 14%，含 1 星并发故障与更新破坏功能的逐字评论）</a></li>
+    <li><a href="https://www.producthunt.com/products/softr" target="_blank" rel="noopener">Product Hunt·Softr（用于核对产品页与评论字段；本次评论抓取为空，total=null、latest=[]，未作为证据使用）</a></li>
+    <li><a href="https://docs.softr.io/mcp" target="_blank" rel="noopener">Softr 文档 MCP 端点（官方给 AI 客户端读取文档用的 MCP 入口）</a></li>
+    <li><a href="https://docs.softr.io/llms.txt" target="_blank" rel="noopener">Softr 文档 llms.txt（官方给大模型准备的文档导航）</a></li>
+    <li><a href="https://www.techsifted.com/" target="_blank" rel="noopener">TechSifted·Softr 测评（第三方测评：定位运营侧无代码、SOC 2 Type II / GDPR / SSO、各家年付价格、优缺点含数据建模与权限学习曲线）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

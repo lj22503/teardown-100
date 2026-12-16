@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · Spline — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-spline.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-spline.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-16</span>
+  <span class="dot"></span>
+  <span>Product: Spline</span>
+</div>
+
+<h1>Spline<span class="tag">It takes the 3D web motion job away from engineers: designers and agents work in one file, then ship to web, iOS and Android.</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">3D design & interactive publishing</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">Not disclosed (no user numbers on site or pricing page; not estimated here)</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Seat subscription: Free / Hobby $6 / Pro $12.50 / Max $30 per seat per month (annual) + credit top-ups + enterprise contract</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Mature tool plus an AI layer (the 3D editor predates the agents; MCP was bolted on later)</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. 16 Competitive map: whose job it takes, who squeezes it out</a></li>
+    <li><a href="#s17">17. 17 Competitive tech base: what holds up anyone can use it</a></li>
+    <li><a href="#s18">18. 18 Transferable opportunities: what to take from it</a></li>
+    <li><a href="#s19">19. 19 Traffic and monetisation: which door the money comes through</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Known with sources: all prices, tier differences, daily MCP caps, credit rules, the three rendering stacks, customer quotes and 8 PH reviews. Inferred and labelled: the north-star metric, input metrics, the watermark's conversion contribution, and the effectiveness of the retention mechanisms. Unknown, therefore omitted: user counts, ARR, retention rates, refund rates, generation success rate.
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>What it actually sells is one scene file that ships to web, iPhone and Android — not AI-generated 3D.</h2>
+    <div class="sub">The agent, the editor and the multi-platform runtimes live inside the same file: every change is written as an operation the team can see, undo, comment on, or take over. Resend's founding designer confirms the job it replaced — before Spline, they had to dedicate a developer to 3D integration. Generation quality is the weak end (one reviewer describes eyes that did not come out as spheres), but that translation step is not coming back.</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">— (not tested in this issue, no star rating) / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>It deletes the translation step between a designer's 3D idea and an engineer's three.js rebuild</strong> — In Spline's own customer stories, Resend says they previously needed a dedicated developer for 3D integration; KOJI says the floor dropped low enough that junior designers could integrate 3D into Webflow projects. Both are official claims, not my inference.</li>
+    <li><strong>The dirty work did not disappear — it moved to credit budgets, performance and asset prep</strong> — Cloud rendering runs on cloud GPUs, quoted in credits before the job starts with only the unused portion refunded; credits reset each cycle and never roll over; Free gets 20 MCP calls a day. It makes rendering cost explicit, so the user becomes the budget manager.</li>
+    <li><strong>The barrier is not the model — it is the in-house multi-platform runtime and export chain</strong> — WebGPU/WebGL on the web, Metal on Apple, Vulkan on Android, each with a native renderer so interaction and performance survive. Anyone can call a model; this runtime and export chain cannot be rebuilt in a sprint.</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+  <div class="num-card">
+    <div class="label">Time to value</div>
+    <div class="big">Not tested</div>
+    <div class="desc">No hands-on test this issue; the demo lands the aha within seconds of one sentence</div>
+  </div>
+  <div class="num-card">
+    <div class="label">Core loop frequency</div>
+    <div class="big">Project-driven</div>
+    <div class="desc">Follows relaunch and launch cadence, not a daily habit</div>
+  </div>
+  <div class="num-card">
+    <div class="label">Moat score</div>
+    <div class="big">6 / 10</div>
+    <div class="desc">My score, not a measurement: runtime and export chain are hard to copy, generation is undefended</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Spline is a 3D and 2D editor in the browser. Its own words: a 3D and 2D editor for teams and their agents, publishing to web, iOS and Android in one click.</div>
+      <h4>Core user promise</h4>
+      <p>Official hero copy: start free, no install needed. Connect your agent, invite your team, and publish your first 3D scene today.</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>Category-wise it stands where two lines cross: design tools (the Figma lineage of collaboration and layers) and 3D runtimes (the Three.js lineage of rendering and performance). It wraps the former's collaboration experience around the latter's capability, and that — not AI 3D generation — is its true category position.</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>[inferred] The north star is scenes successfully published per week — because the paywall sits at export and publish, not at generation.</li>
+        <li>[inferred] The free-tier watermark is the main organic growth source — because every tier has unlimited viewers and Free exports carry the mark, while no conversion data is published.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="(No embedded screenshots this issue: the site, pricing, comparison, enterprise and changelog pages were text-collected; Product Hunt reviews were readable but page imagery is dynamically loaded, so no directly linkable static image was obtained)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>(No embedded screenshots this issue: the site, pricing, comparison, enterprise and changelog pages were text-collected; Product Hunt reviews were readable but page imagery is dynamically loaded, so no directly linkable static image was obtained)</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>Brand and marketing page designers</strong> — They need an interactive hero, a product showcase or an immersive landing page, and there is no 3D engineer on the team. Spline's own solutions list (interactive websites, brand and marketing, immersive experiences) maps to exactly this group.</li>
+        <li><strong>Product design teams with zero 3D experience</strong> — Official promise: no 3D experience required — start from a template, or describe what you want and let AI build v1. A reviewer puts it as the most beginner-friendly 3D tool, simple games without code.</li>
+        <li><strong>Small teams needing one scene across web and app</strong> — One file publishes to web, an iPhone app and an Android app, with a native export per platform (SwiftUI view / Xcode project / APK or App Bundle).</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> A landing page relaunch, a 3D hero, or an interactive 3D section inside the app — and nobody on the team writes three.js.</p>
+      <p><strong>Frequency:</strong> Project-driven / event-driven (relaunches, launches, campaign assets), not a daily-open tool</p>
+      <p><strong>Context:</strong> Multiple people in the same file in the browser; the agent edits the same scene inside the editor or through MCP.</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Turn a static design intent into an interactive 3D scene that can actually ship to web and app. <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Avoid grinding through Blender or C4D for one hero animation, and avoid waiting in an engineer's backlog. <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Have the work read as something made with enterprise software. One reviewer: friends and family assumed I had to have used enterprise software. <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">One prompt, or one template</div>
+      <div class="why">The official demo is literally build a minimalist city: the agent thinks for two seconds and starts generating. If you would rather not start from zero, pick a template.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">Generate v1, then refine it by hand in the editor</div>
+      <div class="why">Officially framed as a pipeline: prompt, connect the Spline MCP, build inside the editor, publish. Whatever the agent makes is a normal object you can select, restyle and animate.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">What you preview is what ships</div>
+      <div class="why">Exports cover code (React, Next.js, Three.js, react-three-fiber), a web link, an Xcode project, APK/App Bundle; Pro and up remove the web-embed watermark.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">Changes happen in the same file</div>
+      <div class="why">Copy, interaction and material edits all land in the original file — no re-import. Official line: agents build right in the editor the team already uses, no importing and no rebuilding.</div>
+    </div>
+  </div>
+  <div class="loop-note">"What this loop trains is a new starting point: generate first, then decide whether to refine. It moves the psychological entry point of 3D from learning software to editing someone else's first draft."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Product Hunt launch, plus templates and a showcase organised by industry (interactive websites, brand and marketing, gamified, industrial manufacturing), plus the Omma community remix surfaced in the changelog, plus the academy and YouTube tutorials. One reviewer notes Spline tutorials are easy to find on YouTube.</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>The first time a sentence becomes an editable 3D scene, where every object can be selected and restyled like a layer. The homepage turns that moment into the demo itself: think two seconds, generate a city, adjust it in the right-hand properties panel.</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>The scene file is an asset: change it without rebuilding, and the more complex the scene the less you want to migrate.</li>
+        <li>Switching cost sits with the team, not the individual: members, permissions, comments, folders and projects live in the workspace, so one person leaving takes no collaboration graph with them.</li>
+        <li>The publishing chain binds: web embeds, SwiftUI views, Jetpack Compose views, Xcode projects, APKs. Switching tools means redoing the whole ship path.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>A weak viral loop: Free exports carry the Spline mark and only paid tiers remove it, so published pages double as ad slots. But shipped scenes carry no mandatory backlink — spread comes from templates and community remixes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">3D editor</span><div class="desc">Object tree on the left (Camera, Light, Robot Arm hierarchies), canvas in the middle, properties on the right (position/scale/rotation, states, events, materials, lighting, color, Fresnel).</div></div>
+    <div class="surface"><span class="name">Agent panel</span><div class="desc">An input box that accepts typed instructions or slash commands, with generating/editing states and a three-way toggle between preview, edit and code.</div></div>
+    <div class="surface"><span class="name">Asset libraries</span><div class="desc">Materials, audio and templates; Hobby unlocks the material and sound libraries, Pro allows audio uploads.</div></div>
+    <div class="surface"><span class="name">Preview and export</span><div class="desc">Share, export and code view sit side by side. Export options are tier-gated: watermark-free web, video, USDZ/STL/GLTF, Apple/Android, code export and self-hosting.</div></div>
+    <div class="surface"><span class="name">Team and workspace</span><div class="desc">Member list with roles (editor/viewer), connected agents (Claude, Cursor and ChatGPT over OAuth, revocable), centralised licensing and billing on enterprise.</div></div>
+    <div class="surface"><span class="name">Pricing and enterprise</span><div class="desc">Monthly/annual toggle, 50% off for new subscriptions, credit top-ups ($5 per seat per month for 1,000 credits), and a feature-by-feature plan comparison table.</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">File — 3D and 2D files are counted separately; Free is limited personal files</span>
+    <span class="entity">Scene — a file can hold multiple scenes; Free/Hobby do not support multi-scene, Pro and up are unlimited</span>
+    <span class="entity">Object — everything an agent produces is a normal Spline object that can be selected and animated</span>
+    <span class="entity">Agent connection (MCP) — Claude, ChatGPT, Cursor, Codex or your own, as long as it speaks MCP</span>
+    <span class="entity">Credits — one balance shared by the 3D and 2D editors, driving AI generation and cloud rendering</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>The whole information architecture has exactly one centre: the scene inside a file. Agents, editor, export and permissions all hang off that scene, which is why the claim no importing and no rebuilding holds — they edit the same live file, not a copy.</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>The clickable path is short: create or open a file, pick an object in the tree, change state or material on the right, toggle preview/edit/code on top, then share or export. Collaboration signals (who is editing, what changed) are embedded in the operation flow rather than parked on a separate page.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">The craft is not how pretty the generation looks — it is making generated output an intermediate state a professional tool can keep editing. Others hand you a finished image; Spline hands you an editable layer tree.</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Generated output is a normal object, not a black box</span><div class="body">Official line: everything it creates is a normal Spline object that can be selected, restyled and animated. That is what keeps AI an accelerator — the artefact still belongs to the design tool.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Three native renderers instead of one WebView</span><div class="body">WebGPU/WebGL on web, Metal on Apple, Vulkan on Android, with SwiftUI views, Xcode projects, Jetpack Compose views and APK/App Bundle exports respectively. Spline absorbs the cost of cross-platform consistency itself.</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Every change is written as an operation</span><div class="body">Official wording: every change is written into the live file as an operation, so the team sees it in real time and can undo, comment or take over. That turns AI editing into an auditable operation log instead of a blind overwrite.</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">MCP as the front door, metered by the day</span><div class="body">20 calls a day on Free, 100 on Hobby, 200 on Pro, 400 on Max and enterprise. Agent calls become a priced resource instead of an unlimited token burn.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Credits as the single currency, quoted before rendering</span><div class="body">Per the official FAQ, cloud GPU rendering is quoted in credits before it starts and unused credits are returned; credits reset every billing cycle and never roll over. Cost is front-loaded so users are not ambushed by a bill.</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value (not tested in this issue, unrated)</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Cognitive load (not tested in this issue, unrated)</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight signals (all quoted from users, not scored by me)</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust friction concentrates in billing, not in product capability</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction points (quoted from users)</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>The interface is super slick and intuitive, feels made for touch; on a small device I expected clunky and it was handled. (PH review)</li>
+        <li>Friends and family were stunned by my model and assumed I had to have used enterprise software. (PH review)</li>
+        <li>The most beginner-friendly 3D tool: easy to learn, and you can build simple games without code. (PH review)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>Unstable AI 3D quality: the heavily marketed 3D AI fell short, rendering inconsistently, with basic elements such as eyes failing to come out as spheres. (PH review)</li>
+        <li>Subscription experience: they do not send renewal reminder emails, so you cannot cancel or pause in time, and the cancel path is buried behind menus and confirmation screens. (two PH reviews)</li>
+        <li>Interaction ceiling: variables, full-viewport mouse tracking and fine-tuned behaviour are more limited than hand-written three.js. (PH review)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Seat subscription + credit top-ups + enterprise contracts</h5><p>Annualised: Hobby $6 per seat per month (list $12), Pro $12.50 (list $25), Max $30 (list $60), 50% off the first year for new subscriptions. Credits are purchasable at $5 per seat per month for 1,000, capped at 10,000 on Hobby/Pro and 20,000 on Max. Enterprise is custom: SSO, centralised billing, code and self-hosted export, file version history, team library.</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Watermark and export formats</h5><p>The line is drawn at shipping something presentable: watermark-free web export starts at Hobby, video/Apple/Android/USDZ/STL/GLTF at Pro, code export and self-hosting at Max (self-hosting is enterprise only). AI generation is the cheapest thing to unlock — it arrives with Hobby.</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The free hook is export, not generation</h5><p>Free includes 20 MCP calls a day and unlimited viewers, so you can build something and show it. What actually gates you is the watermarked web export, no Apple/Android export, no video export, no code export.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Monetisation and product value are aligned</h5><p>Aligned: you pay to ship further (more platforms, no watermark, code), which is exactly the engineer-replacement value. In tension: cancellations and renewals are described by users as obstructed — the money door swings in easily and out heavily, and that friction costs trust, not capability.</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">The competitor set and their positioning come from Spline's own comparison page (it lists Blender, Adobe Dimension, Three.js, Meshy, Tripo, Rodin and Figma) — not from memory.</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Spline</th>
+          <th>Three.js</th>
+          <th>Blender</th>
+          <th>Figma</th>
+          <th>Meshy / Tripo / Rodin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Positioning</th><td class="own">3D design, interaction and publishing in one browser tool</td><td>Code library: 3D written in code</td><td>Precision modelling, sculpting, rigging, film rendering</td><td>2D UI design and collaboration</td><td>AI 3D asset generation (meshes, rigs, print models)</td></tr>
+        <tr><th>Technical base</th><td class="own">In-house multi-platform runtime (WebGPU/WebGL, Metal, Vulkan) plus MCP</td><td>WebGL/WebGPU with full renderer control</td><td>Desktop offline rendering</td><td>2D canvas collaboration</td><td>Generative models producing asset files</td></tr>
+        <tr><th>Entry price</th><td class="own">$0 to start, paid from $6 per seat per month (annual promo)</td><td>Open source, free</td><td>Open source, free</td><td>Free tier, paid seats</td><td>Mostly subscription (individual prices not verified here)</td></tr>
+        <tr><th>Role of AI</th><td class="own">AI as an enhancement layer inside an existing editor</td><td>No built-in AI; external agents write the code</td><td>AI via add-ons</td><td>AI assists design (not 3D)</td><td>AI is the product</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> At the intersection of no code, multi-platform shipping and team editing, there is almost no same-price rival: Three.js needs an engineer, Blender and C4D cannot ship an interactive web page, and Meshy-class tools deliver assets rather than shippable scenes.</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Towards professionals, it is capped by Blender/C4D modelling depth and render quality (reviewers note the gap against host renderers). Towards engineering, it is capped by the full control of hand-written three.js (a reviewer says they usually just write three.js directly).</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>Product Hunt launch (this issue's reviews are taken from that product page, 32 of them)</li>
+        <li>Templates and showcase pages organised by industry (interactive websites, brand and marketing, gamified, industrial manufacturing)</li>
+        <li>Content and tutorials: the academy, YouTube walkthroughs, and the changelog (the Omma announcement is content in itself)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Templates and showcase to new-user remix</strong> — The showcase is organised by industry, and Omma adds a community gallery where you can fork an existing project and keep building.</li>
+        <li><strong>Free-tier watermark to viewer-becomes-author</strong> — Every tier includes unlimited viewers and Free exports carry the mark, so the people looking at the result are the next authors ([inferred] — no conversion data is published).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>From web motion into native in-app 3D (SwiftUI views, Compose views, shippable projects)</li><li>From 3D into a 2D editor (the pricing page already carries a separate 2D feature table: agent, image generation, background removal, upscaling)</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Education (the site nav carries Education and an academy)</li><li>Industrial and manufacturing (the official solutions list includes industrial manufacturing)</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Spline MCP: makes Claude, ChatGPT, Cursor, Codex and custom agents into input methods for Spline</li><li>Omma: prompt-to-deployable web apps (WebGPU, Three.js, Tailwind, R3F, community remix, custom domains), pushing Spline onto the AI site-building table</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **中间态**. 拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态 (basis: 3D 设计平台早存在，AI 是增强)</p>
+  <p class="section-intro"><strong>Evidence grade B</strong> · Dimensions 1, 3, 5 and 6 are directly supported by user quotes; dimensions 2 and 4 rest mainly on official docs and the pricing page (grade C). Eight usable PH quotes exist, there is no hands-on test, and G2 was blocked by a verification wall, so this is a B rather than an A.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>Before: a designer produces a mock and an engineer re-implements it in three.js/WebGL; in Spline's own customer story, Resend says they had to dedicate a developer to 3D integration, and KOJI says the floor dropped low enough for junior designers to integrate 3D into Webflow projects (C). Now: designers work in one file and an agent produces v1. Spline publishes no before/after hours or cost figures, so none are invented here.</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>It absorbs three things: first-draft scene generation, cross-platform render adaptation (separate WebGPU/WebGL, Metal and Vulkan paths), and the publishing chain (code export, Xcode projects, APK/App Bundle, self-hosting). It hands two back: managing credits and render budgets yourself (quotes up front, no rollover), and preparing assets and interaction logic yourself (reviewers note the need for more interactive content, and that variables and mouse tracking are more limited than three.js). Of those two, budget management is the newly created barrier in this category and interaction depth is the real short board.</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>Two tiers of answer. Geometry and layout: official standard exports (coloured/textured GLTF, USDZ, STL, React/Next.js/Three.js/R3F code) plus a reviewer saying it is far easier than traditional 3D software and, while short of host renderers, good enough for lightweight everyday design — that is change one or two things. AI generation: a reviewer reporting inconsistent rendering and broken basic elements — that is redo it. So: hand-refined scenes ship as-is; raw one-shot generations need rework.</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>The safety net is human review plus a traceable operation log: every change is written into the live file as an operation the team can see, undo, comment on or take over (C); enterprise adds file version history (C — not available below enterprise). But generated content itself has no verifiable source, no confidence labelling and no documented validation rule in the official docs — this dimension is backstopped by people, not by the system.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>Editing errors are cheap: changes are operations, undoable, visible to the team (C). Money and subscription errors are not: credits reset without rollover, cloud rendering deducts against a quote, and cancelling after a new cycle starts is not refunded pro rata (C, official FAQ); reviewers also report no renewal reminders and a buried cancel path (B). Conclusion: editing mistakes are affordable, billing mistakes are not.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>Replaceable, depending on the scene. Full renderer control means hand-written three.js (a reviewer says they usually write three.js directly). Modelling depth and film-grade rendering mean Blender or Cinema 4D (that reviewer came from C4D and Blender). Assets only mean Meshy/Tripo/Rodin style generators. If design intent can be conveyed without 3D, a static image or video is what most landing pages actually do. The one case with no substitute: multi-platform native plus a team editing the same file.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">Spline publishes no growth metrics. Everything below is [inferred] unless stated, based on how the pricing tiers are cut and how the FAQ describes billing.</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>[inferred] Scenes successfully published per week, not models generated</h5>
+      <p>Because the paywall sits at export and publish (no watermark, multi-platform, code export), not at generation. What the company should care about is whether something got shipped and seen.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>Daily MCP tool calls</h5>
+      <p>Official per-tier caps (20/100/200/400/400 per day) mean this is a metered, managed resource; more calls means agents are actually doing work.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Credit consumption mix</h5>
+      <p>Credits drive both AI generation and cloud rendering, quantifying how deep usage goes; the top-up caps (10,000 on Hobby/Pro, 20,000 on Max) suggest render-heavy users are the watched cohort.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>New files created, split by 3D and 2D</h5>
+      <p>Free is capped at limited personal files and 3D and 2D are counted in separate tables, which makes file count the first gate in acquisition.</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>Free-tier watermark exposure and viewer share</h5>
+      <p>Every tier includes unlimited viewers, which invites a large look-but-do-not-make crowd. If viewers dominate without converting, revenue leaks into the free tier, so you watch how much watermarked publishing eventually turns into paid seats.</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>The biggest blind spot: retention after publishing</h5>
+      <p>Public information covers how many scenes were made, never whether anyone came back to edit after launch — yet the entire retention argument rests on scenes being assets and teams collaborating inside them. That layer has no public data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">Billing friction: no renewal notice, a detour to cancel</span><span class="sev">高 · High</span></div>
+      <div class="body">One PH review says they do not send renewal reminder emails, so you cannot cancel or pause in time, and that cancel sits behind layers of menus and confirmation screens that feel deliberately complicated. The official FAQ only says you can cancel in account settings and that cancellations after a new cycle begins are not refunded pro rata. For a tool sold to design teams, this converts straight into churn and public ratings.</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">Generation quality falls short of the marketing</span><span class="sev">高 · High</span></div>
+      <div class="body">A PH review says the heavily marketed 3D AI underdelivered, rendering inconsistently with basic elements wrong (eyes that were not spheres). Official demos look great, but a user's first attempt can fail — and the credits are already spent.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">The interaction ceiling pushes advanced users out</span><span class="sev">中 · Medium</span></div>
+      <div class="body">A PH review names the limits: variables for simpler interactions, mouse tracking across the whole viewport rather than the render area, fine-tuning behaviour — all more constrained than Three.js. These users do not churn to nothing; they churn to writing it themselves.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Unpredictable cost: credits plus render quotes</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Per the FAQ, cloud rendering is quoted in credits up front, unused credits return, credits reset each cycle without rollover, and top-ups cost $5 per seat per month per 1,000. In practice, before a render-heavy piece you have to do arithmetic — which interrupts creative work.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Four risks split by whether they have happened: the first two are backed by direct user quotes, the latter two are structural judgements.</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Unstable generation quality damages word of mouth</strong></td><td>Product reputation</td><td class="sev-high">Medium-high</td><td>High</td><td>Run automated geometry and material checks after generation and flag failures; align marketing assets with real capability (label demos as illustrative).</td></tr>
+      <tr><td><strong>Billing and cancellation perceived as lock-in</strong></td><td>Trust and retention</td><td class="sev-med">Medium</td><td>High</td><td>Restore pre-renewal reminders, move cancel to the top of account settings, and offer pro-rata refunds or at least a grace window. Cheap to change, and it shows up directly in renewal rate and public ratings.</td></tr>
+      <tr><td><strong>Squeezed from both sides: DCC above, code below</strong></td><td>Competition</td><td class="sev-med">Medium</td><td>Medium</td><td>Do not fight Blender on modelling depth; defend shippability, and give the code camp better export plus two-way sync (edits in code read back in).</td></tr>
+      <tr><td><strong>Credit metering distorts creative decisions</strong></td><td>Business model</td><td class="sev-med">Medium</td><td>Medium</td><td>Offer a non-metered draft preview (low resolution, low frame rate) so exploration and final rendering are priced separately.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>(My judgement) Turn render cost into a forecast, not a post-hoc deduction</h5>
+      <div class="desc">Today you spend credits to learn what a shot costs. Since the platform can already quote in credits before starting, that quote could become a static estimate in the editor (by resolution, duration, scene complexity), letting creative and budget decisions happen together. For teams shipping often, this is the switch from dare-not-try to try-freely.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>(My judgement) Add a geometry check to AI generation and move rework upstream</h5>
+      <div class="desc">The reported failures are machine-detectable (normals, closed meshes, proportions, naming) — an eye that is not a sphere is a checkable error. Running a geometry and performance pass right after generation, flagging failures in the object tree, saves credits versus manual discovery plus regeneration, and patches the biggest reputational wound.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>(My judgement) Make showing it to non-designers a first-class path</h5>
+      <div class="desc">Unlimited viewers on every tier means many people only review. Giving viewers an annotated review path — pin a comment to a spot in the 3D scene, tied to the operation that made it — pulls review out of WeChat screenshots and back into the product, and finally turns the free tier into a real growth surface.</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>The one bet worth making in twelve months: own the last mile from design file to live page</h5>
+      <div class="desc">Omma already offers prompt-to-deployable web apps (WebGPU, Three.js, R3F, instant deployment, custom domains). If that line connects to the 3D editor — a refined scene becomes a component inside an Omma project — Spline would hold both the end of design and the start of publishing. The real opponent there is not Figma; it is Framer, v0 and the Lovable cohort of AI site builders.</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>Make the scene an open asset format agents can read and write</h5>
+      <div class="desc">Spline already lets Claude and Cursor read and write scenes over MCP. If the scene format and operation log were opened as a standard the way PDF standardised documents, 3D produced by other agents would land in Spline too, turning a tool into a layer. The risk: once the format is open, anyone can build an editor, and the moat shifts from the file to collaboration habits.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>It wins by making cross-platform publishing — the dirty, fragmented job — a default capability: one scene, running natively on web, iPhone and Android. No prompt gets you past that, and unlike a model it is not caught up with every month.</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>It loses if it keeps selling AI generation as the headline: one wobble in quality collapses the first impression, and fixing that layer pays back far less than fixing billing experience.</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>Worth the price: $12.50 per seat per month (promo first year) for a 3D scene file that ships to web and both app platforms with team collaboration is cheap for a design team with a launch calendar. If you only need one web hero and you have an engineer, hand-written three.js or the free tier is better value. The moat is not the model — it is the runtime, the export chain and the accumulated collaboration habits.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 Competitive map: whose job it takes, who squeezes it out</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>The list is not from memory: Spline's own comparison page names Blender, Adobe Dimension, Three.js, Meshy, Tripo, Rodin and Figma. Four groups cover the pressure.</p><table class="risk-table"><tr><th>Job taken</th><th>Who competes</th><th>Who wins</th></tr><tr><td>Interactive 3D motion on the web</td><td>Spline vs hand-written Three.js</td><td>Full renderer control and complex logic go to engineers (a reviewer says they usually write three.js directly); speed and team editing go to Spline</td></tr><tr><td>High-precision modelling and film rendering</td><td>Spline vs Blender / Cinema 4D</td><td>Depth and render quality stay with the DCC tools; reviewers note the gap against host renderers</td></tr><tr><td>A shippable 3D page</td><td>Spline vs Figma plus plugins / hand-written front end</td><td>Figma breaks at the 3D step, which is exactly Spline's opening</td></tr><tr><td>The 3D asset itself</td><td>Spline vs Meshy / Tripo / Rodin</td><td>Asset only means the generators are more focused; interactive scene means Spline</td></tr><tr><td>Prompt-to-publishable page</td><td>Omma (its own new line) vs v0 / Lovable / Framer</td><td>[inferred] This is the next real battlefield, not 3D peers</td></tr></table><p>The G2 section on where users migrated was blocked by human verification, so migration signals here come from PH reviews and the comparison page only.</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 Competitive tech base: what holds up anyone can use it</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <table class="risk-table"><tr><th>Player</th><th>Tech base</th><th>What the base locks in</th></tr><tr><td>Spline</td><td>Browser editor plus three native runtimes (WebGPU/WebGL, Metal, Vulkan) and an MCP service</td><td>One scene running natively everywhere, plus a live file agents can read and write</td></tr><tr><td>Three.js</td><td>Open-source WebGL/WebGPU library</td><td>Total renderer control, at the cost of writing code</td></tr><tr><td>Blender</td><td>Desktop offline render pipeline</td><td>Modelling precision and film output, at the cost of no interactive web</td></tr><tr><td>Meshy / Tripo / Rodin</td><td>Generative 3D models (mesh, rig, animation)</td><td>Asset speed, at the cost of outputs that cannot ship directly</td></tr><tr><td>Figma</td><td>2D canvas collaboration core</td><td>Design collaboration habits, at the cost of 3D via add-ons</td></tr></table><p>[inferred] The moat sits in the runtime and export chain: model capability is caught up monthly, while SwiftUI views, Compose views, Xcode projects and APK/App Bundle cannot be shipped by wiring an API. The second layer is the operation flow — every change as an operation, undoable and handover-ready — which is a collaboration habit, more expensive to leave than the tool itself.</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 Transferable opportunities: what to take from it</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>(My judgement) All four are judgements, not things Spline already does.</p><ol><li><b>The design principle is copyable: generated output must be an editable intermediate state.</b> Any AI generation product that makes its output native objects the host tool can keep editing earns subscriptions; black-box output sells once.</li><li><b>Charge for shipping, not for generating.</b> The paywall sits on watermark removal, multi-platform and code export while generation is cheap. That structure transfers to any tool whose output is shown to other people.</li><li><b>Meter agent calls explicitly</b> (20/100/200/400 a day). More sustainable than unlimited token burn, and users climb tiers on their own. A lighter version: free daily allowance plus an upsell prompt on overage.</li><li><b>The lightest one: give viewers an annotation path.</b> Unlimited viewers exist with no dedicated review flow — the cheapest gap, and for any team product letting non-payers leave opinions is close to zero cost and directly grows the surface.</li></ol>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 Traffic and monetisation: which door the money comes through</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p><b>Three arbitrage questions.</b> One, whose budget: a design team with a launch calendar and no 3D engineer — money shifted out of contractor or engineering backlogs, exactly the ledger Resend describes. Two, how long it lasts: as long as a human translation step sits between design and launch; once clients generate deployable pages straight from prompts (the Omma, v0, Lovable path), the window closes. Three, why you get it: the multi-platform runtime and collaboration habits, both of which Spline already paid for.</p><p><b>Blockbuster or long tail.</b> Both, weighted to the long tail: the PH launch is one-off, while templates, an industry-organised showcase and tutorials or changelog posts keep working. Reviewers mention finding Spline tutorials on YouTube, so the tutorial ecosystem is already an entry point.</p><p><b>Three monetisation layers.</b> Seats (Hobby $6 / Pro $12.50 / Max $30 annual) carry the cash flow; credit top-ups ($5 per 1,000, capped at 10,000 on Hobby/Pro and 20,000 on Max) open heavy users' wallets wider; enterprise contracts (SSO, central billing, code and self-hosted export, version history, team library) carry the highest price and longest cycle.</p><p><b>The most fragile beam.</b> [inferred] The credit layer. Credits are simultaneously cost (cloud GPU rendering) and revenue (top-ups); once the maths feels unclear, creative decisions shrink first and seat renewals follow. Combined with the billing friction users call out, both ends of that beam are under load.</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://spline.design/" target="_blank" rel="noopener">Spline homepage</a></li>
+    <li><a href="https://spline.design/zh" target="_blank" rel="noopener">Spline homepage (Chinese)</a></li>
+    <li><a href="https://spline.design/pricing" target="_blank" rel="noopener">Pricing</a></li>
+    <li><a href="https://spline.design/zh/pricing" target="_blank" rel="noopener">Pricing (Chinese, full comparison table)</a></li>
+    <li><a href="https://spline.design/compare" target="_blank" rel="noopener">Comparison page (source of the competitor set)</a></li>
+    <li><a href="https://spline.design/zh/enterprise" target="_blank" rel="noopener">Enterprise page (SSO, agent OAuth)</a></li>
+    <li><a href="https://spline.design/zh/changelog" target="_blank" rel="noopener">Changelog (Omma launch)</a></li>
+    <li><a href="https://docs.spline.design/" target="_blank" rel="noopener">Official documentation</a></li>
+    <li><a href="https://omma.build" target="_blank" rel="noopener">Omma (prompt-to-deployable sites)</a></li>
+    <li><a href="https://www.producthunt.com/products/spline" target="_blank" rel="noopener">Product Hunt product page (source of 8 user quotes)</a></li>
+    <li><a href="https://www.g2.com/products/spline/reviews" target="_blank" rel="noopener">G2 reviews (blocked by human verification, not cited)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

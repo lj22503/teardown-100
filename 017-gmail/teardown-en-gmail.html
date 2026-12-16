@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · Gmail — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-gmail.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-gmail.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-09</span>
+  <span class="dot"></span>
+  <span>Product: Gmail</span>
+</div>
+
+<h1>Gmail<span class="tag">The default answer for free email:<br>it turned sending and receiving into infrastructure nobody can leave, and AI was only added on top.</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">Productivity · Email (mail infrastructure)</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">1.8B users per Google's public line (relayed by third-party media; official English announcement not verified); G2 4.6 / 48,371 reviews; Product Hunt 534 reviews</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Free 15GB shared with Drive and Photos + Google One storage from $1.99/mo + Workspace seats from $7/user/mo (annual)</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Mature · live since 2004; AI is a bolt-on (Smart Compose 2018, Gemini 2024 onward)</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. 16 Competitive map: whose work it took, and who squeezed it out</a></li>
+    <li><a href="#s17">17. 17 Competitive tech stacks: who owns the ground</a></li>
+    <li><a href="#s18">18. 18 Transferable opportunities (all judgment)</a></li>
+    <li><a href="#s19">19. 19 Traffic and monetization: the arbitrage questions, hits versus long tail, the weakest beam</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Known versus inferred: prices, undo window, Smart Compose language scope and disclaimer, and Gemini features and subscription conditions all come from Google's own pages; complaints and praise come from Product Hunt reviews and V2EX threads; the 2026-01-24 filtering incident is relayed by third-party media and was not verified against the official status page; the 1.8B figure is third-party relay. Usage frequency, north star and competitor price comparisons are inference and flagged where used.
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>The first product in this series that had already won before AI showed up. AI added a layer of skin, not a new skeleton.</h2>
+    <div class="sub">Run the unplug test: strip every AI feature and Gmail is still a complete product people open ten times a day — receive, search, label, filter spam, sync everywhere. The moat is not the model, it is the address: your account, your bindings, fifteen years of mail. Gemini makes writing and reading long threads easier, but neither was the weak point. So the finding is not 'AI made it stronger' but 'AI is least visible here'.</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">★★★★☆ / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>AI is not the pitch, it is the life support</strong> — The ceiling of email is not writing speed, it is that the address cannot move. Across 534 Product Hunt reviews the most-mentioned strengths are integration (42), reliability (41), spam filtering (37). Not one says 'I use Gmail because of Gemini'.</li>
+    <li><strong>Its most expensive mistake happens after 30 seconds</strong> — Undo send offers only 5 / 10 / 20 / 30 seconds (official help center); after that it is irreversible. And the official Smart Compose doc says it is not designed to provide answers and may not always be factually correct — the safety net is handed back to the human.</li>
+    <li><strong>It eats most of the dirty work, and hands back the two dirtiest</strong> — Spam filtering, cross-device sync, storage growth: all handled. What is left is reviewing false positives and keeping inbox discipline — the user quote is literally labels, archive, unsubscribe, and the 20-30 emails a week left in the inbox were managed by hand.</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">Time to first value</div><div class="metric-value">Not tested</div><div class="metric-note">No hands-on test this issue. [Inference] first value lands when the first wanted email arrives, in minutes — but that is infrastructure doing its default job, not an aha.</div></div>
+  <div class="metric-card"><div class="metric-label">Core loop frequency</div><div class="metric-value">Several times a day</div><div class="metric-note">Triggers are external, so frequency follows relationships. Distribution is not public; dozens per day for heavy users [inference].</div></div>
+  <div class="metric-card"><div class="metric-label">Moat score</div><div class="metric-value">9 / 10</div><div class="metric-note">My score, not a measurement. Address plus mail history plus enterprise compliance is one of the hardest locks in consumer software; AI contributes close to zero.</div></div>
+</div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Gmail is Google's free email service, launched in 2004 and now part of Google Workspace. Free accounts get 15GB shared across Gmail, Drive and Photos; paid growth runs in two directions, storage (Google One) and seats (Workspace).</div>
+      <h4>Core user promise</h4>
+      <p>Google's own line: 'AI-powered, secure email for everyone.' Translated into defaults: don't manage it, don't lose it, don't get scammed.</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>Inside productivity, Gmail is unusual: not an efficiency tool people buy, but infrastructure people inherit by default. So its competition logic differs from a to-do app — rivals fight for 'what do I use today', Gmail defends 'where is the address'.</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>Assumes the 1.8B user order of magnitude holds (consistent across media, official English announcement not verified).</li>
+        <li>Assumes Superhuman $30/mo and Shortwave $30-45/mo are current (third-party comparisons; official pages are client-rendered and were not captured).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="(No screenshot this issue: Product Hunt was blocked by a Cloudflare challenge and both mail.google.com and the pricing page timed out during collection)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>(No screenshot this issue: Product Hunt was blocked by a Cloudflare challenge and both mail.google.com and the pricing page timed out during collection)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot this issue)" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>(No screenshot this issue)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot this issue)" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>(No screenshot this issue)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot this issue)" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>(No screenshot this issue)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot this issue)" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>(No screenshot this issue)</figcaption></figure>
+    <figure class="shot"><img src="" alt="(No screenshot this issue)" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>(No screenshot this issue)</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>Long-tail personal users</strong> — Sign-ups, verification codes, newsletters; 15GB lasts years. What keeps them is that the address is already bound to banks, domains and apps. A V2EX user: 'too many important things are tied to it — bank, domain — I can't switch even if I wanted to.'</li>
+        <li><strong>Teams and companies (Workspace)</strong> — They need a custom domain, an admin console and compliance. From $7/user/mo (annual) buys domain mail, admin rights and 30GB+ pooled storage. One agency owner said Gmail is essential for managing client communication and tracking project updates — integration and spam filtering are why he stays.</li>
+        <li><strong>Heavy inbox workers</strong> — Hundreds of emails a day, living on shortcuts and search. This is the group most likely to leak to Gmail clients like Superhuman or Shortwave, because native Gmail refuses split inboxes and keyboard-first flow.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> A verification code, a job application, a follow-up to a client, an invoice. So frequent that users never need to remember it.</p>
+      <p><strong>Frequency:</strong> Daily, dozens of times for heavy users (distribution not public; [inference] from 'every verification code opens the app')</p>
+      <p><strong>Context:</strong> Notification taps on mobile, a permanent browser tab on desktop, and third-party clients (Apple Mail, Spark, Superhuman) fetching on its behalf.</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Turn 'I need to reach someone' into 'they got it' — and keep it findable later. Receive, send, search, archive must all be right the first time. <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Stop worrying about email: no missed mail, no scams, no 'storage full so I stopped receiving'. <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Mail sent from Gmail reads as a normal person's mail, not spam. The address itself is social credit. <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">New mail arrives</div>
+      <div class="why">Notification, unread count, a red dot on the tab. It does not invent demand; it pushes 'someone wants you' in front of you.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">Read, reply, archive</div>
+      <div class="why">Open, scan, decide. Smart Compose or Help me write suggests; whatever is not answered gets archived or unsubscribed.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">Inbox zero</div>
+      <div class="why">An empty inbox, or at least 'nothing needs me'. It is the only stable reward in this category, and the reason Superhuman can charge $30/mo.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">The next one is guaranteed</div>
+      <div class="why">Mail is sent by other people; it does not depend on your will. The strongest return mechanic there is — no re-engagement spend required.</div>
+    </div>
+  </div>
+  <div class="loop-note">"It does not teach a tool, it teaches queueing: what to handle now, what to archive, what to unsubscribe. Once that discipline lives in the user, switching tools means relearning the queue."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Three routes: Android ships signed in, so the account follows the phone; shared Drive or Calendar docs pull new accounts in; and search plus word of mouth — the Product Hunt tagline is 'World's #1 free email service'.</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>The first time a five-year-old email comes back in one second. It proves 'you do not have to tidy, and you will still find it', which removes the outside anxiety about organizing.</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>The address is identity: switching means rebinding every account (V2EX: 'I can't switch even if I wanted to').</li>
+        <li>Mail history is sunk cost: fifteen years of threads, invoices and contracts.</li>
+        <li>Muscle memory: shortcuts, search operators (from:, has:attachment), label systems — all relearned on migration.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>Weak virality. The only contagion is 'this address works' by word of mouth; Workspace seat spread inside companies is B2B procurement, not virality.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Inbox</span><div class="desc">Main field: list, reading pane, quick reply</div></div>
+    <div class="surface"><span class="name">Search bar</span><div class="desc">Second navigation: findable without organizing</div></div>
+    <div class="surface"><span class="name">Category tabs</span><div class="desc">The 2013 cut: Primary, Promotions, Social, Updates</div></div>
+    <div class="surface"><span class="name">Compose</span><div class="desc">Holds Smart Compose and Gemini Help me write</div></div>
+    <div class="surface"><span class="name">Settings and filters</span><div class="desc">Undo window, tabs, forwarding, rules</div></div>
+    <div class="surface"><span class="name">Mobile and third-party clients</span><div class="desc">The notification layer, and where competition actually happens</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">Message / thread</span>
+    <span class="entity">Sender and recipients (cc, bcc, groups)</span>
+    <span class="entity">Labels and filter rules</span>
+    <span class="entity">Attachments and Drive files</span>
+    <span class="entity">Account and Workspace seat</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>Left nav (inbox, starred, sent, drafts plus custom labels), middle list, right reading pane, search always on top. The logic is status first, then people or subject — not project-based, which is the root split between email and project tools.</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>Keyboard first (j/k, e to archive, r to reply) with full mouse parity; mobile turns compose into a FAB. The friction lives in settings: undo window, Smart Compose and tab switches are spread across two or three pages.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">Every craft decision points at one thing: don't let the user spend attention on email. Where configuration is needed, either a default covers it or it is hidden.</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Search speed and operators</span><div class="body">Sub-second results plus from: / has:attachment is the technical delivery of 'you don't have to tidy'.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Spam training data</span><div class="body">Mentioned 37 times as a strength in Product Hunt reviews. That moat is two decades of data, not model architecture.</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">The tab cut of 2013</span><div class="body">Splitting the inbox into four removed the 'should I categorize' decision from users. It has a cost: hiding mail in Promotions is one of the top complaints.</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Undo send</span><div class="body">A configurable 5-30 second window for regret — the cheapest trust engineering in email.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Tab to accept</span><div class="body">Smart Compose accepts with Tab without breaking typing rhythm — the only place AI here is truly invisible.</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:0%"></div></div><span class="val">Time to first value</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:55%"></div></div><span class="val">Medium</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:70%"></div></div><span class="val">High</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:85%"></div></div><span class="val">High</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:60%"></div></div><span class="val">Medium-high</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>A fifteen-year-old email back in one second</li>
+        <li>Thirty seconds to take back a sent mail</li>
+        <li>Spam filtering: 37 mentions in Product Hunt reviews</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>Ads inside the inbox (V2EX: ads count toward unread, mark-all-read does not work)</li>
+        <li>Promotions tab hides mail people wanted (Product Hunt quote)</li>
+        <li>When 15GB fills up: clean or pay (Google One from $1.99/mo)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Three layers: free mail, storage subscription, enterprise seats</h5><p>The free tier charges nothing and pushes people toward Google One via the storage ceiling (100GB $1.99/mo, 2TB $9.99/mo, 5TB $19.99/mo); the enterprise layer sells Workspace seats (Business Starter $8.40 flexible or $7 annual, Standard $16.80 / $14, Plus $26.40 / $22 per user per month).</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Space + admin + AI</h5><p>Free means 15GB and personal features; companies need a domain and a console; AI is the third reason — Gemini in personal accounts requires Google AI Plus or Pro, and Workspace needs an eligible edition.</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>One entry point: storage full</h5><p>The free 15GB is shared by Gmail, Drive and Photos, so photos and attachments fill it fastest. The quota warning is the paywall.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Aligned: what it sells is 'leave me alone'</h5><p>Every paywall sits where users already hurt (storage, domains, AI), with no artificial friction. The one contradiction is inbox ads: ad revenue against the clean-inbox promise, which is exactly the privacy (11), clutter (10), ads (9) cluster in Product Hunt reviews.</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">Gmail's position in one line: it is the floor of the category. Everyone else either builds a client on top of it or fights it head-on in enterprise.</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Gmail</th>
+          <th>Outlook / Microsoft 365</th>
+          <th>Apple Mail / iCloud</th>
+          <th>Superhuman</th>
+          <th>Shortwave</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Positioning</th><td class="own">Infrastructure: email as identity</td><td>The other enterprise pole, bundled with Office</td><td>System default for Apple users</td><td>Keyboard-first client on top of Gmail, sold to executives</td><td>AI inbox on top of Gmail</td></tr>
+        <tr><th>Price per user per month</th><td class="own">Free from 15GB, lowest floor</td><td>Comes with M365; Copilot add-on $25.20 (third-party summary)</td><td>Free, or iCloud+ subscription</td><td>$30/mo (consistent across third-party comparisons; official page is JS-rendered and was not captured)</td><td>Free tier plus paid tiers; official pricing page is client-rendered and numbers were not captured</td></tr>
+        <tr><th>AI intensity</th><td class="own">Embedded: invisible, on by default</td><td>Copilot embedded across Word, Excel, Outlook</td><td>Weak: AI appears as system-level summaries</td><td>Medium-high: auto drafts, AI labels on Business tier</td><td>High: AI filters, summaries, drafts</td></tr>
+        <tr><th>Switching cost</th><td class="own">Very high: the address cannot migrate</td><td>High: change domain and document stack</td><td>Low: it can fetch Gmail in parallel</td><td>Low: the address stays Gmail</td><td>Low: the address stays Gmail</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> It wins on default: Android ships signed in, Chrome carries the login, shared docs use the same account. It wins on the price floor (free 15GB) and on switching cost (the address does not move).</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> It loses on heavy-use experience and AI density — split inboxes, keyboard flow and automatic triage require add-ons like Superhuman or Shortwave. For compliance plus documents in one stack, Outlook delivers better.</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>System default: Android at factory, Chrome at login</li>
+        <li>Passive pull: shared Drive, Calendar and Docs links</li>
+        <li>Word of mouth and search: the Product Hunt tagline 'World's #1 free email service'</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Default install loop</strong> — Android ships signed in → the account follows the phone → users bind banks, domains and apps to it → switching cost rises → the next phone is the same. This loop costs no money, only preinstallation rights.</li>
+        <li><strong>Shared document pull loop</strong> — You share a Drive or Calendar item → the recipient needs a Google account to view it → seats spread from one person to a team → procurement turns a personal habit into a budget line.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>Calendar</li><li>Drive</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Invoices and contracts (search plus archive)</li><li>Hiring and sales follow-up (threads plus labels)</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Workspace platform: mail as the door to the office suite</li><li>Third-party client ecosystem: the Gmail API fed Superhuman, Shortwave, Spark</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **嵌入**. 拔电测试：拿走 AI，产品照常卖 → AI 嵌入 (basis: 传统工具，AI 属后加能力)</p>
+  <p class="section-intro"><strong>Evidence grade B</strong> · Five of six dimensions (1, 2, 3, 4, 6) carry B or C evidence: Product Hunt quotes, V2EX threads, and Google help center and pricing pages; dimension 5 rests mainly on the official undo window plus inference. It is not B+ because the G2 negative-review body failed to collect (only the 4.6 / 48,371 aggregate), the official site was blocked by Cloudflare and the pricing page timed out, with official pages fetched separately by the agent; and there is no hands-on test file, so no A.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>What it replaces: running your own mail server, and manually curating the inbox. Before, a small company built Exchange or bought hosting and every person maintained their own inbox order; now free 15GB starts it and $7/user/mo (annual) buys domain mail plus admin. The curation half is quantified by a user: labels, archive, unsubscribe, ending with 20-30 mails left in the inbox each week — order he produced himself, not the product. [Evidence: C official pricing and storage; B user quote]</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>It eats three things: spam and phishing filtering (37 mentions), cross-device sync and push, storage growth (Google One from $1.99/mo). It hands back two: reviewing false positives — when the filter errs, the user digs through spam and re-reports, which is exactly what the vendor advised during the January 2026 incident; and inbox discipline — unsubscribe, archive and label by hand. The second is not a technical threshold, it is a choice not to decide for users: it did decide once with tabs, and got accused of hiding mail. [Evidence: C official docs; B Product Hunt and V2EX quotes]</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>Send and receive: use directly, delivery is the floor of infrastructure. The AI text: change one or two spots — the official doc itself says Smart Compose is not designed to provide answers and may not be factually correct, i.e. a starter sentence a human must review. Filing and categorization: change one or two spots, with Promotions hiding mail as the main complaint. [Evidence: C official disclaimer and language scope; B reviews]</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>Of the four safety patterns it has two: rule validation (spam filtering, Smart Compose hints) and human review (every outbound mail is clicked by a person). What it lacks is verifiable sourcing — the AI text does not mark which sentence came from which old email. So it catches 'sent wrong' but not 'written wrong', and the January 2026 incident showed that when rule validation itself fails, the only net left is the user. [Evidence: C official docs; B incident reporting]</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>Two tiers. Sending: reversible within 5/10/20/30 seconds, irreversible after — affordable, but the window is narrow. AI-written content: irreversible, it defines you the moment it leaves, and a mistake means rework plus a damaged relationship. Storage: filling up stops delivery, solvable with $1.99/mo, a mistake money can fix. [Evidence: C official undo window and pricing; D inference on consequences]</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>Clients are replaceable, the address is not. At client level: Spark, Apple Mail, Superhuman ($30/mo per third-party comparisons), Shortwave — a real V2EX quote says he bound his external mailboxes to Spark because third-party clients do not show the ads. At address level: too many important things are tied to it — bank, domain — so he cannot switch. At enterprise level: Outlook and Microsoft 365 are the only full-stack replacement. [Evidence: B user quotes; C official pricing]</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">This metric set is my framework, not an official disclosure — Gmail never publishes numbers like these.</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>Weekly active communicators [inference]</h5>
+      <p>Money comes from two places: storage subscriptions (how much is stored) and enterprise seats (how many must open it daily). Both point at the same number: people actually handling mail each week.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>First-week send rate for new addresses</h5>
+      <p>Receiving is passive; sending the first mail is when the address is actually used.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Sends per user per week</h5>
+      <p>Sending is voluntary behavior and predicts retention better than opens.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>Search usage rate</h5>
+      <p>More searching means more dependence on history, which raises switching cost.</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>Spam false-positive rate</h5>
+      <p>The one metric where over-optimizing destroys the product: filing legitimate mail as spam costs more trust than letting a hundred spam mails through.</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>No metric for tolerance of ads</h5>
+      <p>Ad slots are revenue, annoyance is experience, and the two do not cancel on one dashboard. The Product Hunt cluster of privacy (11), clutter (10), ads (9) shows the blind spot smoking while no north star moves.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">Ads in the inbox</span><span class="sev">高 · High</span></div>
+      <div class="body">A V2EX user: 'the ads even count toward unread, and mark-all-read doesn't work.' This is not technical debt, it is a business choice that trades the clean-inbox promise for ad inventory.</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">Promotions misclassification</span><span class="sev">高 · High</span></div>
+      <div class="body">Product Hunt: 'The Promotions tab sometimes hides emails I want to see.' Categorization is a decision made for the user; when it is wrong, the user may never know.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">The 15GB ceiling</span><span class="sev">中 · Medium</span></div>
+      <div class="body">One quota shared by three products; photos and attachments eat it fast. When it fills, mail stops arriving and the fix is cleaning or $1.99/mo — friction designed into revenue.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Settings scattered</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Undo window, Smart Compose and tab switches live on different pages. Defaults are good enough that most users never go in; once they do need to change something, they must find it first.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Four risks: the first two are its own, the last two come from outside.</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Ads versus privacy</strong></td><td>Business model / compliance</td><td class="sev-med">Medium</td><td>High</td><td>Confine ad slots to the Promotions tab and state data use plainly. Regulatory pressure will not disappear; it can only be contained.</td></tr>
+      <tr><td><strong>AI hallucination in outbound mail</strong></td><td>Product quality</td><td class="sev-high">High</td><td>Medium</td><td>The official doc already disclaims factual accuracy. Real mitigation is labelling which sentences came from the user's own text and which have no source, instead of making the user verify.</td></tr>
+      <tr><td><strong>Default-install advantage eroded</strong></td><td>Distribution / antitrust</td><td class="sev-med">Medium</td><td>Medium</td><td>If default placement becomes user-chosen, the Android channel must be replaced by product strength rather than preinstallation.</td></tr>
+      <tr><td><strong>Filter model failure</strong></td><td>Technology / operations</td><td class="sev-high">High</td><td>Medium</td><td>The global filtering incident of 2026-01-24 (third-party reporting, with the Workspace status dashboard acknowledging misclassification) shows one model update can turn the primary inbox into an ad pile. The only net is staged rollout plus fast rollback.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>(My read) Make AI summary and task extraction free and default</h5>
+      <div class="desc">Today that layer is gated behind subscriptions. Whoever ships it on by default — 'these three need a reply' at inbox-open — takes reading long threads away entirely. The risk is that a wrong summary is worse than none.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>(My read) Productize inbox discipline</h5>
+      <div class="desc">Users are already unsubscribing, archiving and labeling by hand (V2EX quote). That is a learnable rule set and could become 'generate my queueing rules', confirmed once and run forever.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>(My read) Heavy-use experience is the window left open</h5>
+      <div class="desc">Split inboxes, keyboard flow and AI triage have been taken by Superhuman and Shortwave. Gmail does not build them because it would hurt the mass-user simplicity — so the gap persists.</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>(My read) AI should be an unobtrusive safety net</h5>
+      <div class="desc">Do not chase 'write the email for me' — that belongs to writing tools. Chase 'what might I have missed': no reply sent, reply owed, attachment forgotten. All three are expensive when wrong and cheap to detect.</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>(My read) Turn the inbox into an executable queue</h5>
+      <div class="desc">If every incoming mail were parsed into 'what this is, what I must do, when it is due', email stops being a message container and becomes a task entry point — eating into to-do tools. The blockers are hallucination and permissions: one wrong deadline costs more than one wrong sentence.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>Wins on address, on default, on two decades of spam data. It does not need to win AI; it needs AI not to make it dirty.</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>Breaks in two places: heavy-use experience (split inbox, keyboard flow, AI triage all conceded to add-ons) and the self-contradiction between ads and clean inbox.</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>The moat is switching cost, not the model. AI does not widen it; it is a little glue preventing upper-layer clients from siphoning it away.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 Competitive map: whose work it took, and who squeezed it out</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Gmail in one line: <strong>it is the floor of the category — everyone else either stands on it or attacks it in enterprise</strong>.</p><ul><li><strong>Outlook / Microsoft 365</strong>: the other enterprise pole, bundled with Office. Copilot add-on around $25.20/user/mo (third-party summary), embedded across Word, Excel and Outlook — the only full-stack replacement for Workspace.</li><li><strong>Superhuman</strong>: keyboard-first client on top of Gmail, sold to executives. Third-party comparisons agree on $30/mo; the official page is client-rendered and was not captured. The address stays Gmail — it takes the reading layer, not the identity.</li><li><strong>Shortwave</strong>: an AI inbox on top of Gmail with more aggressive filters, summaries and drafts; its pricing page is client-rendered so no numbers were captured, only the free-plus-paid structure and many testimonials.</li><li><strong>Apple Mail / iCloud</strong>: free system client that can fetch Gmail, taking the notification layer.</li><li><strong>Spark</strong>: a real migration destination in user quotes — 'bound my external mailboxes to Spark, third-party clients don't show the ads' — proving ad avoidance alone justifies switching.</li></ul><p>Two more layers compete for the same chain: <strong>plugins like SaneBox and Boomerang</strong> (triage, reminders, follow-up), and <strong>model vendors themselves</strong> — when writing and summarizing are done by a general assistant, Gmail degrades into a pipe. Where users actually go: heavy users to Superhuman and Shortwave, ad-averse users to Spark, compliance-bound companies to Outlook. Most people who say they want to leave never do — 'I can't switch even if I wanted to'.</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 Competitive tech stacks: who owns the ground</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Structural facts only; moat calls are marked <strong>[inference]</strong>.</p><ul><li><strong>Gmail</strong>: own mail infrastructure, two decades of spam training data, and an account system shared with Drive, Calendar and Meet. AI is in-house Gemini, embedded in the existing UI. <strong>[inference]</strong> The real base is address plus data, not the model.</li><li><strong>Outlook</strong>: Exchange/Graph plus the Office document stack. The base is enterprise identity and compliance. <strong>[inference]</strong> Its moat is procurement and audit requirements; AI is additive.</li><li><strong>Superhuman / Shortwave</strong>: both built on the Gmail API — in other words, their ground is Gmail. <strong>[inference]</strong> Their moat is interaction design and workflow habit, which thins the moment Google ships the same interactions natively.</li><li><strong>Apple Mail</strong>: a system client plus on-device models. The base is OS distribution. <strong>[inference]</strong> Strength is the privacy story, weakness is cross-platform.</li></ul><p>One structural read: <strong>only Gmail and Outlook own their ground; everyone else rents it.</strong> Renters must stay permanently ahead on experience, because one native update from the landlord erases the difference.</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 Transferable opportunities (all judgment)</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>(My read) Four, each tested against 'does it survive a change of channel'.</p><ol><li><strong>(My read) 'What might I have missed' is worth more than 'write it for me'.</strong> Writing is crowded because model vendors give it away. Missed follow-ups, owed replies and forgotten attachments are cheap to judge and expensive to lose. It survives a channel change — any product with relationships can carry this layer.</li><li><strong>(My read) Turn inbox discipline into confirmable rules.</strong> Users already unsubscribe, archive and label by hand. Summarizing those actions into rules a user confirms once is easier to accept than a new decision every day. Precondition: auditable and reversible.</li><li><strong>(My read) Heavy-use experience is a long-open window for add-ons.</strong> Split inboxes, keyboard flow and AI triage were conceded because Gmail will not sacrifice 99% simplicity for 1% power users. <strong>Boundary:</strong> the window narrows fast if Google pushes that experience into paid Workspace tiers.</li><li><strong>(My read) 'What did the AI write' needs traceability.</strong> Generated sentences and the user's own words are indistinguishable in the same mail. Whoever marks 'this line has a source / this line is generated' absorbs the risk of sending wrong — the one trust component nobody has built.</li></ol>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 Traffic and monetization: the arbitrage questions, hits versus long tail, the weakest beam</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p><strong>Three arbitrage questions.</strong> ① Whose time becomes money? Running your own mail server plus paying a human to tidy, replaced by $7/user/mo — arbitrage between labor and software. ② Where does the spread come from? Marginal storage cost versus ops labor. ③ Who can erase it? Cloud vendors (Outlook already does) and model vendors (making writing and summarizing free by default).</p><p><strong>Traffic: hits or long tail.</strong> Gmail eats long tail, not hits — every mail someone sends you is a passive visit, with frequency set by relationships rather than spend. That is what makes it least like an internet product: <strong>it does not need a growth team</strong>.</p><p><strong>Three monetization layers.</strong> Free 15GB keeps the account; storage subscriptions (100GB $1.99, 2TB $9.99, 5TB $19.99) convert space anxiety into monthly revenue; Workspace seats ($7 / $14 / $22 annual) convert compliance and domains into ARPU. Ads and the ecosystem subsidize the free tier.</p><p><strong>The weakest beam: ads versus clean.</strong> Inbox ads (a V2EX user notes they count toward unread and mark-all-read fails) are the only place where revenue directly damages the product promise. It will not sink Gmail, but it keeps giving people a reason to switch clients — and every switch hands the read-and-write layer to a rival. <strong>[inference]</strong> Long term, that concession costs more than the ads earn.</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.google.com/gmail/about/" target="_blank" rel="noopener">Gmail official product page (redirects to Workspace; positioning line 'AI-powered, secure email for everyone')</a></li>
+    <li><a href="https://workspace.google.com/pricing.html" target="_blank" rel="noopener">Google Workspace pricing (tiers: 30GB / 2TB / 5TB pooled storage)</a></li>
+    <li><a href="https://knowledge.workspace.google.com/admin/billing/understand-google-workspace-bills-and-charges?hl=en" target="_blank" rel="noopener">Google Workspace Help: bills and charges (Business Starter $8.40 flexible / $7 annual, Standard $16.80 / $14, Plus $26.40 / $22 per user per month)</a></li>
+    <li><a href="https://one.google.com/about/plans" target="_blank" rel="noopener">Google One plans and pricing (15GB free; 100GB $1.99, 2TB $9.99, 5TB $19.99 per month)</a></li>
+    <li><a href="https://support.google.com/mail/answer/57143" target="_blank" rel="noopener">Gmail Help: send or unsend mail (undo window of 5 / 10 / 20 / 30 seconds)</a></li>
+    <li><a href="https://support.google.com/mail/answer/9116836" target="_blank" rel="noopener">Gmail Help: Smart Compose (five languages only; not designed to provide answers, may not be factually correct)</a></li>
+    <li><a href="https://knowledge.workspace.google.com/admin/generative-ai/workspace-with-gemini/google-workspace-with-gemini?hl=en" target="_blank" rel="noopener">Google Workspace Help: Workspace with Gemini (Help me write, summaries, side panel)</a></li>
+    <li><a href="https://support.google.com/docs/answer/13952129" target="_blank" rel="noopener">Google Help: requirements for Gemini in Workspace (personal accounts need Google AI Plus / Pro)</a></li>
+    <li><a href="https://www.producthunt.com/products/gmail" target="_blank" rel="noopener">Product Hunt: Gmail page (tagline 'World's #1 free email service'; 534 reviews)</a></li>
+    <li><a href="https://www.producthunt.com/products/gmail/reviews" target="_blank" rel="noopener">Product Hunt: Gmail reviews (main B-grade source: Promotions hiding mail, ads in the inbox, privacy concerns)</a></li>
+    <li><a href="https://www.g2.com/products/gmail/reviews" target="_blank" rel="noopener">G2: Gmail reviews (4.6 / 48,371; negative review bodies failed to collect, aggregate only)</a></li>
+    <li><a href="https://v2ex.com/t/1065615" target="_blank" rel="noopener">V2EX: Gmail web inserts ads into the message list (user quote, Aug 2024)</a></li>
+    <li><a href="https://www.v2ex.com/amp/t/1062269" target="_blank" rel="noopener">V2EX: too many accounts, mailbox in chaos (labels, archive, unsubscribe; too many bindings to switch)</a></li>
+    <li><a href="https://m.crumbd.com/read/gmail-promotional-filter-broken-inboxes-flooded-2026/f987d71017484c85c" target="_blank" rel="noopener">Third-party report: Gmail filter malfunction on 2026-01-24, promotional mail flooding primary inbox (relays Workspace status acknowledgement; official text not verified)</a></li>
+    <li><a href="https://pingbo.ai/zh-hans/blog/best-ai-email-assistants" target="_blank" rel="noopener">Third-party comparison: Superhuman $30/mo, Shortwave paid tiers, Copilot add-on $25.20 (official pages client-rendered, not captured)</a></li>
+    <li><a href="https://www.shortwave.com/pricing/" target="_blank" rel="noopener">Shortwave official pricing page (structure and testimonials only; numbers not captured)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

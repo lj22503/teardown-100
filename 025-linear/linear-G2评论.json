@@ -1,0 +1,107 @@
+{
+ "slug": "linear",
+ "name": "Linear",
+ "dist": [
+  "5 star79%",
+  "4 star16%",
+  "3 star4%"
+ ],
+ "overall": [
+  "4.6",
+  "135"
+ ],
+ "lowRated": [
+  {
+   "rating": "2",
+   "title": "",
+   "like": "Since an incident I had, my whole impression has changed. Product is good, but the people around it make it unnecessarily hard to trust and use.",
+   "dislike": "From my experience as of now, nothing. Support when I asked for my account access back, switched on many things he/she asked me for and then took a weird position of educating me on what security is. I am an engineer, I don't just talk about security, I actually implement it, talking down about me on security is ludicrous when I need access to my Linear account."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "It’s pretty simple to use, and the AI features are okay.",
+   "dislike": "It’s difficult to navigate between teams, and the permission settings aren’t clearly explained."
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "I really like the clean, minimalist interface and the overall simplicity of the platform. Unlike many project management tools that feel cluttered with features and dashboards, Linear feels light and easy on the mind, helping me to be focused on my tasks without feeling overwhelmed.",
+   "dislike": "Sometimes, the desktop app becomes stuck and requires a full restart, which can be annoying when you're neck deep in a task. Although, the platform is clean and minimal, certain functions could be more intuitive or accessible. I’d love to see the platform become more user-friendly in terms of navigation, especially. These small issues can make the experience feel a bit tedious at times."
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "* love the ability to download data into csv for analysis and their graphs and segments are helpful to build reports\n\n* well integrated with our tools (slack, github etc)",
+   "dislike": "* partially implemented APIs/MCP and performance issues\n\n* increasing pressure to upgrade to enterprise, all new features get locked behind their insanely expensive plan"
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "Linear is very easy to use, with a clean, fast interface that makes issue tracking simple and efficient. Setup was quick, and the workflow feels intuitive even for new users. I use it often to manage tickets, track bugs, and organize development tasks without friction. It also integrates smoothly with tools like GitHub and Slack, which helps keep our development workflow connected and running efficiently.",
+   "dislike": "While Linear is great for its simplicity and speed, it can feel a little too minimal if you need advanced reporting or highly customizable workflows. Some areas, like analytics and deeper automation, could be improved. It’s an excellent fit for engineering teams, but non-technical teams may need a bit of time to get comfortable with the interface."
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "Git intergration and that I don't loose the things I am working on",
+   "dislike": "triaging is annoying sometimes could be easeir to organise"
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I really like Linear.app as a project management tool. It has a clean and intuitive interface that makes it easy to keep track of tasks and progress. The ability to easily collaborate with team members and assign tasks is a huge benefit.",
+   "dislike": "One thing I dislike about Linear.app is that it doesn't have as many features as some other project management tools on the market. However, this can also be seen as a positive because it keeps the app simple and focused on the core features. Also lacking analytics."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Linear is our go-to software for issue tracking within the development cycle, we use different types of visual representations such as graphs and Gantt charts to improve productivity and solve bugs.",
+   "dislike": "Linear currently lacks a mobile-based application which makes it a little harder to use and analyze things on a go, Moreover UX needs improvement which makes login in much easier with SSO and 2FA."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Linear is a slim and powerful development tool that makes it easy to manage and track issues and tasks in a project. The interface is clean and intuitive, making it easy to navigate and find the information you need. Additionally, the tool offers a wide range of features such as notifications, labels, and integration with other tools like GitHub, which makes it a great option for teams of any size. Overall, Linear is an excellent choice for anyone looking for a streamlined and efficient way to manage their development projects.",
+   "dislike": "Any development tool needs to be tightly integrated with docs or knowledge management tools. This is where Linear could be improved. If hey created as well a crafted Knowledge Manager i would be very impressed. Something like Slite."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Modern, PWA features like real-time collaboration",
+   "dislike": "It isn't easy to navigate between cycles. Assigned individual filters are not dropped between cycle selections."
+  }
+ ],
+ "default": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "What I like most about Linear is how easy it feels to use. I work on technical projects and usually have a lot of tasks moving at the same time, so I really appreciate how quickly I can create an issue, update its status, assign it, or move it into a cycle without having to go through a bunch of extra steps.\n\nThe interface is probably my favourite part. It’s clean and fast, and it doesn’t feel overloaded with features. I also use the keyboard shortcuts quite often; once you get used to them, they make managing day-to-day tasks noticeably quicker.\n\nI also like that Linear provides enough structure to keep development work organised without making project management feel like another job on its own. I can open it, immediately see what needs to be done, work through my tasks, and move on. Tha",
+   "dislike": "The main thing I dislike about Linear is that it can take a bit of time to get used to, especially if you’re coming from something like Jira/Devrev or a more traditional project management tool. There are quite a few features and workflows, and some of them aren’t immediately obvious when you first start using it.\n\nI also feel that some of the more advanced features can be a little too much for smaller projects. When I’m working on something simple, I sometimes get the sense that I’m not really taking advantage of everything Linear offers.\n\nOther than that, I don’t have many major complaints. The learning curve is the biggest issue I’ve noticed, but once you get familiar with the workflow and shortcuts, it becomes much easier to work with."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Initiatives are especially useful when several projects need to roll up into the same business goal. They let us review status, priority, and progress without opening every single issue, which really matters when HR is coordinating work that spans IT, Finance, and Operations. Team Initiatives make this even cleaner because ownership can sit with the team actually driving the work, while sensitive planning can stay inside private teams when needed. Linear Asks is probably the feature that fits HR operations best. Requests can come in from Slack, email, and, on Enterprise, web forms, and then land as issues that move through triage, assignment, and follow-up. We use it for things like team changes, access requests, letters, equipment, and other operational questions that involve more than on",
+   "dislike": "The biggest limitation for me is that the most useful intake options are locked behind higher-tier plans. Slack and email intake are available on Business, but web forms are only included through Advanced Linear Asks on Enterprise. That distinction matters if HR wants Linear to function like a true internal request portal, rather than just a cleaner layer on top of Slack and email. In our case, the intake setup works well as-is, but I’d still prefer web forms on the Business plan, since that’s typically the point where HR can standardize requests without pushing employees into yet another tool."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "I like how Linear makes project tracking simple with its intuitive interface, quick issue updates, and easy team collaboration. It helps me manage tasks and track progress without wasting time.",
+   "dislike": "Linear could improve by offering more customization options, better reporting features, and making some advanced features easier to understand and use."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Speed and keyboard-first design — Linear is built to be navigated almost entirely without a mouse. Cmd+K command palette, quick issue creation, instant search. It feels snappy in a way a lot of project management tools don't.\n\nClean, opinionated UI — Less clutter than Jira. Fewer configuration options, but what's there is well-designed and fast to learn.\n\nCycles and workflow structure — The built-in sprint/cycle model nudges teams toward a lightweight, consistent cadence without much setup.\n\nGit integration — Linking issues to branches/PRs and auto-updating status based on commit or PR activity is a big time-saver for engineering teams.\n\nRoadmaps and project tracking — Good at rolling up issues into projects and giving a clear high-level view without extra tools\n\n\nShow More",
+   "dislike": "Limited customization — Linear is opinionated by design, which is great for speed but can be frustrating if your team's workflow doesn't fit its assumptions. Custom fields, workflow states, and views are more constrained than something like Jira or Monday.\n\nReporting and analytics are thin — Built-in dashboards and cross-project reporting tend to feel basic. Teams that need detailed metrics often export data or bolt on a separate BI tool.\n\nNot built for non-technical teams — It's optimized for software/product teams. Marketing, sales, or ops teams trying to force-fit their work into it often find it awkward.\n\nSteep opinionation on process — Some teams that don't already work in cycles/sprints find the imposed structure more of a fight than a help.\n\nPricing at scale — Some users note costs "
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like that Linear is fast and works well with keyboard input, which makes managing issues more efficient. The agent also works quite well, enhancing the overall experience. Switching to Linear from GitHub Issues was a great decision because GitHub Issues felt terribly slow and clunky in comparison. I also found the initial setup of Linear to be very easy, which was a pleasant surprise. Overall, these aspects make Linear a product I highly recommend, giving it a 10 out of 10 for likelihood to recommend to others.",
+   "dislike": "The code diff feature in Linear feels a bit unnecessary to me. I prefer being taken directly to GitHub for code comparisons, as I find the experience there more preferable."
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "slug": "jetbrains",
+ "name": "JetBrains",
+ "dist": [
+  "5 star100%"
+ ],
+ "overall": [
+  "5",
+  "1"
+ ],
+ "lowRated": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "It is one tool through which I can perform Multiple Functions like Unit Test Execution, Performance Evaluation, data Leakage, Visual Studiolike Connectivity. I can work on Visual Studio using Resharper and can use Jet Brains Rider for .NET Development.",
+   "dislike": "As of now I have not found any bug and it is working fine and it is a very good tool with combinations of Multiple Tools like dotCover, dotTrace, dotMemory and Rider. Sometimes while working I put some values from dotCover to Rider or vice versa."
+  }
+ ],
+ "default": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "It is one tool through which I can perform Multiple Functions like Unit Test Execution, Performance Evaluation, data Leakage, Visual Studiolike Connectivity. I can work on Visual Studio using Resharper and can use Jet Brains Rider for .NET Development.",
+   "dislike": "As of now I have not found any bug and it is working fine and it is a very good tool with combinations of Multiple Tools like dotCover, dotTrace, dotMemory and Rider. Sometimes while working I put some values from dotCover to Rider or vice versa."
+  }
+ ]
+}

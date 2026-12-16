@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Canva — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-canva.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-canva.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-11</span>
+  <span class="dot"></span>
+  <span>产品：Canva · 视觉办公套件与设计协作平台</span>
+</div>
+
+<h1>Canva<span class="tag">把一个「设计部」拆成三样东西塞进浏览器：<br>1.41 亿条可直接商用的素材、百万级模板、和一套让外行不出错的品牌护栏——它卖的不是审美，是「不用等设计师也不会做崩」。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">视觉办公套件 · 设计协作平台（visual-suite / design-collaboration）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官网定价页口径：超过 600 万个团队在使用 Canva 可画；G2 页面口径 4.7/5、8,007 条评论，5 星占 85%。【证据：C（定价页）+ C（第三方平台头部）】</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">四档订阅 + 附加项，年付省 16% 起：免费版 $0（1,000+ 设计类型、160 万+ 模板、470 万+ 素材、1 个品牌工具箱且只有 3 种颜色、5GB）；高级版 $18/人/月（AI 工具、360 万+ 模板、1.41 亿付费素材、5 个品牌工具箱、社媒定时发布、100GB）；商业版 $25/人/月（协作与团队管理、100 个品牌工具箱 + 审批、Flourish、打印 9 折、500GB）；企业版联系销售（SSO/SCIM、1,000 个品牌工具箱、分级审批、1TB、优先支持与专属客户成功）。AI 额度跨工具共享、可加购 AI Pass；K-12 教育机构与非营利组织可免费使用大多数付费功能。价格不含税。【证据：C（定价页与 FAQ）】</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成熟期、全品类平台：视觉套件 + Canva AI（Cora）+ 品牌管理 + 社交媒体 + 印刷产品 + 应用市场，并把 Affinity、Flourish 收进导航；桌面端提供 Windows 版与 Mac 版下载；订阅分免费 / 高级 / 商业 / 企业四档 + AI Pass 附加。官网本轮未披露融资、估值与 MAU。【证据：C（首页导航 + 定价页）；未公开项不补】</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 竞品地图：它抢的是谁的活，谁又把它挤掉了</a></li>
+    <li><a href="#s17">17. 17 技术底座：它靠什么撑住「谁都能用」</a></li>
+    <li><a href="#s18">18. 18 可迁移机会：这一篇能拿走什么</a></li>
+    <li><a href="#s19">19. 19 流量与变现：钱从哪一步进来</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已知与推断的分界：定位语、600 万团队口径、四档定价与各档权益、品牌工具箱数量、AI 额度共享与加购、K-12/非营利免费、桌面端与印刷/Flourish/Affinity 入口，均取自官网与定价页（C）；版本记录与删除保留期取自官方帮助中心（C；付费最多 1,000 个版本、无时间限制，免费用户无版本记录；回收站 30 天，清空后 14 天内联系客服仍可能恢复，之后永久删除）；用户原话全部来自 G2 Canva 评论页（4.7/5、8,007 条，按 Lowest Rated 排序取前 10 条差评 + 默认页 5 条高分不满，B）；「每周多次」「护城河 7/10」「风险评级」「机会三条」「北极星指标」均为我的判断（D）。PH 评论页本轮被 Cloudflare 人机验证拦住，未取到任何 PH 原话。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>它卖的不是「AI 帮你设计」，是「把设计这件事的门槛从手艺挪到系统」。</h2>
+    <div class="sub">六维里最能打的是 ①③：模板 + 素材 + 一键改尺寸，把「等设计师排期」换成了「自己十分钟拼一张」，出社媒图与简单演示基本可直接用。② 开始漏：品牌护栏要你自己先建（免费档只给 3 色），精修（图层、排版、字体细节）不如 Photoshop / Figma，复杂文档类设计停在「90% 到位」。④⑤ 是它真正的暗面：内容对错没人兜，版本记录只对付费档开放，而 G2 差评里最集中的不是功能，是计费与退款。所以它不是「专业设计的平替」，是「非设计师的产能放大器」——这两件事的客户不是同一批人。</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">★★★★☆ / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>它到底卖什么</strong> — 卖「不用会设计也能出能用的图」。三根柱子：1.41 亿条付费素材（解决版权与素材荒）、百万级模板（解决从 0 到 1 的版式）、品牌工具箱 + 审批（解决多人做同品牌时必然跑版）。AI 是这一轮的加速器，不是承重墙。【证据：C】</li>
+    <li><strong>它的钱从哪来</strong> — 按人订阅四档 + AI 额度加购。真正的付费墙不在「能不能用」，在「能不能商用地用出去、能不能被别人看见是你的品牌」：去付费素材、品牌工具箱数量、审批流、CMYK 打印导出、社媒定时发布，逐档放开。免费档的 1 个品牌工具箱只有 3 种颜色，是刻意留的钩子。【证据：C（定价页对比表）】</li>
+    <li><strong>它最贵的一次错</strong> — 不是 AI 画歪一张图，是「账单与预期不一致」：G2 最低分评论里反复出现同一类事——试用期取消的邮件晚处理 6 小时就被扣首月并拒绝退款；下载按钮用小字标 paid 导致误付费；莫名双重扣费后客服只回自动应答。一次扣错的钱不多，但丢掉的是「敢把公司订阅挂在它名下」的信任。【证据：B（G2 原话）】</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="metrics">
+  <div class="metric-card"><div class="metric-label">价值到达时间</div><div class="metric-value">未测</div><div class="metric-note">本期无一手实测（按 EVIDENCE.md 不等实测）。公开口径推断：注册即可套模板出图，首次价值在几分钟内；但「敢商用地用出去」要等素材授权与品牌工具箱理解到位，那一步常撞付费墙。</div></div>
+  <div class="metric-card"><div class="metric-label">核心循环频次</div><div class="metric-value">每周多次</div><div class="metric-note">渠道驱动：社媒日更、演示按周、印刷按活动。它不靠「想设计」召回，靠「今天要发」召回。</div></div>
+  <div class="metric-card"><div class="metric-label">护城河评分</div><div class="metric-value">7 / 10</div><div class="metric-note">素材授权 + 模板供给 + 品牌治理 + 多端与印刷履约的组合够厚；但 AI 生成本身不构成壁垒，且被 M365 与 Adobe 从两侧捆绑夹击。</div></div>
+</div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Canva 把「设计」从专业技能变成一套系统能力：模板给起点、素材给内容、品牌工具箱给边界，人只负责选和改。</div>
+      <h4>核心用户承诺</h4>
+      <p>官网原话：人人都能使用的视觉办公套件；首屏是「今天你想设计什么？使用 Canva 可画制作 AI 社交媒体帖子、视频、演示文稿等更多内容」。【证据：C】</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>它站的位置很特殊：不在专业设计工具那一格（Figma / Adobe），也不在纯生成器那一格（Gamma / 即时 AI），而是在「通用视觉产能」这一格——谁都要用一点，谁都不深用。这一格的护城河不是最强的功能，而是最广的可用面：素材够多、模板够全、错误成本够低、交付链够长。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>「每周多次」的使用频次是按渠道节奏与评论描述推的，没有官方使用数据支撑。【D】</li>
+        <li>竞品四维评分是主观判断，不是测评。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="（本期未内置截图：Product Hunt 评论页被人机验证拦住，官网与定价页为文本采集，未取到可直引的页面原图）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：Product Hunt 评论页被人机验证拦住，官网与定价页为文本采集，未取到可直引的页面原图）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 02</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 03</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 04</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 05</span>（本期未内置截图：同上）</figcaption></figure>
+    <figure class="shot"><img src="" alt="（本期未内置截图：同上）" loading="lazy"/><figcaption><span class="fig-num">图 06</span>（本期未内置截图：同上）</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>没有设计师的中小团队与个人</strong> — 运营、主理人、行政、老师：要出海报、社媒图、报价单、课件，但请不起也不需要全职设计。G2 原话：The platform itself is solid for novice designers。【证据：C + B】</li>
+        <li><strong>有品牌但缺执行的营销团队</strong> — 商业版的 100 个品牌工具箱 + 审批，服务的就是「品牌规范已经有了，但每个渠道都有人自己做图」这件事。【证据：C】</li>
+        <li><strong>组织与企业（含教育、非营利）</strong> — 企业版给 SSO/SCIM、1,000 个品牌工具箱与分级审批；K-12 与非营利免费使用大多数付费功能，是它最有效的长期渗透路径。【证据：C】</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 要发的一条推文、要交的一份周报演示、要印的一批物料、门店要换的一张海报。</p>
+      <p><strong>使用频次：</strong> 每周多次，节奏跟着渠道走：社媒每天、演示每周、印刷按活动。【证据：D + B（评论里的日常使用描述）】</p>
+      <p><strong>使用场景：</strong> 以浏览器为主，桌面端（Windows/Mac）与移动 App 为辅；交付走导出（免费档 PDF/JPG/PNG，付费档 CMYK 打印）或直接发布到社媒、下单印刷。【证据：C】</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">在有人要看的那个时间点，拿出一张不掉品牌、尺寸对、版权干净的东西。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">别让人一眼看出「这是自己拿模板拼的」，也别在群里被问「这张图版权哪来的」。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">让老板 / 客户觉得「这家公司的物料是有统一调性的」——一致性本身就是专业信号。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">有人要看东西</div>
+      <div class="why">不是「我想做设计」，是「今天必须发出去」。循环起点永远是渠道的截止时间，不是创作冲动。【证据：D】</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">选模板 → 换字换图 → 调尺寸</div>
+      <div class="why">搜索框里输一句场景（帖子 / 简历 / 邀请函），挑一个模板，替换文案与图片，需要时用 AI 抠图、AI 写作、一键改尺寸。【证据：C】</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">立刻看到成图，且敢商用</div>
+      <div class="why">素材是平台授权过的，导出即可用；这份「不用查版权」的安心，是它给非设计师最强的即时反馈。【证据：C + B】</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">下一张从品牌工具箱起手</div>
+      <div class="why">上一张沉淀成模板与已批素材，下一张起手就站在品牌规范里；用得越久，团队资产越厚，换工具越疼。【证据：D】</div>
+    </div>
+  </div>
+  <div class="loop-note">"它教的不是设计，是「用系统产出可交付的视觉物」——一旦团队按模板 + 品牌工具箱干活，回到「找设计师排期」就回不去了。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>模板与工具页 SEO（首页页脚直接挂着二维码生成器、AI Logo 生成器、签名生成器、PDF 转换器等一堆工具页）+ 教育与非营利免费（K-12 可用大多数付费功能）+ 应用市场与外部集成 + 口碑扩散（G2 8,007 条、85% 五星）。【证据：C + B】</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>第一次十分钟做完一张自己敢发出去的图——那一刻它不是「设计软件」，是「我也有设计部了」。【D + C（模板与素材为官方能力）】</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>品牌工具箱 + 已批素材：团队的规范沉淀在里面，新人进来直接用。</li>
+        <li>存量资产：几千份设计文件、已排期的社媒内容、已下单的印刷物、团队与审批流——人走了资产还在，这是它敢卖企业版的底气。</li>
+        <li>习惯与授权：素材商用授权与模板心智绑在一起，换工具等于重新解决一遍版权问题。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>弱病毒：作品本身是传播物（对方看到会问「你用什么做的」），但没有强制标识或邀请机制，扩散靠场景可见度而非产品内裂变。【D】</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">首页 / 项目</span><div class="desc">所有设计的总入口，按「你的设计 / 与你共享 / 团队」分栏；侧栏挂 素材、品牌、应用、回收站。它是「先看到旧作品再动手」的场合。【C】</div></div>
+    <div class="surface"><span class="name">编辑器</span><div class="desc">产品真正的重量：画布、图层、文字、动效、AI 工具、导出与分享全在这。功能密度是它的优势也是低分评论里「界面太拥挤」的来源。【C + B】</div></div>
+    <div class="surface"><span class="name">模板与素材库</span><div class="desc">百万模板 + 1.41 亿付费素材，按场景与尺寸筛；付费素材带标识，是变现的主闸门。【C】</div></div>
+    <div class="surface"><span class="name">品牌工具箱</span><div class="desc">锁字体、色彩、Logo 与已批素材，把「不许跑版」写进系统；数量按档位切（免费 1 个 / 3 色、高级 5 个、商业 100 个、企业 1,000 个）。【C】</div></div>
+    <div class="surface"><span class="name">AI 工具区（含 Cora）</span><div class="desc">抠图、橡皮擦、AI 图层、AI 写作、图片生成、字幕；按共享额度计费，高级档额度更高。【C】</div></div>
+    <div class="surface"><span class="name">分发与印刷</span><div class="desc">社媒定时发布（高级起）、打印店下单（商业版 9 折）、Flourish 数据可视化（商业起）；把「做出来」接到「发出去 / 印出来」。【C】</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">design（一份设计）</span>
+    <span class="entity">page / slide（页）</span>
+    <span class="entity">template 与素材（图片、视频、音频、字体）</span>
+    <span class="entity">brand kit（品牌工具箱）</span>
+    <span class="entity">team 与 member（含审批流）</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>内部逻辑是「资产 → 画布 → 分发」三层：模板与素材是资产层，编辑器是画布层，导出 / 社媒 / 印刷是分发层。品牌工具箱横切三层，把资产约束注入画布、把品牌约束注入分发。所以它不是文档树，也不是专业设计软件那种图层树，而是「非设计师的流水线」——每一层都替人做了默认决定。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>日常从首页搜场景进模板，编辑器左侧是页缩略图，AI 工具集中在工具栏与右侧面板，分享与导出在右上角。重度功能（审批、CMYK 导出、品牌工具箱管理）藏在团队设置里，新用户通常碰不到——这也是「功能太多、界面拥挤」这条差评的由来。【C + B】</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">让不会设计的人做不出难看的东西，同时不逼会设计的人放弃手感——它的解法是「默认值给足，自由度留在画布里」。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">模板即默认值</span><div class="body">不给空白画布，给一个「已经排好了」的起点：版式、字号、留白都被决定过，用户只需替换内容。这一条把设计从「做决定」降级成「做选择」。【C】</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">素材授权打包进订阅</span><div class="body">1.41 亿条付费素材随订阅可用，等于替用户解决了版权这件最麻烦的事；代价是把「要不要这张图」变成「要不要为这张图升档」。【C + B（付费墙原话）】</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">品牌护栏而非风格建议</span><div class="body">品牌工具箱是强制约束：字体、色彩、已批素材可锁，商业版再加审批。让外行做不出跑版的东西，是它敢卖给企业的唯一理由。【C】</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">尺寸是一等公民</span><div class="body">一键改尺寸（社媒 / 打印 / 演示多套尺寸）——同一个设计按渠道自动重排。这是「一套内容多渠道」的真实生产力，也是非专业工具最难补的一环。【C】</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">把交付接在创作后面</span><div class="body">导出、社媒定时发布、打印下单、Flourish 可视化：不在「导出文件」处结束，而是接着把东西发出去 / 印出来。多接一段，就多一段留存。【C】</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:76%"></div></div><span class="val">首次价值</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:28%"></div></div><span class="val">上手成本 低</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:70%"></div></div><span class="val">惊喜度 中高</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:42%"></div></div><span class="val">信任度 中偏低</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:62%"></div></div><span class="val">摩擦 中高</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>十分钟做出一张自己敢发出去的图。</li>
+        <li>一键改尺寸，一套内容铺满所有渠道。</li>
+        <li>品牌工具箱让新人第一天做的东西就能见客户。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>付费墙标识太小，下载前不知情就付费。</li>
+        <li>免费档没有版本记录，改坏了只能整份回滚。</li>
+        <li>功能越多界面越挤，只想快速做张图时反而慢。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>按人订阅四档 + AI 额度加购</h5><p>免费 $0、高级 $18、商业 $25 /人/月（年付省 16% 起），企业版议价；AI Pass 与 AI 额度加购为增项；打印服务另计（商业版 9 折）。【C】</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费是能用的样机，高级是个人，商业才是团队产品</h5><p>免费档 160 万模板 / 470 万素材 / 1 个品牌工具箱（3 色）/ 5GB；高级档 360 万模板 / 1.41 亿付费素材 / 5 个品牌工具箱 / 100GB；商业档才有 100 个品牌工具箱 + 审批 + 打印 9 折。【C】</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>收钱的口子在「用出去」这一步</h5><p>免费能做出图，但「商用地用出去」处处是墙：付费素材、去水印以外的品牌权限、CMYK 打印导出、社媒定时发布、品牌工具箱数量与审批，全在高档位。【C】</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>基本对齐，但有一处张力</h5><p>基本对齐：定价页每一档都拿「能商用地用出去」当卖点（付费素材、品牌工具箱数量、审批、CMYK 导出、社媒发布），与产品里真实付费墙的位置一致。张力在另一处：它对外讲「人人都能用」，实际最能收钱的是「品牌与合规」——一旦用户只把它当免费做图工具，涨价的理由就不在用户心里。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">以下四维评分是我的主观判断（【推断】），依据是各家官网定位、定价页与用户评论，不是测量值。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Canva</th>
+          <th>Figma</th>
+          <th>Adobe Express</th>
+          <th>Gamma / Pitch</th>
+          <th>Microsoft Designer / Copilot</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>上手速度</th><td class="own">强</td><td>弱（要懂设计语言）</td><td>中</td><td>强</td><td>强</td></tr>
+        <tr><th>精修能力</th><td class="own">中偏弱</td><td>强</td><td>中高（接 PS 生态）</td><td>弱</td><td>弱</td></tr>
+        <tr><th>素材与模板规模</th><td class="own">强</td><td>中（靠插件）</td><td>强（Adobe Stock）</td><td>弱（只做演示）</td><td>中</td></tr>
+        <tr><th>价格入口</th><td class="own">$0 起，商用与团队付费</td><td>免费档够个人</td><td>中</td><td>低</td><td>捆绑进 M365</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> Canva 赢在「三件同时具备」：上手的低门槛（模板即默认值）、可商用的素材量（1.41 亿）、以及把品牌护栏与审批做成系统。任何一家只占其中一件。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> Figma 吃「要精细控制」的专业用户；Adobe Express 吃「已有 Adobe 授权」的组织；Gamma / Pitch 吃「只要一份演示」的场景；Microsoft Designer 最危险——它捆绑进 M365，把「要不要买」变成「反正已经有了」。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>模板与工具页 SEO：海量场景长尾页，吃「我现在就要一张」的搜索意图。【C】</li>
+        <li>教育与非营利免费：K-12 可用大多数付费功能，做十年后的用户。【C】</li>
+        <li>第三方口碑：G2 8,007 条、85% 五星，评论本身是转化资产。【B + C】</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>模板与工具页 SEO → 注册</strong> — 海量「XX 模板 / XX 生成器」长尾页，直接吃「我现在就要一张」的搜索意图；首页页脚那串工具页（二维码、Logo、签名、PDF 转换）就是这套打法的入口清单。【证据：C】</li>
+        <li><strong>教育与非营利渗透 → 组织采购</strong> — K-12 与非营利可用大多数付费功能，先让人在学生时代和公益组织里用熟，再由这批人带进公司走企业版。【证据：C + D】</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>往「品牌治理」横向深挖：审批流 + 资产审计 + 合规留痕，从设计工具变成品牌资产系统。</li><li>往「内容运营」横向走：社媒定时发布、成效分析、素材复用，从做图扩张到管渠道。</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>垂直做门店 / 加盟物料：总部锁模板，门店只能改字不能改版。</li><li>垂直做教育与非营利：课件、活动物料、公益传播，先占长期用户。</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>把应用市场做成「插件即能力」：让第三方在它的画布里解决行业细节。</li><li>把印刷与投放做成履约网络：设计与生产之间不再有交接损耗。</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **嵌入**。拔电测试：拿走 AI，产品照常卖 → AI 嵌入。（依据：传统工具，AI 属后加能力）</p>
+  <p class="section-intro"><strong>证据等级 B</strong> · 六维逐条都有官方声明（官网 / 定价页 / 帮助中心）或 G2 用户原话直接对得上，其中第 ②③④⑤ 维有可逐字引用的原话，故整体不低于 C 级；但本期无一手实测（无 A 级），Product Hunt 评论页又被人机验证拦住、零原话，且官网对「省多少时间」没有给出可引用的具体口径，故评 B，不给 B+。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>替掉的是「从空白画布到一张能发出去的图」这一段。原来两条路：等内部设计师排期（有排期成本与等待），或自己打开 PS / Office 从空白拼版（要会软件、要懂版式、还要自己解决素材版权）。现在：搜一个场景模板，换字换图，一键改尺寸，素材平台授权、导出即可用。官方给的产能口径是模板 160 万 / 360 万、素材 470 万 / 1.41 亿、一键改尺寸与 AI 抠图（C），但官网未披露「省多少分钟」这类数字，我不编。反向证据也在：一位用户做样式化文档「浪费了一整天来回改」——说明简单图与复杂文档是两个世界。【证据：C（官网 + 定价页）+ B（G2 原话）】</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>啃掉的是四件脏活：版式对齐、素材版权、尺寸适配、印刷下单。甩回给人的也有四件：① 品牌工具箱要自己先建（免费档 1 个、只 3 种颜色；要锁字体与已批素材得升档）；② 精修要自己上手，图层与字体细节明显弱于 Photoshop / Figma（B 原话）；③ 复杂文档的结构要自己兜——图片下方插进删不掉的行、图片塞不进单元格、下载前无法预览（B 原话）；④ 付费素材要自己逐个辨认，下载按钮上的 paid 标识小到会被忽略（B 原话）。判断：它把「最后 10% 的精细活」系统性地留给了用户，而这 10% 恰好是这个品类的真门槛——它选择不做，也就把专业用户让给了 Figma / Adobe。【证据：C + B】</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>按评论原话分三档：① 社媒图、简单演示、简历——直接用（B：good templates for presentations and resume；the platform itself is solid for novice designers）；② 文档类与多页排版——改一两处到基本重做之间（B：做到 90% 就卡住，间距与图片尺寸问题反复返工）；③ 需要图层与字体精修的设计——基本重做（B：layer 与 typography 控制明显弱于 Photoshop / Figma）。导出侧：免费档可导出 PDF / JPG / PNG，CMYK 打印导出属付费能力（C：定价页对比表）。跨端：浏览器为主，桌面端 Windows / Mac 与移动 App 为辅（C）。【证据：B + C】</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>兜底方式是「人工复核 + 部分可核对来源」，四选一里它占两条：编辑器不校验内容对错（文案、数据、合规全靠人自己看）；AI 写作与生成图不提供来源引用；可核对的是素材授权（平台背书）；可回滚的是版本——付费档最多可恢复 1,000 个历史版本、保存时间无限制，而免费用户没有版本记录功能（C：官方帮助中心）。误删有回收站兜 30 天。用户侧的自救手段在评论里很直白：文字颜色改不了、同字号显示大小不同时，只能反复刷新页面（B）。【证据：C（帮助中心）+ B】</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>分两层看。文件层错得起：删除后 30 天内可在回收站恢复，清空回收站后 14 天内联系客服仍可能找回，之后永久删除不可恢复（C：官方帮助中心）。但免费用户没有版本记录，改坏了只能靠回收站整份回滚——丢的不是一个文件，是一整轮改动（C）。账单层错不起：试用期取消邮件晚 6 小时处理仍被扣首月且拒绝退款、莫名双重扣费后只收到自动应答、工单几天内关闭（B 原话三条）。所以它的错价结构是「图便宜、账贵」：一张图做错几分钟，一次扣费错要几周去追。【证据：C + B】</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉，但要按场景拆：要精修换 Figma / Photoshop（B 原话：advanced editing 弱于这两家）；只要演示换 Gamma / Pitch；已有 Adobe 授权换 Adobe Express；企业已经有 M365 换 Microsoft Designer / Copilot（捆绑，等于零边际成本）；国内合规与本地素材换稿定 / 创客贴一类。也有用户是被服务问题赶走的（B 原话：I will never use this company ever again）。但工具能换、资产难搬：品牌工具箱、团队审批流、已排期的社媒内容、已下单的印刷物都留在它这里——这正是它敢卖企业版的理由。【证据：B + C + D】</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">以下四组指标是我的判断，不是披露值。【推断】</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>每周被导出或发布的「可商用成品」数</h5>
+      <p>价值发生在「发出去」那一刻；只看编辑次数会把大量废弃草稿算成活跃。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>带品牌工具箱的团队占比</h5>
+      <p>品牌工具箱用起来，才说明它从个人工具变成组织工具，也才撑得住涨价。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>付费素材触达率</h5>
+      <p>它是免费转付费最直接的触发器，也是口碑风险最高的那一环。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>跨渠道同源设计数</h5>
+      <p>一键改尺寸用得越多，越说明它进了真实工作流而不只是应付单张。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>计费争议率与退款时效</h5>
+      <p>它最贵的错不在画布上，在账单上；这条指标烂掉，企业采购就过不了合规。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>单份成品的返工次数</h5>
+      <p>官方强调快，但评论里「来回下载改一整天」说明返工真实存在却不被计量；这是体验的暗面。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">计费与客服是口碑的破口</span><span class="sev">高</span></div>
+      <div class="body">G2 最低分评论高度集中在钱和客服上：试用期取消邮件晚 6 小时处理仍扣首月且拒绝退款、莫名双重扣费后只收到自动应答、工单几天内关闭。功能差评是「不好用」，这类差评是「不敢用」。【B】</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">付费墙的标识太小</span><span class="sev">高 · High</span></div>
+      <div class="body">原话：他们在下载按钮上用小字写 paid and download，用户不知情就付费；对专业会员也要额外付费的素材，下载前不给出明确同意步骤。这类摩擦单次金额小，但会把「可商用」这个核心卖点反噬成「藏收费」。【B】</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">复杂文档与精修会卡住</span><span class="sev">中</span></div>
+      <div class="body">原话：做一份样式化文档到 90% 就卡住——图片下方插进删不掉的行、图片塞不进单元格、下载前无法预览，来回下载调整浪费一整天；另一条说图层与字体细节的控制明显弱于 Photoshop / Figma。【B】</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">功能越多越拥挤，且必须在线</span><span class="sev">中 · Medium</span></div>
+      <div class="body">高分用户也在抱怨：功能膨胀到 AI、演示、视频、网站、表格之后，只想快速做完一张图时界面反而碍事；另有原话指出它完全依赖稳定网络，无像样的离线模式，大文件会卡。【B】</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四条风险按「可能性 × 严重度」排，评级是我的判断。【推断】</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>计费与退款的信任风险</strong></td><td>商业模式</td><td class="sev-sev-high">高</td><td>高</td><td>G2 最低分几乎全是试用取消、误付费、双重扣费与客服失联；这类问题会直接影响企业采购的合规审查，比功能差评更难修。【B】</td></tr>
+      <tr><td><strong>精修天花板</strong></td><td>产品</td><td class="sev-sev-mid">中</td><td>高</td><td>图层与字体细节弱于 PS / Figma，专业用户做到 90% 就撞墙；它的策略是收下 Affinity 补专业侧，但两边用户的心智很难混。【B + C】</td></tr>
+      <tr><td><strong>AI 生成的同质与版权</strong></td><td>合规</td><td class="sev-sev-high">高</td><td>中</td><td>模板与 AI 生成会让大量品牌视觉趋同；一旦生成物版权或训练数据出问题，「可商用」这个立身之本会被直接质疑。官网挂安全与信任中心，说明它自己也把它当一级风险。【C + D】</td></tr>
+      <tr><td><strong>两头夹击</strong></td><td>市场</td><td class="sev-sev-mid">中</td><td>高</td><td>上：Microsoft Designer / Copilot 捆绑进 M365，Adobe Express 捆绑 Creative Cloud；下：Gamma / Pitch 吃演示、稿定类吃本地化。它的位置是「通用够用」，而通用最容易被捆绑吃掉。【D】</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>把「付费墙明示」做成信任资产</h5>
+      <div class="desc">下载前一次性列清「这张图要钱 / 这段素材需升级」，并给「只换免费替图」的一键方案。为什么：它现在被骂的不是收费，是没提前说。【判断】</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>把审批流做成企业入口</h5>
+      <div class="desc">商业版已有审批与 100 个品牌工具箱，把它做成可配置的发布闸门（谁审、审什么、留痕），企业采购的理由就从「便宜」变成「合规」。为什么：这是 Figma 与 Designer 都不擅长的组织活。【判断】</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>把「一套内容多渠道」做成真闭环</h5>
+      <div class="desc">设计 → 定时发布 → 数据回流 → 自动改版，形成渠道级循环，而不是停在导出。为什么：它已经握住内容与渠道两端，只差反馈那一段。【判断】</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>从「做图工具」变成「视觉资产的操作系统」</h5>
+      <div class="desc">对外承诺：任何团队在这里产出的视觉物，版权干净、品牌一致、渠道齐全、可审计。这句话一旦敢说并做到，它卖的就不是订阅，是合规与产能。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>让设计自己适配渠道</h5>
+      <div class="desc">同一份内容，按每个渠道的规则自动重排并回收效果，人只定调性。这样「做图」这件事从一次性劳动变成一次配置——品类的价值锚点会从「好不好看」挪到「投得准不准」。【判断】</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>上手门槛最低 + 素材商用量最大 + 品牌治理最完整 + 交付链最长（导出 / 社媒 / 印刷）。对非设计师而言，它是唯一「不用学、直接能用、还敢商用」的选择。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>精修天花板明显；付费墙标识与计费口碑是硬伤；界面因功能膨胀变拥挤；复杂文档类设计只能到 90%。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>值这个价，但要看你是谁：对每周出图的小团队，$18/人月买到的是「不请设计师」的产能与版权安心，值；对偶尔做一张图的个人，真成本不是订阅费，是撞墙后的升档与 AI 加购。它的护城河 7/10——组合拳够厚，单点不硬。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 竞品地图：它抢的是谁的活，谁又把它挤掉了</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>它不是「AI 设计」，是「把设计部拆成模板 + 素材 + 品牌护栏」。一句话：<strong>它卖的是通用视觉产能，不是审美。</strong></p><ul><li><strong>专业设计阵营</strong>：Figma、Adobe Photoshop / Illustrator——精修无敌，门槛也高，非设计师进不去。</li><li><strong>同生态阵营</strong>：Adobe Express（吃 Creative Cloud 授权）、Microsoft Designer / Copilot（捆绑进 M365）。</li><li><strong>生成器阵营</strong>：Gamma、Pitch、Beautiful.ai——只吃演示这一段，十秒出草稿。</li><li><strong>本地化阵营</strong>：稿定、创客贴等——国内素材与合规更贴地。</li></ul><p><strong>用户实际跑去哪了</strong>：要精修的去 Figma / Adobe（G2 原话直接点名）；只要演示的去 Gamma / Pitch；公司已经有 M365 的，被 Copilot 顺手接走；做国内合规物料的用本地工具。Canva 留住的是「什么都要一点、还不想学软件」的那批人——这批人最多，也最容易被「反正已经有了」的捆绑带走。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 技术底座：它靠什么撑住「谁都能用」</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>官方未公开架构，以下按产品行为与公开页面拆解，推断项已标注。</p><ul><li><strong>素材与授权层</strong>：1.41 亿条付费素材 + 470 万免费素材（定价页口径），背后是版权采购与创作者分成体系——这是十年现金流换来的资产，也是竞品最难抄的一层。【C】</li><li><strong>模板与版式引擎</strong>：160 万 → 360 万模板，加上「一键改尺寸」的自动重排；后者要求引擎理解内容元素与版式约束的映射关系，是自研能力。【C + 推断】</li><li><strong>编辑器与协同</strong>：浏览器内多人在线编辑、评论、审批（商业版）；门槛低于专业设计软件，说明它牺牲了部分图层自由度换取稳定性。【C + B】</li><li><strong>AI 层</strong>：抠图、橡皮擦、AI 图层、写作、生图、字幕，按共享额度计费且可加购 AI Pass——按量计的形态说明模型多为外采而非自研。【C + 推断】</li><li><strong>分发与履约</strong>：社媒定时发布、打印店、Flourish 可视化；这一段是「创作之后」的世界，也是它比生成器多出来的那截。【C】</li></ul><p><strong>结论</strong>：底座强在「素材授权 + 版式引擎 + 分发履约」，弱在「模型」与「精修」。它用授权的厚度换专业的深度——对大众成立，对专业用户不成立。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移机会：这一篇能拿走什么</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <ol><li><strong>付费墙的「明示」是空位</strong>：所有订阅制设计工具都在这里挨骂，谁先把「这张图要钱」在下载前说清、并给免费替图方案，谁就把别人的口碑伤转成自己的信任票。</li><li><strong>「一套内容多渠道」比生成更值钱</strong>：用户要的不是一张图，是一次被多个渠道看见。把改尺寸做成真闭环（含发布与回流），就从工具费变流程费。</li><li><strong>品牌护栏是组织级钩子</strong>：模板谁都有，能把「不许跑版」写成审批流与资产库的很少；这是 B 端愿意付年费的唯一理由。</li><li><strong>别跟模型比生成</strong>：生成越便宜，越没人愿意为「生成得好一点」付钱；愿意付钱的是「生成错了也不出事」。反过来最不该抄的是它的界面加法——功能越堆越挤，是高分用户都在抱怨的那条。</li></ol><p>还有一条：它的教育与非营利免费是十年期的获客设计，短期看是送钱，长期看是把下一代锁进工作流——这是最值得借的一招。</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现：钱从哪一步进来</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <ul><li><strong>流量来源</strong>：模板与工具页 SEO（首页页脚挂着一长串工具页：二维码生成器、AI Logo 生成器、签名生成器、PDF 转换器、PDF 转 JPG 等，全是搜索意图明确的入口）+ 教育与非营利免费 + 第三方口碑（G2 8,007 条、85% 五星）+ 应用市场与集成。【C + B】</li><li><strong>转化路径</strong>：搜到一个模板或工具页 → 免费注册 → 套模板出第一张图 → 撞上付费素材 / 品牌工具箱 / CMYK 导出 / 社媒发布 → 高级版 → 第二个同事进来 → 商业版（审批 + 100 个品牌工具箱）。真正的升档触发器是「要商用地用出去」和「多一个同事」。【C + D】</li><li><strong>变现结构</strong>：按人订阅是底盘，AI 额度加购是增项，企业版（SSO/SCIM、1,000 个品牌工具箱、专属客户成功）是大单但周期长；印刷与打印折扣是履约侧的二次收入。【C】</li><li><strong>成本结构</strong>：素材授权与创作者分成是长期固定成本（1.41 亿条的维护），模型推理按量外采，模板与 SEO 内容是主要市场投入。【C + 推断】</li><li><strong>我的判断</strong>：它的 ARPU 天花板不在「AI 好不好用」，而在「组织愿不愿意为品牌一致性买单」。所以最该做的不是把生成做得更像模型公司，而是把「品牌与合规」做深——那里有预算，也没有捆绑。</li></ul>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.canva.com/zh_cn/" target="_blank" rel="noopener">Canva 可画中文首页（人人都能使用的视觉办公套件、首屏文案、工具清单、Affinity / Flourish / 应用市场入口、桌面端下载）</a></li>
+    <li><a href="https://www.canva.com/zh_cn/pricing/" target="_blank" rel="noopener">Canva 可画定价页（免费/高级/商业/企业四档、各档模板与素材量、品牌工具箱数量、AI 额度共享、AI Pass、K-12 与非营利免费、600 万团队口径）</a></li>
+    <li><a href="https://www.canva.com/pricing/" target="_blank" rel="noopener">Canva 英文定价页（同一价格结构，用于交叉核对）</a></li>
+    <li><a href="https://www.canva.com/zh_cn/help/version-history/" target="_blank" rel="noopener">Canva 中文帮助中心 · 查看和恢复设计的历史版本（付费最多 1,000 个版本、无时间限制、免费用户无版本记录）</a></li>
+    <li><a href="https://www.canva.cn/help/version-history/" target="_blank" rel="noopener">Canva 可画帮助 · 版本记录（中文站同文，核对口径一致）</a></li>
+    <li><a href="https://www.canva.com/zh_cn/help/deleted-designs/" target="_blank" rel="noopener">Canva 帮助 · 还原或删除回收站中的设计和文件（30 天保留期）</a></li>
+    <li><a href="https://www.canva.com/help/delete-designs/" target="_blank" rel="noopener">Canva 帮助 · Restore or delete designs and files from Trash（清空后 14 天内联系客服、之后永久删除）</a></li>
+    <li><a href="https://www.canva.cn/help/delete-designs-cn/" target="_blank" rel="noopener">Canva 可画帮助 · 删除设计（放入回收站与批量删除的操作口径）</a></li>
+    <li><a href="https://www.g2.com/products/canva/reviews" target="_blank" rel="noopener">G2 · Canva 用户评论（4.7/5、8,007 条，按 Lowest Rated 排序，本期原话来源）</a></li>
+    <li><a href="https://www.producthunt.com/products/canva/reviews" target="_blank" rel="noopener">Product Hunt · Canva 产品页与评论（本期被 Cloudflare 人机验证拦住，未取到任何原话）</a></li>
+    <li><a href="https://www.canva.com/" target="_blank" rel="noopener">Canva 英文首页（产品线与视觉套件定位，用于交叉核对）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

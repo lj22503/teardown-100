@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拆解 100 个 AI 产品 · 燃冰</title>
+<meta name="description" content="每天拆一个 AI 产品。可核实的事实、一手实测、明确标注的判断。已拆解 20 个。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--paper:#FDFBF7;--hero:#FDF6EF;--surface:#FFFFFF;
+--ink:#241610;--ink-2:#4A3B31;--gray:#8A7D70;--line:#EDE4D9;
+--mango:#F97316;--mango-soft:#FFF1E4;--red:#B8221E;
+--serif:"Noto Serif SC",serif;--sans:"Noto Sans SC",sans-serif;
+--r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:var(--hero);border-bottom:1px solid var(--line);padding:56px 0 40px}
+.kicker{font-size:13px;letter-spacing:.22em;color:var(--mango);font-weight:700;text-indent:.22em}
+h1{font-family:var(--serif);font-size:clamp(2rem,5vw,3.1rem);font-weight:900;letter-spacing:.02em;margin:14px 0 12px;line-height:1.25}
+.hero p.lead{font-size:16px;line-height:1.85;color:var(--ink-2);max-width:640px;margin:0 0 8px}
+.rules{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13px;color:var(--ink-2)}
+.rule b{color:var(--mango);font-weight:700}
+.stats{display:flex;gap:34px;margin-top:26px;flex-wrap:wrap}
+.stat .n{font-family:var(--serif);font-size:30px;font-weight:900;line-height:1}
+.stat .l{font-size:12px;color:var(--gray);margin-top:6px;letter-spacing:.05em}
+
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(253,251,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 0}
+.tb-in{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:inherit;font-size:14px;color:var(--ink);outline:none}
+.search input:focus{border-color:var(--mango)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--gray)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--ink-2);font-family:inherit;transition:.15s}
+.chip:hover{border-color:var(--mango)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count{font-size:13px;color:var(--gray);white-space:nowrap}
+
+/* list */
+main{padding:34px 0 70px}
+.subhead{font-family:var(--serif);font-size:19px;font-weight:700;margin:0 0 4px}
+.subnote{font-size:13px;color:var(--gray);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 17px;display:flex;flex-direction:column;transition:.18s}
+.card:hover{border-color:var(--mango);transform:translateY(-2px)}
+.c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.c-name{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.3}
+.c-no{font-size:11px;color:var(--gray);font-family:ui-monospace,monospace;white-space:nowrap;margin-top:4px}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--gray);white-space:nowrap}
+.badge.grade{border-color:var(--mango);color:var(--mango);font-weight:700}
+.c-verdict{font-size:14px;line-height:1.72;color:var(--ink);margin:0 0 14px;flex:1}
+.c-verdict::before{content:"判断";display:inline-block;font-size:10px;color:var(--mango);border:1px solid var(--mango-soft);background:var(--mango-soft);border-radius:4px;padding:1px 5px;margin-right:7px;vertical-align:2px;font-weight:700}
+.c-tldr{font-size:12.5px;color:var(--ink-2);line-height:1.65;border-top:1px dashed var(--line);padding-top:12px;margin-bottom:14px}
+.c-tldr span{color:var(--mango);font-weight:700}
+.c-foot{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--gray);padding-top:12px;border-top:1px solid var(--line)}
+.c-foot .ev{color:var(--ink-2)}
+.c-foot .ev b{color:var(--ink);font-weight:700}
+.c-foot a{margin-left:auto;color:var(--mango);font-weight:700}
+.c-foot a:hover{text-decoration:underline}
+.empty{text-align:center;padding:60px;color:var(--gray)}
+
+footer{border-top:1px solid var(--line);background:var(--hero);padding:30px 0 44px}
+footer p{font-size:13px;color:var(--ink-2);line-height:1.9;margin:6px 0}
+footer .sig{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:15px}
+@media(max-width:640px){.toolbar{position:static}.grid{grid-template-columns:1fr}.stats{gap:22px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">拆解 100 个 AI 产品</div>
+    <h1>把产品拆到只剩一句话</h1>
+    <p class="lead">每天拆一个 AI 产品。不写「这个很好用」，只回答三件事：它到底卖什么、它靠什么活着、它最可能死在哪。每个判断都标了是事实、实测还是推断。</p>
+    <div class="rules">
+      <span class="rule"><b>01</b> 可核实的事实 · 每篇附 10+ 官方来源</span>
+      <span class="rule"><b>02</b> 一手实测</span>
+      <span class="rule"><b>03</b> 明确标注的判断</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">20<span style="font-size:15px;color:var(--gray)"> / 100</span></div><div class="l">已拆解</div></div>
+      <div class="stat"><div class="n">20</div><div class="l">篇双语报告</div></div>
+      <div class="stat"><div class="n">300+</div><div class="l">条来源链接</div></div>
+      <div class="stat"><div class="n">9</div><div class="l">条赛道</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap tb-in">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="q" placeholder="搜产品名、判断、赛道…" autocomplete="off">
+    </div>
+    <div class="chips" id="chips"></div>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<main class="wrap">
+  <h2 class="subhead" id="listTitle">全部判断</h2>
+  <p class="subnote" id="listNote">按拆解时间倒序 · 点产品名进入完整报告</p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">没有匹配的产品，换个词试试。</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="sig">燃冰 · 10 年基金产品经理，做投资平权。</p>
+    <p>这个系列拆解的是产品的方法，不是投资建议。事实来自官方页面与定价页，实测是我自己用的记录，判断一律标为判断——不把推断说成事实，不给假精度。</p>
+    <p style="color:var(--gray)">拆解 100 个 AI 产品 · 每天一篇 · 20 / 100</p>
+  </div>
+</footer>
+
+<script>
+const DATA=[{"no": "001", "slug": "001-notion", "product": "Notion", "cat": "AI 工作空间 / 知识管理", "tag": "AI 工作空间", "one": "它卖的不是 AI 能力，是「你的工作已经在它里面」这件事", "verdict": "它卖的是「你的工作已经在这」，AI 只是来收租。", "t1": "AI 是升档理由，不是独立 SKU", "t1b": "Free / Plus 只给 Trial，正式额度从 $20 的 Business 起", "t2": "真护城河是上下文，不是模型", "t2b": "你自己写的三年会议纪要，只有它有", "t3": "最大漏洞在入门", "t3b": "没有差异化引导，新人两次 AI 就触墙", "moat": "迁移成本 8 分，AI 能力 5 分，加权 7", "risk": "通用 Agent 绕过检索", "grade": null, "jtbd": "把散的会议、决策、流程收进一个能查的地方", "date": "2026-11-09", "src": 22, "zh": "001-notion/teardown-zh-notion.html", "en": "001-notion/teardown-en-notion.html", "track": "知识管理"}, {"no": "002", "slug": "002-obsidian", "product": "Obsidian", "cat": "本地优先知识管理（PKM）· AI 上下文底座", "tag": "本地优先知识管理", "one": "它卖的不是笔记软件，是「你的知识以任何 AI 都读得懂的格式，躺在你自己硬盘上」", "verdict": "Notion 是文档即数据，Obsidian 是文档即连结。", "t1": "官方不做 AI，用户替它做", "t1b": "内置 AI 为零，社区 AI 插件 1,214 个；用户把它当「notebook for AI」", "t2": "护城河是格式，不是功能", "t2b": "纯文本 + 本地文件夹：换工具成本极低，但换掉它等于放弃所有 AI 能读的上下文", "t3": "最大缺口在「意思」", "t3b": "搜索匹配文字不匹配意思；语义层是它唯一空着、也是 AI 时代最贵的一格", "moat": "格式所有权 9、生态规模 9、AI 能力 3，加权 8。CEO 自己说 app 会过时、文件才长久，护城河因此建在格式上（我的评分，非测量）", "risk": "AI 客户端长出文件系统权限", "grade": null, "jtbd": "把手边读过想过的东西，存在一个十年后还打得开的地方", "date": "2026-11-10", "src": 17, "zh": "002-obsidian/teardown-zh-obsidian.html", "en": "002-obsidian/teardown-en-obsidian.html", "track": "知识管理"}, {"no": "003", "slug": "003-capacities", "product": "Capacities", "cat": "对象化个人知识管理（PKM）· 开箱即有结构", "tag": "对象化个人知识管理", "one": "它卖的不是笔记软件，是「你不用再花三个月，先把自己的系统搭出来」", "verdict": "Notion 卖自由度，Obsidian 卖所有权，Capacities 卖「不用搭」——代价是它替你决定结构长什么样。", "t1": "它把「配置成本」当成头号敌人", "t1b": "why 页第一句就是「Stop building your system. Start using it.」，整页在骂 Notion 的数据库搭建和 Obsidian 的插件维护", "t2": "钱不赚在整理，赚在调用", "t2b": "免费版给无限 object、无限自定义类型、全平台同步；AI、查询、任务、日历、语义检索全在 Pro 之后", "t3": "它替 agent 做完了脏活", "t3b": "实测（燃冰）的判断：它已经把人、书、会议、项目清洗成带字段的对象，这正好是 personal agent 最缺的输入层", "moat": "对象模型 7、开箱结构 7、AI 4、生态 2、可迁移性 4，加权 6（我的评分，非测量）。它守住的不是技术，是「别人的系统你不想要」这件事", "risk": "移动端体验断层拖住口碑", "grade": null, "jtbd": "把读过、见过、聊过的东西存成有类型的东西，需要时能找到", "date": "2026-11-11", "src": 16, "zh": "003-capacities/teardown-zh-capacities.html", "en": "003-capacities/teardown-en-capacities.html", "track": "知识管理"}, {"no": "004", "slug": "004-reflect-notes", "product": "Reflect", "cat": "笔记 / 个人知识管理（PKM）", "tag": "笔记", "one": "打开就是今天的日记——它卖的不是功能，是把「第一分钟」做到零决策", "verdict": "它不在跟功能阵容打，在跟「第一分钟」打；但过了第一分钟，免费的 Obsidian 就在后面等着。", "t1": "爽在第一分钟", "t1b": "打开就是今天，没有新建按钮、没有 vault、没有模板选择。实测（燃冰）10 分钟能产出，前 5 分钟就出了第一个可用结果。", "t2": "痛在第二周", "t2b": "墙不是功能触发的，是 14 天试用到期触发的（Classic 无免费档，第三方 2026-10 核对 $10/月、按年计费）。付费后你换到的是「继续用」，不是「多一个能力」。", "t3": "押注在下一个范式", "t3b": "本地 .md + CLI（reflect today / search / show）+ 自带 AI key，是把笔记做成 agent 可读写的文件层。这条路上它没有竞品，但也还没有用户量证明。", "moat": "没有网络效应、没有数据锁定（文件在你自己的文件夹里）、没有模型优势，护城河只剩「打开即今天」这个习惯，而习惯靠人守、不靠系统守。", "risk": "转型期两套产品并存，用户分不清自己在用哪一个", "grade": null, "jtbd": "把当天发生的（会议、读到的、想到的）记进一个默认位置，之后靠时间与双链找回来，而不是周五晚上补分类。", "date": "2026-11-12", "src": 13, "zh": "004-reflect-notes/teardown-zh-reflect-notes.html", "en": "004-reflect-notes/teardown-en-reflect-notes.html", "track": "知识管理"}, {"no": "005", "slug": "005-hynote-ai", "product": "HyNote AI", "cat": "AI 笔记 / 会议转录", "tag": "AI 笔记", "one": "永远不要再做笔记了——它把「整理」拿走，只留下「喂素材」这一个动作", "verdict": "它把「输入」做到极宽、把「洞察」留白：好卖、好用，但护城河很薄。", "t1": "入口极宽", "t1b": "八种输入一个盒子，Apple Watch 都能录；实测（燃冰）主链路 1 分钟出可用结果，流程不用想。", "t2": "AI 在主干上，不在旁边", "t2b": "不做 AI，转录出来的一万字没人看。所以它是 embedded，不是 optional——这一点和自带 key 的笔记产品正好相反。", "t3": "护城河是薄的", "t3b": "转写与摘要是可替换的模型能力，模板是工程量；成本却随成功上升。这就是实测（燃冰）那句「好但没护城河」的结构性原因。", "moat": "交互 6、数据归属 2、AI 3、生态 3、迁移成本 2，加权 3：交互最值钱，而数据归属与迁移成本几乎为零——导出即走。", "risk": "AI 成本随成功上升", "grade": null, "jtbd": "把形态各异的素材（录音、视频、PDF、截图、链接）压成一份能扫、能搜、能对话的结构化笔记，省掉「听一遍 + 抄一遍」。", "date": "2026-11-13", "src": 12, "zh": "005-hynote-ai/teardown-zh-hynote-ai.html", "en": "005-hynote-ai/teardown-en-hynote-ai.html", "track": "知识管理"}, {"no": "006", "slug": "006-claude", "product": "Claude", "cat": "AI 对话 / 基础模型（LLM）", "tag": "AI 对话", "one": "它不是助手，是插座：模型能力做成订阅卖给你，再用 MCP 把别人的 agent 插上来", "verdict": "它把「会想」卖成订阅，却被「不让多用」拖住：能力在天花板，可达性和限额在地板。", "t1": "判断力外包，不是问答", "t1b": "用户愿意付钱的不是答案，是「它替我看出了我没看到的问题」。PH 评论反复引用的是它主动反驳用户，而不是它答得多快；实测（燃冰）T5 的结论也一样——省的是能力，不是时间。", "t2": "AI 就是产品，没有第二条腿", "t2b": "拔电测试：拿走模型，剩下登录页和空输入框。它属于最极端的 embedded 形态——不是「AI 嵌在主干里」，是主干只有 AI。所以它没有「不做 AI 也能卖」的退路。", "t3": "护城河有，但都是租的", "t3b": "模型领先会被同层追平，MCP 会被全行业采纳但很难独占，只有三大云与企业渠道是它握得最稳的一层。三层的共同问题是：全都依赖它继续领先，一旦领先变薄，订阅层的毛利立刻被限额矛盾撕开（message limits 是全部抱怨的第一位）。", "moat": "模型领先 8、协议 MCP 7、企业渠道 7、迁移成本 5、交互 3，加权 6：抄不动的只有协议位与企业渠道，模型层是租来的领先。", "risk": "同层模型被追平", "grade": null, "jtbd": "把一件真活（改一段代码、写完一份文档、读懂一堆材料）从「我自己做」变成「它先做一版，我来判断」。", "date": "2026-11-19", "src": 11, "zh": "006-claude/teardown-zh-claude.html", "en": "006-claude/teardown-en-claude.html", "track": "基础模型"}, {"no": "007", "slug": "007-framer", "product": "Framer", "cat": "建站工具 / AI 设计代理（Website Builders）", "tag": "建站工具", "one": "它卖的不是 AI，是「设计稿直接变成能上线的站」：画布即生产环境，AI 只是把这一步再压短。", "verdict": "它把「设计稿直接变成能上线的站」卖成了订阅，AI 只是加速器；真正的护城河是编辑器手感＋托管＋模板市场，真正的伤口是按站点、按人头、按用量叠起来的账单。", "t1": "AI 是加速器，不是产品本体", "t1b": "官网把 Agent 放在第一屏：描述需求 → 生成布局与组件 → 在画布上改 → 一键发布。但实测（燃冰）走完一圈的结论是：AI 替掉的是「从零搭骨架」这一段，审美判断仍由人做。拔掉 AI，产品还在。", "t2": "真正的门槛是软件，不是模型", "t2b": "实测（燃冰）原话：门槛在产品本身的 SEO，以及设计用户的习惯，在软件。托管、CMS、AEO、Core Web Vitals、99.99% uptime 这些是模型给不了的，也是竞品最难一次补齐的。", "t3": "账单是它最脆的一根梁", "t3b": "首页不提一个价格，定价页却叠了三层：站点订阅 + 席位（HK$81/编辑器）+ 附加包（语言、A/B、Advanced hosting）。Trustpilot 约 1.6 分、74% 一星，抱怨集中在计费与取消，而不是设计能力——这就是「营销面干净 / 账单面复杂」的代价。", "moat": "编辑器手感 7、托管/CMS/SEO 一体化 7、模板生态 7、迁移锁定 8、价格与支持 4、AI 能力 5，加权 6：抄得动的是 AI，抄不动的是「设计即上线」这套耦合。", "risk": "账单不可预测引发的信任崩塌", "grade": null, "jtbd": "把一个设计想法（截图、参考站、Figma 稿）变成能对外发布、能被搜索引擎抓到的真站点，不经过开发交接。", "date": "2026-11-17", "src": 12, "zh": "007-framer/teardown-zh-framer.html", "en": "007-framer/teardown-en-framer.html", "track": "设计"}, {"no": "009", "slug": "009-figma", "product": "Figma", "cat": "设计工具 / 协作式界面设计平台（Design Tools）", "tag": "设计工具", "one": "它卖的不是 AI，是「一个链接让设计、产品、开发同时进同一个文件」；AI 是后加的一层加速，不是产品本体。", "verdict": "它是设计行业的默认工作台，护城河是「同事都在这儿」的协作网络与文件标准，不是 AI；而它现在最疼的地方不是能力，是席位账单、权限与账号安全。", "t1": "AI 是后加的一层，不是产品本体", "t1b": "官网现在把 Figma Agent 与 MCP 摆在显眼位置，但实测（燃冰）走完一圈的结论是：它替掉的是找组件、摆版式的那段时间（我做一次页面花了 132 积分），不是判断。拿掉 AI，它还是那个设计工具——能画、能改、能交付。", "t2": "门槛在软件，不在模型", "t2b": "实测原话：它的门槛在于设计和原型编辑。这句和 007 Framer 正好互为镜像——一个的门槛在软件（设计判断），一个在软件（SEO 与托管），都不在模型。这也解释了它为什么敢把 AI 做成 credits 附加项：核心价值不靠它。", "t3": "最脆的梁是席位账单与权限", "t3b": "Free 档封掉 inspector（Dev Mode），付费档按三类席位分别计价；G2 的负面反馈里有三条互相独立的投诉：外部协作者被系统自动升成 full member 并计费 14 个月、错误计费被承认却拒退款、Team Admin 拿不到文件的权限。这些都不是设计问题，是计费与权限模型的问题。", "moat": "协作网络效应 9、组件与设计系统沉淀 8、文件与交付标准 8、社区生态 8、AI 能力 6、价格与账单体验 4，加权 8：能被复制的是功能，复制不了的是「同事都在这里」。", "risk": "席位与 credits 计费持续损伤信任", "grade": null, "jtbd": "把一个界面想法变成可评审、可交付的稿：能改到像素级、能点得动、能交给开发照着做。", "date": "2026-11-18", "src": 12, "zh": "009-figma/teardown-zh-figma.html", "en": "009-figma/teardown-en-figma.html", "track": "设计"}, {"no": "010", "slug": "010-fathom", "product": "Fathom", "cat": "AI 会议记录 / 会议智能（AI Meeting Notetakers）", "tag": "AI 会议记录", "one": "它卖的不是「转写」，是「会开完，纪要和下一步已经在那儿」；免费档厚到不像免费，是它最锋利的获客武器，也是最脆的变现梁。", "verdict": "它是会议的下游工厂：一段对话进去，纪要、行动项、跟进邮件出来。墙不在模型，而在「免费档太厚」与「平台原生免费捆绑」之间。", "t1": "免费档厚到不像免费", "t1b": "无限录制、无限转写、即时摘要都在 0 美元档（定价页原文）。评论里至少两条独立原话在说这件事：一条写 I was actually confused with the features that they offered me for free，另一条写几乎担心他们给太多、试用期一到会不会收走。同一份定价页上，个人升级到 Premium 只买到高级摘要、AI 行动项、对话式助手与自定义 bot——也就是说，个人用户几乎感受不到那 16 美元的必要性。", "t2": "门槛在识别，不在摘要", "t2b": "实测（燃冰）三问的结论是：值这个价（省的是记录时间，而记录在免费档就免费），门槛在模型这一侧，具体是语言识别准确度。这与 009 Figma（门槛在软件）正好互为镜像。摘要文本谁都能写像，能不能把多人抢话、口音、专业词写对，才是这个品类的地基。", "t3": "最脆的梁有三根：免费太强、平台原生、定价权已不在自己手里", "t3b": "第一根：评论里已经出现「Pro 试用两周后降回免费、价值大幅下降」的案例。第二根：官网自己列的对手里有 Google Meet 的 Gemini 与 ZoomMate，平台方开会时本来就在场，边际成本为零。第三根：2026-04-15 起它归属 Superhuman（官网首页横幅：FATHOM IS NOW PART OF SUPERHUMAN），独立定价权不再完全由自己掌握。", "moat": "免费档与 bot-free 8、集成与 MCP 7、团队工作流 6、品牌与分发 6、识别与模型 5、独立定价权 4（已被收购），加权 6：能被复制的是功能，难复制的是「个人先用顺、团队再买单」这条路径。", "risk": "平台原生免费能力吞掉品类", "grade": null, "jtbd": "把一场会变成能直接用的三样东西：可检索的转写、能读的摘要、能派活的行动项。", "date": "2026-11-19", "src": 12, "zh": "010-fathom/teardown-zh-fathom.html", "en": "010-fathom/teardown-en-fathom.html", "track": "会议"}, {"no": "011", "slug": "011-elevenlabs", "product": "ElevenLabs", "cat": "AI 语音生成 / 语音智能体（ai-voice-agents · text-to-speech）", "tag": "ai-voice-agents", "one": "它卖的不是「配音」，是「一段声音可以被复制、编辑、搬进任何场景」；音质是它的城墙，积分制是最常被骂的那道门槛。", "verdict": "它是语音这一层的「模型 + 组件库 + 插座」：声音可克隆、可复用、按字符计费。墙不在功能表，在音质最后那点「像人」，以及中文场景里别人更便宜。", "t1": "音质是它唯一不可替代的东西", "t1b": "评论里夸得最多的三件事指向同一个点：自然（60 次计数）、克隆真实（22）、多语种（15）。而抱怨最具体的一条也指向它：长文本、跨会话的同一把声音会漂，数字与缩写要手动拼成字母才读对。用户愿意为「像」付钱，也会因为「不像同一个」立刻走人。", "t2": "门槛在模型，不在界面", "t2b": "实测三问的结论：值这个价，因为声音可复制、还能在声音市场里交易；门槛在模型与声音数据的积累，不在交互设计。界面只负责让你把稿子贴进去，决定成败的是模型对情感、口音、长句的处理。这和 010 Fathom（门槛在识别）是同一类结论：AI 产品的墙都在模型那一侧。", "t3": "最脆的梁有三根：积分计费、中文本地化、开源与大厂追平", "t3b": "第一根：1 星差评集中在积分——页面写按月，实际按积分扣，两条 2 分钟语音扣 50,000 积分，客服 48 小时未回。第二根：中文要外挂（实测原话：中文配音 MiniMax 更便宜、更符合中文习惯）。第三根：Deepgram、Cartesia Sonic、Fish Audio 都在同一栏，差距在缩小，价格在往下走。", "moat": "模型与音质 9、声音库与生态 8、品牌与发布节奏 8、开发者接口 8、企业合规 7、中文与本地化 5，加权 7：能被复制的是接口与档位，难复制的是这几年攒下的声音数据与「一耳朵就听得出」的音质。", "risk": "模型商品化：开源与云厂追平音质", "grade": null, "jtbd": "把一段文字变成能播的人声，并且能换人、换语言、换情绪，不用重录。", "date": "2026-11-20", "src": 12, "zh": "011-elevenlabs/teardown-zh-elevenlabs.html", "en": "011-elevenlabs/teardown-en-elevenlabs.html", "track": "语音"}, {"no": "012", "slug": "012-gamma-3", "product": "Gamma", "cat": "AI 演示文稿 / 视觉叙事平台（ai-presentation · docs-decks-sites）", "tag": "ai-presentation", "one": "它卖的不是 PPT，是「一段想法直接变成能给人看的东西」——把审美做成工作流，把人类判断嵌进管道。", "verdict": "它把「审美」做成了流水线，把「判断」留成了人工节点——墙不在生成，在场景与模板的密度。", "t1": "审美是它唯一不可替代的东西", "t1b": "实测第一感受不是「能生成」，是「它很好看」：内置的场景与版式把下限抬起来了，原来要么花钱找设计师、要么自己做得很难看。", "t2": "门槛在设计工作流，不在模型", "t2b": "模型是 Claude、ChatGPT + DALL·E、Gemini、Flux 等外采组件（官网 FAQ 自述）；它自己的资产是流程编排、模板与交互，这才是别人难追的部分。", "t3": "最脆的那根梁：配额刹车与中文场景", "t3b": "实测生成 20 张只落 10 张，直接被推去付费——付费墙立得早，口碑风险也在这儿；另外英文优先的模板与排版，中文场景要自己补。", "moat": "护城河不在模型，在模板密度、场景库和「人类判断节点」的流程设计——能被追平，但要花时间与大量真实稿件。", "risk": "模型外采与调度成本", "grade": null, "jtbd": "把想法变成一份能直接发出去的成品", "date": "2026-11-24", "src": 16, "zh": "012-gamma-3/teardown-zh-gamma-3.html", "en": "012-gamma-3/teardown-en-gamma-3.html", "track": "设计"}, {"no": "013", "slug": "013-slack", "product": "Slack", "cat": "B2B 协作 / AI 工作平台（工作操作系统 + Agent 托管层）", "tag": "B2B 协作", "one": "它卖的不是聊天，是「把任意业务动作变成频道里一次可被 @ 的调用」；2026 年它的赌注不是造更强的模型，是当 agent 的家——双向 MCP + Skills + 权限模型，让别人家的 AI 住进来。", "verdict": "它是把业务动作标准化成消息流原子的协议层；AI 时代它不争「谁的模型强」，争「agent 住在谁家」。", "t1": "护城河是协议，不是功能", "t1b": "12 个原子（Channel / Canvas / List / Message / Huddle / App / Agent / Slackbot / Workflow / MCP tool / Search / 权限）拼出四种封装：Template 给人、Slackbot Skills 给团队方法、Agent + 双向 MCP 给机器、Workflow Builder 给流程。它不自己长全部功能，让 2,600+ 应用替它长——所以功能表永远追不上，接入位永远在。", "t2": "AI 的计价单位从席位换成额度", "t2b": "定价页原文：Free 与 Pro 的 Slackbot 只是 limited trial，Business+ 与 Enterprise+ 才持续可用，只有 Enterprise+ 写 no weekly message limits，超额买 Salesforce Flex Credits；Workflow Builder 则是 Pro 起的付费功能。两条放在一起说明：AI 在它这里不是加量项，是分档线——这也是 2026 年 SaaS 定价最值得盯的一处变化。", "t3": "流量是一座 13 语种的大站，不是一条爆款", "t3b": "sitemap 实测（2026-11-26）：营销站英文 1,769 页，13 个语种各一份（zh-CN 1,478 页），其中 blog 1,179 页是最大单一板块；Marketplace 2,881 页；帮助中心 579 页（578 篇 × 13 语言）。对比页两套并存：产品级 /compare/slack-vs-teams、/compare/slack-vs-email，博客级 /blog/compare/* 18 条（13 个竞品 vs 页 + 4 个 alternatives 页 + 1 个德语法务页）。这是典型的「大站 + 目录 + 帮助中心」三件套，不靠单篇爆款。", "moat": "协议与权限 9、分发与目录 9、工作场所占据 9、AI 能力 6、独立定价权 5（Salesforce 旗下）、防 AI 抓取 7，加权 8：能被复制的是功能，难复制的是「2,600 个应用已经按你的身份与权限模型写好了」。", "risk": "平台捆绑：Teams 与 Google Chat 把「聊天」做成免费默认", "grade": null, "jtbd": "让一件事在同一个地方被说清、被决定、被跟踪，而不是在邮件、IM、文档、工单之间搬。", "date": "2026-11-26", "src": 18, "zh": "013-slack/teardown-zh-slack.html", "en": "013-slack/teardown-en-slack.html", "track": "协作与自动化"}, {"no": "014", "slug": "014-taskade", "product": "Taskade", "cat": "AI 协作 / 任务与 Agent 平台（Workspace DNA：Memory + Intelligence + Execution + Interface）", "tag": "AI 协作", "one": "它不是任务工具，是一台「把业务流程一句话变成可运行 app」的机器：Projects 存数据、Agents 做判断、Automations 跑执行、Genesis App 当界面——官方把这套叫 Workspace DNA，把结果回流的机制叫 Living Loop。", "verdict": "它把「一个工作区」拆成四层同构（数据/智能/执行/界面），再用四种封装（项目/agent/自动化/app）把同一份对象图卖四遍；护城河不在模板数量，在「结果回流成记忆」这条环。", "t1": "四层同构：一份数据，四种封装", "t1b": "Memory（Projects 存数据）→ Intelligence（Agents 做判断）→ Execution（Automations 跨 100+ 集成执行）→ Interface（Genesis App 当界面）。四种入口指向同一个对象图：Projects 给人用、Agents 给问的人用、Automations 给系统用、Genesis App 给终端客户用。所以它既能卖模板，也能卖 agent，也能卖 app——不是三条产品线，是同一层的三种包装。", "t2": "Living Loop：结果必须回流成记忆", "t2b": "官方原话：Memory 提供上下文 → Intelligence 做决定 → Execution 产出结果 → 结果回流成新的 Memory。最具体的一处设计是「agent 的记忆不是一个黑盒，而是一个 Project」——可浏览、可编辑、可搜索、可 fork。这一招把「AI 记忆」从不可控，变成工作区里一张能被人改的表；也决定它每用一次会比上一次更准。", "t3": "28,602 页里，只有 14.3% 是手写的", "t3b": "sitemap 实测（2026-11-26，17 个子 sitemap）：程序化资源页 18,376 页 = 64.2%（templates 3,997 / generate 4,526 / agents 3,169 / automate 2,361 / prompts 2,205 / convert 2,118）；UGC app 页 6,135 页 = 21.4%（community apps + 495 个作者页）；手写营销内容只占 14.3%（blog 1,125 / marketing 867 / learn 435 / wiki 573 / docs 169 / compare 197 等）。197 条对比页再拆：155 条是 free--alternative，33 条是纯第三方模型对比（gpt-vs-claude 这类），只有 6 条是 taskade-vs-*。这不是品牌对比，是纯吃搜索量的结构。", "moat": "四层同构 8、分发规模（28,602 页 + UGC）7、GEO 完整度 8、模板与 App Kit 资产 6、数据模型深度 5、品牌与信任 4，加权 6：能被复制的是模板与页面，难复制的是「结果回流成记忆」这条环与创作者侧的资产市场。", "risk": "「一句话建 app」被上游模型与通用 agent 商品化", "grade": null, "jtbd": "把「一个业务的流程」变成「一个能跑的系统」：数据有地方存、判断有人做、重复动作自己跑、界面能给客户看。", "date": "2026-11-26", "src": 22, "zh": "014-taskade/teardown-zh-taskade.html", "en": "014-taskade/teardown-en-taskade.html", "track": "协作与自动化"}, {"no": "015", "slug": "015-midjourney", "product": "Midjourney", "cat": "AI 生成图像 / 视频（ai-generative-media）：文字或图片进，图像与视频出；网页端为主，Discord 仍留命令入口", "tag": "ai-generative-media", "one": "它不卖工作流，卖审美上限：一次出四张、挑一张、再放大；风格不是提示词，是一个可复用的编号。", "verdict": "它把「审美判断」外包给用户、把「可复用的风格」做成资产，再按 GPU 小时卖订阅；护城河在审美模型与社区反馈池，不在工作流。", "t1": "四宫格：把「生成」变成「挑选」", "t1b": "每次出 4 个候选，用户点放大或做变体。它不解释为什么这么画，也不给可编辑的中间层——审美判断留在人手里，代价是反复重试。G2 差评里「要试很多次才能拿到想要的结果」「很难一次出对」就是这条设计的副作用。", "t2": "Fast / Relax：把 GPU 时间当货币卖", "t2b": "定价页写明额度单位是 Fast hours，并直接换算成产出：Basic 3.3 小时 ≈ 1,064 张 SD 图或 100 条 SD 视频（HD 视频不含）；Mega 60 小时 ≈ 19,200 张或 1,800 条。Standard 起 Relax 不限量但更慢，等于把闲置算力折价卖出去。", "t3": "没有免费档，也没有工单客服", "t3b": "定价页只有四档付费，Product Hunt 评论里 1 星集中骂三件事：no free trial、取消后仍被扣款（predatory billing）、找不到客服。官网把支持指向 Discord 与 help page，账单问题给 billing@midjourney.com 邮箱——没有工单系统，这是 60 人研究室的取舍。", "moat": "我的评分，不是测量：审美模型 + 十年社区审美语言是真护城河（+2），缺精确编辑与无免费档是两处可被单点突破的缺口（-3）。", "risk": "被免费入口吞掉增量", "grade": null, "jtbd": "把脑子里的画面变成能给人看的图：快、好看、能直接放进提案、店铺或社媒。", "date": "2026-12-04", "src": 13, "zh": "015-midjourney/teardown-zh-midjourney.html", "en": "015-midjourney/teardown-en-midjourney.html", "track": "设计"}, {"no": "016", "slug": "016-relay-app", "product": "Relay.app", "cat": "AI 工作流自动化 / 无代码智能体（ai-workflow-automation）：把 Gmail、Slack、Notion 这类系统的动作串成流程，并在关键出口处强制过人或留痕", "tag": "ai-workflow-automation", "one": "它卖的不是自动化，是「自动化到关键一步先停下来问人」：一条流程里塞进审批、表单、等待，把 AI 干事和人对风险签字绑在一起。2026 年 9 月它已关停，团队并入 Google Chrome。", "verdict": "它把「AI 干活前先让人签字」做成了产品积木，这是这条赛道里最对的一刀；但公司没等到这套积木变成壁垒——人一走，产品就关，数据全删。", "t1": "一句原话概括它的全部差异化：AI 干事，人点头", "t1b": "PH 评论高频词是 human-in-the-loop（20 次）、workflow automation（29 次）。它把「AI 步骤」和「核准积木、表单收集、等待 Webhook」摆在同一张画布上，对外发信、发帖这类不可逆动作必须先过人。", "t2": "便宜得不像自动化工具：$19 一个月替掉一个双倍价钱的专用 SaaS", "t2b": "一位用户原话：用一个 Google Form + 一个 AI agent + 几条工作流，替代了原本花费「双倍于整份订阅」的专用 SaaS，且每月只吃掉几百步。Professional 年缴 $19/月，这个价格锚点就是它抢客户的主武器。", "t3": "死因不在产品，在人：创始人回 Google，产品直接清盘", "t3b": "2026-08-15 关免费档、09-14 停付费档、9 月全站关停，官网写明所有账号、工作流、运行历史永久删除。多家媒体报道创始人 Jacob Bank 并入 Google 任 Chrome 产品副总裁，并非收购。产品是好产品，退出是一条没有买家的退出。", "moat": "我的评分，不是测量：产品层有一层「审批即节点」的设计壁垒，公司层没有壁垒——创始人一走产品直接关停，这是护城河被现实判负最直接的证据。", "risk": "产品关停、数据清零", "grade": "B+", "jtbd": "把跨系统的重复动作串起来，并在有风险的出口处强制过人或留痕。", "date": "2026-12-09", "src": 13, "zh": "016-relay-app/teardown-zh-relay-app.html", "en": "016-relay-app/teardown-en-relay-app.html", "track": "协作与自动化"}, {"no": "017", "slug": "017-gmail", "product": "Gmail", "cat": "生产力工具 · 邮箱（邮件基础设施）", "tag": "生产力工具 · 邮箱", "one": "免费邮箱的默认答案： 把「收发邮件」做成别人绕不过去的基础设施，AI 只是后来往上加的一层。", "verdict": "它是系列里第一个「AI 之前就已经赢了」的产品：AI 在它身上加了一层皮，没改它的骨架。", "t1": "AI 不是它的卖点，是它的续命针", "t1b": "邮件品类的天花板不在「写得快」，在「地址搬不走」。Product Hunt 534 条评价里被提最多的是集成（42）、可靠（41）、垃圾过滤（37），没有一条是「因为 Gemini 我才用 Gmail」。", "t2": "它最贵的一次错，发生在 30 秒之后", "t2b": "撤销发送只有 5 / 10 / 20 / 30 秒四档（官方帮助中心），过期即不可逆。AI 写的那部分，官方文档自己写着「不保证事实正确」，等于把兜底交回给人。所以它同时是「错得起」和「错不起」的产品。", "t3": "脏活它啃掉大半，把两件最脏的留给了用户", "t3b": "垃圾过滤、跨端同步、存储扩容它自己扛；留下的是「误判后的复核」和「收件箱纪律」——用户原话就是「加标签、归档、退订」，一周 20-30 封是自己管出来的。", "moat": "我的评分，不是测量。地址 + 历史邮件 + 企业合规三件套叠起来是消费级软件里最硬的锁定之一；AI 在这个分数里贡献接近 0。", "risk": "广告与隐私的张力", "grade": "B", "jtbd": "把「我要联系谁」变成「对方收到了」，并且以后还找得到。收、发、搜、归档四件事必须一次做对。", "date": "2026-12-09", "src": 16, "zh": "017-gmail/teardown-zh-gmail.html", "en": "017-gmail/teardown-en-gmail.html", "track": "基础设施"}, {"no": "018", "slug": "018-jetbrains", "product": "JetBrains", "cat": "AI 编程 · IDE 与编码 Agent（ai-code-editors）", "tag": "ai-code-editors", "one": "把 Agent 装进 IDE： 用二十年的代码语义索引做底座，AI 只在「它已经读懂的项目」里好用；出了自家 IDE，一文不值。", "verdict": "它是这一百篇里少见的「AI 是插件、IDE 才是护城河」的头部玩家。", "t1": "代码理解是真的，账单也是真的", "t1b": "Junie 调的是 IDE 的符号索引、调用层级、usage 搜索，而不是把文件当文本 grep（2026-05 官方更新，博客标题就是「They Got Faster and Cheaper」）。Reddit 一位 C# 开发者原话：这次没有 dirty vibe coding 的感觉，像把任务交给一个真开发者——但他两小时就把免费额度烧完了。", "t2": "它最贵的一次错，是「成功但没用」", "t2b": "JetBrains Marketplace 一位用户原话：一个窄范围的 code review 任务烧掉 35 credits，产出是「Oh this is foundationally flawed. I'm sorry I wasted your time.」，没有任何可用结果；他转述官方支持的说法是 credits 不退，因为「它可能是错的」。错不可怕，白跑才贵。", "t3": "脏活在 IDE 里啃得干净，出了 IDE 全甩回来", "t3b": "项目索引、跑测试、跨文件编辑它自己扛；要你写 .junie/guidelines.md、要你逐 diff 复核、要你自己盯 credit 余额，MCP 还只让配一个 server（插件页用户原话）。在 IDE 内它是工具，出了 IDE 是另一套要自己搭的活。", "moat": "我的评分，不是测量。护城河在 IDE：二十年的语义索引、检查器生态、团队评审标准；AI 这一层贡献有限，模型可换、可 BYOK，替代品一个季度就能追上。", "risk": "credits 计费与口碑的冲突", "grade": "B", "jtbd": "把「我要改这块业务逻辑」变成「改完了、测试绿了、diff 能讲清为什么」。", "date": "2026-12-09", "src": 15, "zh": "018-jetbrains/teardown-zh-jetbrains.html", "en": "018-jetbrains/teardown-en-jetbrains.html", "track": "开发工具"}, {"no": "019", "slug": "019-final-round-ai", "product": "Final Round AI", "cat": "AI 求职 · 实时面试 Copilot（interview-copilot）", "tag": "interview-copilot", "one": "把「现场组织语言」这一步搬到屏幕上： 真正被卖的不是模型，是「在别人的会议软件里不被看见」——而这恰好是它最容易失效的一层。", "verdict": "它卖的不是 AI，是「隐形」。", "t1": "它到底卖什么", "t1b": "卖面试当下的那 30 秒：不是教你准备，是你听不清、答不上来时，屏幕右侧给出一段能照着念的第一人称答案。免费层（简历、JD 解析、AI Mock Interview）只是把付费墙后面的东西先演示一遍。（证据：C）", "t2": "谁在付钱", "t2b": "候选人自己付，公司一分不付。所以定价不是按「招聘价值」定，是按「一次面试的焦虑值 + 一张信用卡」定。$25 到 $148 的跨度，本质是把「短期求职者」当现金流来源。（证据：C + D）", "t3": "最脆的地方", "t3b": "不是模型，是隐形：官方自己承认在 HackerRank、CodeSignal 这类监考环境里 overlay 会露；第三方也记录了 Talview 等平台的检测与封禁。它承诺的那件事（不被发现）恰恰是它控制不了的。（证据：C（官方 is-legit 博客）+ D（第三方汇总））", "moat": "护城河只有两层：把音频采集、说话人区分、overlay 隐形、平台兼容这些脏活做顺；以及搜索与内容占位。两层都经不起一次平台封杀或一次退款风波，也都能被同价竞品在半年内追上；真正的壁垒（会议软件原生集成）不在它手里。（D）", "risk": "平台检测与封杀", "grade": "B", "jtbd": "在听不清、答不上来的那 15 秒里，给出能直接念出来的答案", "date": "2026-12-10", "src": 12, "zh": "019-final-round-ai/teardown-zh-final-round-ai.html", "en": "019-final-round-ai/teardown-en-final-round-ai.html", "track": "求职"}, {"no": "020", "slug": "020-pitch", "product": "Pitch", "cat": "AI 演示文稿 · 协作式 deck 平台（ai-presentation-software）", "tag": "ai-presentation-software", "one": "把「做一份能拿出去讲的 deck」从单机文件搬进浏览器： 它真正卖的不是 AI 生成，是「几个人同时改、每页都不掉品牌、发出去的链接知道谁看了多久」——AI 只是这一轮被迫补上的入口。", "verdict": "它卖的不是 AI 生成，是「团队一起把 deck 做到能交出去」的合规与可追踪。", "t1": "它到底卖什么", "t1b": "卖「一起」和「可控」：多人实时同编、逐页评论与状态、品牌库锁字体与模板、pitch room 把 deck 变成可追踪的客户页面。AI 是这一轮补上的入口——prompt 或 Claude/ChatGPT 出草稿，落回它的编辑器里精修。（证据：C）", "t2": "它的钱从哪来", "t2b": "五档坐席订阅。真正的付费墙不在「能不能用 AI」，在「能不能把文件干净地交出去」：PPTX 导出、去标识、无限高级链接、无限版本历史，全在 Plus/Team/Business 之上。免费层的 500 credits 一次性、不续，用完要么加购要么手做。（证据：C）", "t3": "它最贵的一次错", "t3b": "不是 AI 写错一页，是「导出的 PPTX 和你在浏览器里看到的不是一个东西」——官方帮助中心口径：动画、转场、上传的视频与录制不导出（视频变缩略图），图表可能变、字体会退回 Calibri。对外交付场景里，这一层错等于整份文件返工。（证据：C（官方帮助中心口径，经第三方汇总引述） + B）", "moat": "护城河是「把精细控制、多人协作、品牌护栏三件互相矛盾的事同时做进浏览器」的工程积累，加上团队资产沉淀；但它站在别人的分发上（AI 入口、PPTX 格式），2024 年砍掉约三分之二人力后，节奏靠自筹撑着。（D）", "risk": "AI credit 的经济性", "grade": "B", "jtbd": "在有人要看的那个场合，按时拿出一份不掉品牌、还能改、还能追踪的 deck。", "date": "2026-12-10", "src": 12, "zh": "020-pitch/teardown-zh-pitch.html", "en": "020-pitch/teardown-en-pitch.html", "track": "设计"}, {"no": "021", "slug": "021-canva", "product": "Canva", "cat": "视觉办公套件 · 设计协作平台（visual-suite / design-collaboration）", "tag": "visual-suite", "one": "把一个「设计部」拆成三样东西塞进浏览器： 1.41 亿条可直接商用的素材、百万级模板、和一套让外行不出错的品牌护栏——它卖的不是审美，是「不用等设计师也不会做崩」。", "verdict": "它卖的不是「AI 帮你设计」，是「把设计这件事的门槛从手艺挪到系统」。", "t1": "它到底卖什么", "t1b": "卖「不用会设计也能出能用的图」。三根柱子：1.41 亿条付费素材（解决版权与素材荒）、百万级模板（解决从 0 到 1 的版式）、品牌工具箱 + 审批（解决多人做同品牌时必然跑版）。AI 是这一轮的加速器，不是承重墙。（证据：C）", "t2": "它的钱从哪来", "t2b": "按人订阅四档 + AI 额度加购。真正的付费墙不在「能不能用」，在「能不能商用地用出去、能不能被别人看见是你的品牌」：去付费素材、品牌工具箱数量、审批流、CMYK 打印导出、社媒定时发布，逐档放开。免费档的 1 个品牌工具箱只有 3 种颜色，是刻意留的钩子。（证据：C（定价页对比表））", "t3": "它最贵的一次错", "t3b": "不是 AI 画歪一张图，是「账单与预期不一致」：G2 最低分评论里反复出现同一类事——试用期取消的邮件晚处理 6 小时就被扣首月并拒绝退款；下载按钮用小字标 paid 导致误付费；莫名双重扣费后客服只回自动应答。一次扣错的钱不多，但丢掉的是「敢把公司订阅挂在它名下」的信任。（证据：B（G2 原话））", "moat": "护城河是素材授权规模（1.41 亿）+ 模板供给 + 品牌治理 + 多端与印刷履约的组合，追单一功能容易、追这套组合很难；但 AI 生成能力本身不是护城河，模型外采、（推断）且被 Office 与 Adobe 从两侧夹住。", "risk": "计费与退款的信任风险", "grade": "B", "jtbd": "在有人要看的那个时间点，拿出一张不掉品牌、尺寸对、版权干净的东西。", "date": "2026-12-11", "src": 11, "zh": "021-canva/teardown-zh-canva.html", "en": "021-canva/teardown-en-canva.html", "track": "设计"}];
+const tracks=[...new Set(DATA.map(d=>d.track))];
+const chips=document.getElementById('chips');
+let active='全部';
+function mkChip(t){
+  const b=document.createElement('button');
+  b.className='chip'+(t==='全部'?' on':'');b.textContent=t;
+  b.onclick=()=>{active=t;[...chips.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');render();};
+  chips.appendChild(b);
+}
+mkChip('全部');tracks.forEach(mkChip);
+const q=document.getElementById('q');q.addEventListener('input',render);
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function render(){
+  const term=q.value.trim().toLowerCase();
+  const list=DATA.filter(d=>{
+    const inTrack=active==='全部'||d.track===active;
+    const hay=(d.product+' '+d.verdict+' '+d.one+' '+d.t1+' '+d.cat+' '+d.track).toLowerCase();
+    return inTrack&&(!term||hay.includes(term));
+  }).reverse();
+  document.getElementById('count').textContent=list.length+' 个';
+  document.getElementById('listTitle').textContent=active==='全部'?'全部判断':active;
+  document.getElementById('listNote').textContent=active==='全部'?'按拆解时间倒序 · 点产品名进入完整报告':'赛道对照 · '+list.length+' 个产品';
+  document.getElementById('empty').style.display=list.length?'none':'block';
+  document.getElementById('grid').innerHTML=list.map(d=>`
+    <article class="card">
+      <div class="c-top">
+        <div><div class="c-name">${esc(d.product)}</div><div class="c-no">No.${esc(d.no)} · ${esc(d.date)}</div></div>
+        <span class="badge${d.grade?' grade':''}">${esc(d.grade||d.track)}</span>
+      </div>
+      <p class="c-verdict">${esc(d.verdict)}</p>
+      <div class="c-tldr"><span>一句话</span> ${esc(d.one).slice(0,88)}${d.one.length>88?'…':''}</div>
+      <div class="c-foot">
+        <span class="ev">来源 <b>${d.src}</b> 条</span>
+        <span>${esc(d.risk).slice(0,12)}</span>
+        <a href="${esc(d.zh)}" target="_blank">完整拆解 →</a>
+      </div>
+    </article>`).join('');
+}
+render();
+</script>
+</body>
+</html>

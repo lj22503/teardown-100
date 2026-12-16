@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Groq Chat — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-groq-chat.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-groq-chat.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-16</span>
+  <span class="dot"></span>
+  <span>产品：Groq Chat</span>
+</div>
+
+<h1>Groq Chat<span class="tag">它卖的不是聊天框，是「不用等」：LPU 把出字压到几乎即时，聊天窗只是这块硬件的展示柜。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">AI 推理云 / AI 聊天</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官方未公开用户数与对话量；Product Hunt 产品页显示 53 条评论、5.0 分、1.1K followers，2 次 launch（2024-01 与 2024-02）。</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">聊天窗免费、免配置（B：「Free to try, no setup」）；收费在 GroqCloud API：按百万 token 计价，限额分 Free / Developer 两档，另有 Batch 与 Flex 处理模式（C：docs/models 与 docs/rate-limits）。本篇未核到公开标价页——groq.com/pricing 会 302 回首页、console.groq.com/pricing 返回 404，故不写单价。</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">底座成熟、窗口早期：2024-01-06 以「World's fastest Large Language Model」上线 PH，2024-02-21 再发 Hyperfast LLM（custom built GPUs）；公司侧继续铺产能，官网写「约 54 MW 运行在 13 个数据中心」，并在扩 NVIDIA Groq 3 LPX 与 Vera Rubin 系统（C：官网），另与 NVIDIA 签了非独占授权协议（B：PH 论坛帖）。</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 对标竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移的机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已知（有来源）：官网产能口径（约 54 MW / 13 个数据中心 / SOC 2 Type II）、LPU 自研与 OpenAI 兼容层（C）、八种限额口径与 Developer / Batch / Flex（C）、模型清单的三段治理与四列指标（C）、PH 的 5.0 分 / 53 条评论 / 两次 launch（C）、4 条用户原话（B）、与 NVIDIA 的非独占授权协议（B：论坛帖 + C：官网的 NVIDIA 系统表述）。推断（标 [推断]）：北极星指标、免费窗到 API 的转化、ChatGPT / Claude / Not Diamond 的技术底座与价格、Not Diamond 的「路由」定位。未核到、因此不写：聊天窗的 DAU / 对话量、GroqCloud 公开标价（groq.com/pricing 302 回首页、console.groq.com/pricing 404）、G2 评论（抓取失败）。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>Groq Chat 是「LPU 的免费试驾场」：速度是真的，产品是薄的——薄到官方连一句产品说明都没写在 chat 域名上。</h2>
+    <div class="sub">打开 chat.groq.com，抓取到的正文只有一句「Fuel for Developers」（C），没有功能介绍、没有价格说明、没有使用引导；整个产品的说明力全压在 Product Hunt 那 53 条评论和 GroqCloud 文档上。这很说明问题：它不是靠产品说明卖，是靠「你试一下就知道了」卖。速度确实是它唯一的主张，而唯一的主张够了——用户原话：「The speed is the whole point」（B）。</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">——（本篇未实测，不给星级） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>它替的是「等」这一步，不是「写」这一步</strong> — 官方主张只有速度：PH 产品页写「fastest inference for computationally intensive applications ... such as AI language applications (LLMs)」（C）。用户把它翻译成日常：「Replies come back almost instantly, even on the larger open models, so I never sit there watching it type」（B）。它没替掉「想内容」，也没替掉「判断对不对」——替掉的是输入框到第一行字之间那段等待，以及「每句话都要付钱才敢试」这个心理门槛（B：「without me paying per message to find out」）。</li>
+    <li><strong>脏活它啃掉硬件的，甩回给你上下文和历史</strong> — 它自己啃的是三件重活：LPU 硬件与机房（C：官网约 54 MW / 13 个数据中心）、OpenAI 兼容层（C：docs 首屏「OpenAI-compatible」，base URL 为 api.groq.com/openai/v1）、限流与配额经营（C：docs/rate-limits 列 RPM / RPD / TPM / TPD / ASH / ASD / ITPM / OTPM 八种口径，组织级生效）。甩回给你的三件都有用户原话：保存历史、更长上下文、以及「这个模型列表到底该选哪个」——「The model list shifts and it is not always clear which one to pick, so a one line note on each would go a long way」（B）。</li>
+    <li><strong>门槛不在模型，在机房和电</strong> — 它的模型是可替换件，从文档就能看出来：模型清单页把「生产 / 预览 / 已弃用」分三栏管理，还给了 /openai/v1/models 接口让程序自己查当前有哪些（C）。换不掉的是三件：LPU 这类自研推理芯片、13 个机房约 54 MW 的电力与散热、SOC 2 Type II 这类企业准入资质（C：官网）。模型谁都能托管，机房和电不能。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="num-card">
+    <div class="label">价值到达时间</div>
+    <div class="big">未测</div>
+    <div class="desc">官方只给相对主张（fastest inference），用户体感是「almost instantly」。免费、免配置，试用门槛在同类里最低；本篇无一手实测，不打分。</div>
+  </div>
+  <div class="num-card">
+    <div class="label">核心循环频次</div>
+    <div class="big">按需 / 日频不稳</div>
+    <div class="desc">触发是「急不急」，不是习惯。聊天窗免费、API 另算额度，两个入口两套限额。</div>
+  </div>
+  <div class="num-card">
+    <div class="label">护城河评分（我的判断）</div>
+    <div class="big">6<small>/10</small></div>
+    <div class="desc">护城河在 LPU 硬件、13 个机房约 54 MW、SOC 2 Type II；不在聊天窗口——窗口换个前端就能复制。</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Groq Chat 是 Groq 的免费 AI 聊天窗口（chat.groq.com），跑在自研 LPU 推理芯片上，主打「几乎即时出字」。它同时是 GroqCloud 的展示柜：同一套推理能力通过 OpenAI 兼容 API（api.groq.com/openai/v1）卖给开发者，按百万 token 计费。</div>
+      <h4>核心用户承诺</h4>
+      <p>PH 产品页原话：An LPU inference engine ——「fastest inference for computationally intensive applications ... such as AI language applications (LLMs)」；用户把它归结成一句：「The speed is the whole point」（B）。</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>它站在两件事的交叉：AI 聊天产品（ChatGPT / Claude，比谁更会想）与推理基础设施（比谁更便宜更快）。它偏后者，却用一个前者的壳去展示：用聊天窗让人亲身感到快，再把这批人往 API 引。所以它对聊天产品说「我快」，对基础设施说「我便宜好用」——两边都不硬碰，靠一个物理量站住。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>[推断] 聊天窗的定位是「销售物料」而不是「产品」——依据：chat.groq.com 抓取只有一句「Fuel for Developers」，没有功能、价格、引导；同时 docs 的升级路径直接指向 billing/plans（C）。</li>
+        <li>[推断] 北极星是 token 处理量而不是用户数——依据：官网用「多少电、多少机房」描述规模（C），docs 的计费与限额全部以 token 为最小单位（C），评论里没有一条提到用户增长。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="https://chat.groq.com" alt="（本期未内置截图：官网、chat.groq.com、GroqCloud 文档与 PH 评论区均为文本采集；chat.groq.com 是 JS 应用，抓取只得到一句「Fuel for Developers」，未取图。）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网、chat.groq.com、GroqCloud 文档与 PH 评论区均为文本采集；chat.groq.com 是 JS 应用，抓取只得到一句「Fuel for Developers」，未取图。）</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>要快问快答的个人重度用户</strong> — 用户原话把场景写得很具体：改代码、改写文字、连着追问——「I use it for quick code fixes and rewriting text, and the fast back and forth changes how often I reach for it」（B）。这批人不需要项目空间、不需要协作，只需要别等。</li>
+        <li><strong>把推理嵌进自己产品的开发者</strong> — 两条原话是同一种用法：一条说「We use Groq for ultra-fast inference when analyzing millions of contact records」，另一条说「We integrated Groq into the pipeline that Touring uses to create the stories」（B）。这批人用的是 API 不是聊天窗——他们才是付钱的那群人。</li>
+        <li><strong>被「每句话都付费」拦住的观望者</strong> — 原话：「I came to Groq for the speed and stayed because the open models handle most of my daily tasks fine, without me paying per message to find out」（B）。免费、免配置是入场券（B：「Free to try, no setup」），但也因此最容易流失——没付钱就没有沉没成本。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 手上有一堆短的、要立刻出结果的活：改一段代码、润色一段文案、连问三个小问题；或者想验证某个模型值不值得用，又不想先付钱。</p>
+      <p><strong>使用频次：</strong> 按需触发，不是每日习惯——评论口径是「quick code fixes and rewriting」，属于「想到了就开」类工具。</p>
+      <p><strong>使用场景：</strong> 要么在 chat.groq.com 里直接问；要么在自己的代码里把 base_url 指向 api.groq.com/openai/v1（C：docs 首屏示例）。两种用法的额度体系是分开的，这也是用户最直白的抱怨点。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">把「等回答」的时间成本压到接近零，并且不用先付钱才敢试。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">不想盯着光标看它一个字一个字往外蹦；也不想为一次不确定的尝试先开一个订阅。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">在团队里能说「这个我当场就试出来了」，而不是「等我跑完再说」。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">一个短问题，或一段要改的代码</div>
+      <div class="why">官方入口极简：chat.groq.com 上一句「Fuel for Developers」，进去就是对话；文档侧入口是 Quick Start 与 Cookbook（C）。没有模板、没有角色、没有工作流。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">问一句，看它几乎立刻出字，再追问</div>
+      <div class="why">循环的强度来自速度本身：「the fast back and forth changes how often I reach for it」（B）——出字快，追问成本就低，于是追问变多。这是它唯一的行为设计。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">不用等的那一下</div>
+      <div class="why">奖励不是「答案更好」，是「马上就有」。用户对照物很明确：「for short questions they feel slow next to this now」（B，指 ChatGPT 与 Claude）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">没有历史可回，回来靠的是下一次想省时间</div>
+      <div class="why">这是它最薄的一环：用户直接要「saved chat history」（B）。没有历史、没有项目、没有可沉淀的资产，所以「回来」不是因为里面有东西，而是因为下一件事又急了。</div>
+    </div>
+  </div>
+  <div class="loop-note">"这个循环训练用户的是「先问，再判断」——问的成本被压到接近零之后，人就不会先想清楚再问，而是先扔一句看它怎么答。留下的能力是判断力，工具本身不留痕。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>两次 Product Hunt launch（2024-01-06 与 2024-02-21）打出声量（C：产品页历史），加上免费免配置的聊天窗（B：「Free to try, no setup」），再加上开发者从 GroqCloud 文档进来（Quick Start / Cookbook / Integrations，C：docs 首页）。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>第一次发现「这么大的模型也能几乎瞬时出字」——用户原话：「Replies come back almost instantly, even on the larger open models, so I never sit there watching it type」（B）。Aha 的对象不是内容，是延迟。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>开发者侧有留存：把 base_url 换成 api.groq.com/openai/v1 就接进来了（C：docs 的 OpenAI 兼容示例），但改回去也是。粘性来自「跑得快」而不是「迁不动」。</li>
+        <li>企业侧有留存：SOC 2 Type II、机房与容量（C：官网），这类采购资质一旦过审就不容易换。</li>
+        <li>聊天窗这一侧几乎不留：没有历史、没有项目、没有资产（B：「saved chat history would help a lot」）。用户会一直把它当速查窗口，而不是主工作台。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>基本没有病毒环：官方未披露任何邀请、推荐或产物分享机制，聊天产物也不带标。增长靠「试一次就懂」的自证，不靠传播。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">聊天窗（chat.groq.com）</span><div class="desc">产品的主体，也几乎是全部：打开即对话。页面上除了「Fuel for Developers」没有第二句说明（C：抓取原文）。</div></div>
+    <div class="surface"><span class="name">模型选择</span><div class="desc">可切换模型（B：「being able to switch models is a nice bonus」），但列表会变、且没有一行说明（B：「not always clear which one to pick」）。</div></div>
+    <div class="surface"><span class="name">控制台（console.groq.com）</span><div class="desc">API key、限额查看（Limits 页）、用量与升级入口（C：docs/rate-limits 指向 settings/limits 与 settings/billing/plans）。这是真正的操作台。</div></div>
+    <div class="surface"><span class="name">文档</span><div class="desc">Quick Start / Models / API Reference / Cookbooks / Rate Limits / Integrations 六块（C：docs 首页卡片）。产品的「说明书」全在这里，不在产品里。</div></div>
+    <div class="surface"><span class="name">模型清单页</span><div class="desc">生产 / 预览 / 已弃用分三栏，带速度（token/秒）、每百万 token 单价、限额、上下文窗口、最大输出长度（C：docs/models 表头）。</div></div>
+    <div class="surface"><span class="name">集成与连接器</span><div class="desc">Google Workspace Connectors（Gmail / Calendar / Drive）已上，走 remote MCP（C：docs 首页横幅）；另有 Batch 与 Flex 两种处理模式（C：docs/rate-limits）。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">Conversation——一次对话，没有名字也没有归档（B：用户要 saved history）。</span>
+    <span class="entity">Model——可切换的推理目标，生产 / 预览 / 弃用三种状态（C：docs/models）。</span>
+    <span class="entity">API Key / Organization——限额是组织级生效的，不是按人算（C：docs/rate-limits）。</span>
+    <span class="entity">Rate Limit——八种计量口径（RPM / RPD / TPM / TPD / ASH / ASD / ITPM / OTPM），是产品真正的边界。</span>
+    <span class="entity">Token——计费与限额的最小单位，按百万 token 计价（C：docs/models 表头）。</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>信息架构是「一个输入框 + 一张清单」：前端只有对话，后端只有模型表与限额表。它没把「项目」「历史」「组织」做进界面（[推断] 依据：chat.groq.com 抓取只有一句标语，docs 与模型清单里也没有对话历史或项目对象）。这不是省事，是取舍——它把复杂度全推给 API 客户，把窗口做成「试用装」。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>导航等于没有：进站即对话，唯一的「导航」是模型下拉。用户的交互评价只有一条线——快（B：「几乎瞬时」「never sit there watching it type」）；抱怨也只有一条线——找不到东西（历史、上下文、模型说明）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">它的手艺浓缩成一句：选一个别人短期补不上的物理量（延迟），把它做成唯一的主张，然后用最便宜的方式让人亲身感觉到（免费聊天窗）。产品薄不是失手，是它把钱花在了机房而不是界面上。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">把延迟当成功能来做</span><div class="body">它不讲「更聪明」，只讲「更快」。PH 产品页把自己定位成 inference engine，不是 assistant（C）。这是很硬的手艺选择：选一个可测量、可对比、对手短期补不上的物理量作为唯一主张。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">OpenAI 兼容当护城河的反面用法</span><div class="body">文档首屏就是「OpenAI-compatible」，示例直接 from openai import OpenAI 改 base_url（C）。它主动降低迁移成本——赌的是「你搬过来就不想搬回去」，靠速度差，不靠锁定。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">把限流写成产品的一部分</span><div class="body">八种限额口径、组织级生效、429 带 retry-after、响应头常驻余量字段（C：docs/rate-limits）。多数 AI 产品把限流当运维细节，它把限流当契约写清楚——因为它的客户是要上生产的人。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">生产 / 预览 / 弃用三段式模型治理</span><div class="body">模型清单按三段分栏，预览模型明确写「仅供评估、可能随时下线」，弃用有专门政策页（C：docs/models 与 docs/deprecations）。这是给工程团队的安心剂：换模型是常态，别把产品建在会消失的模型上。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">把「展示柜」和「仓库」分开</span><div class="body">聊天窗免费、几乎不做产品化；API 才是收费与经营的地方（C：docs/rate-limits 的升级指引指向 billing/plans）。它不试图让聊天窗变成工作台，这一点很克制。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间（本篇未实测，不打分）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷（本篇未实测，不打分）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点（全部来自用户原话，不是我评的）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任摩擦在「口径与治理」，不在安全（SOC 2 Type II 已公开，C）</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点（全部来自用户原话）</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>「The speed is the whole point. Replies come back almost instantly, even on the larger open models, so I never sit there watching it type.」（PH 评论原话）</li>
+        <li>「We use Groq for ultra-fast inference when analyzing millions of contact records and enriching them with AI.」（PH 评论原话）</li>
+        <li>「The incredible speed that Groq offers makes it possible to provide users with a smoother UX and shorter waits.」（PH 评论原话）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>「Saved chat history and longer context would help a lot. The model list shifts and it is not always clear which one to pick, so a one line note on each would go a long way.」（PH 评论原话）</li>
+        <li>「And public API access at the same speed, so I can build with it and not just chat in the window.」（PH 评论原话）</li>
+        <li>「They are still better for long, involved reasoning, but for short questions they feel slow next to this now.」（PH 评论原话，指 ChatGPT 与 Claude）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>免费窗口 + 按 token 计费的 API</h5><p>聊天窗免费免配置（B）；GroqCloud 按百万 token 计价，限额分档，Free 档之上是 Developer 档（更高限额 + Batch + Flex，C：docs/rate-limits）。本篇未核到公开标价页：groq.com/pricing 会 302 回首页、console.groq.com/pricing 返回 404（本次抓取原文），因此不写具体单价。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>限额档位 + 处理模式（Batch / Flex）</h5><p>分界线画在「额度与模式」上：基础档查到的是组织级 RPM / RPD / TPM / TPD 四类口径，Developer 档放开更高限额并解锁 Batch 与 Flex（C：docs/rate-limits）。它不按席位卖、不按功能卖，只按用量与处理方式卖——这是推理生意的标准结构。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>免费层的钩子不是「功能」，是「让你亲手感到快」</h5><p>它不给 14 天试用，也不锁功能：聊天窗直接免费用（B：「Free to try, no setup」）。因为它的主张（速度）只能靠体验传递——说不清楚，试一下就懂。免费窗口就是它的销售物料。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>变现点和产品价值是对齐的，但和「免费窗口」这个入口有张力</h5><p>对齐的一面：按 token 收费，你用得越多付得越多，和买到的东西（算力）完全一致，没有「为功能付费但不用」的浪费。张力的一面：它用免费窗口吸引「想快问快答的人」，真正付钱的却是「把推理嵌进流水线的人」——这两种人不是同一个人。于是免费窗口的量未必变成 API 收入，用户自己也在抱怨这个断层：「public API access at the same speed, so I can build with it and not just chat in the window」（B）。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">竞品名单来自三处：PH 产品页的 Similar Products 区（Grok-2 & Grok-2 Mini、Not Diamond、ChatGPT、MyGPT、Whispr）、用户评论里的 vs Alternatives（ChatGPT、Claude）、以及用户提到的「其它快速推理供应商」。第三类没有可核实名单，不编。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Groq Chat</th>
+          <th>ChatGPT（OpenAI）</th>
+          <th>Claude（Anthropic）</th>
+          <th>Not Diamond</th>
+          <th>其它快速推理供应商</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>定位</th><td class="own">免费聊天窗 + OpenAI 兼容推理 API，主打最低延迟。</td><td>用户原话直接把它列为同一批活的对照物：「I was already using ChatGPT and Claude for the same jobs」（B）；PH 相似产品区也在列（C）。</td><td>同一条原话里的第二个对照物（B）；用户给它的优势是「long, involved reasoning」（B）。</td><td>PH 相似产品区列出，「The last chatbot you'll ever need」，3.0 分 / 2 条评论（C）。</td><td>本篇未在 PH 相似产品区核到具体名单；用户原话里出现过「Alternative that provide fast inference need to step up」（B），说明这个品类被用户当成一组看待。</td></tr>
+        <tr><th>技术底座</th><td class="own">自研 LPU + 约 54 MW / 13 个数据中心 + SOC 2 Type II（C：官网）。</td><td>本篇未核到其推理底座的公开细节，不作判断。</td><td>本篇未核到公开细节。</td><td>未核实。</td><td>未找到公开依据，不列名字。</td></tr>
+        <tr><th>起步价</th><td class="own">聊天窗免费；API 按百万 token 计费（具体单价本篇未核到公开页）。</td><td>本篇未逐一核实当前标价。</td><td>本篇未核实。</td><td>本篇未核实。</td><td>未找到公开依据。</td></tr>
+        <tr><th>AI 的角色</th><td class="own">AI 是产品本体（推理即产品）。</td><td>AI 是产品本体（对话即产品）。</td><td>AI 是产品本体。</td><td>AI 负责选模型（[推断] 依据：产品名与定位）。</td><td>AI 即服务本体。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 在「短问题、要立刻出结果」这个格子里它最短：不用配置、不用付费、几乎瞬时。用户原话把分工说得很清楚——短的归它，长的归对手（B）。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 往「深度」走被 ChatGPT / Claude 截住：用户原话就是「They are still better for long, involved reasoning」（B）。往「工作台」走被所有带历史与项目的产品截住（B：要 saved history）。往「便宜」走没有下探空间——它自己的免费窗口就是地板价。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>Product Hunt 两次 launch（2024-01-06 / 2024-02-21），5.0 分 53 条评论（C：产品页）。</li>
+        <li>开发者文档与 Cookbook（Quick Start / API Reference / Cookbooks / Integrations），从工程侧直接进（C：docs 首页）。</li>
+        <li>免费免配置的聊天窗本身（B：「Free to try, no setup」）——摩擦最低的试用入口。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>免费窗口 → API 付费</strong> — 聊天窗不收费，作用是让你亲身感到「快」；真要上线就得进 GroqCloud，升到 Developer 档拿更高限额，或者用 Batch / Flex 做批处理（C：docs/rate-limits）。免费窗口是漏斗口，付费在另一边。</li>
+        <li><strong>开发者口碑 → 产品内嵌</strong> — 两条用户原话都是从「我们把 Groq 接进自己的 pipeline」开始的（B：graph8 与 Touring）。这类客户不会因为界面好看而走，也不会因为界面难看而走——他们只关心延迟和单价。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>从纯对话往「带工具的 agent」走：Google Workspace Connectors（Gmail / Calendar / Drive）已上线，走 remote MCP（C：docs 首页横幅）。</li><li>从文本往语音等模态走：模型清单里已出现语音类模型，限额体系里也单独有 ASH / ASD（每小时 / 每天音频秒数）两档（C：docs/rate-limits 与 docs/models）。</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>实时语音与转录：PH 的 AI 摘要把「real-time voice, transcription」写成用户的使用场景之一（B）。</li><li>规模化数据加工：用户原话「analyzing millions of contact records and enriching them with AI」（B）——这类客户买的不是界面，是吞吐。</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>GroqCloud API：OpenAI 兼容，base URL 为 api.groq.com/openai/v1，改一行即可接入（C：docs 首屏示例）。</li><li>硬件与产能层：官网写明在扩 NVIDIA Groq 3 LPX 与 Vera Rubin 系统（C），并已与 NVIDIA 签非独占授权协议（B：PH 论坛帖）。</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **原生**。拔电测试：拿走 AI，产品消失 → AI 原生。（依据：品类规则（AI 品类））</p>
+  <p class="section-intro"><strong>证据等级 B</strong> · 四条用户原话全部可用（Product Hunt 评论区：3 条长评 + 1 条 AI 摘要），六维每一维都至少有一条 B 或 C：②③⑥ 由用户原话驱动，①④⑤ 由 Groq 官网与 GroqCloud 文档三页交叉。不给更高：G2 评论抓取失败（0 条），样本只有 4 条且来自单一平台；不给更低：④⑤ 有官方机制证据（限流、模型治理、OpenAI 兼容），不是纯推断。没有一手实测（无 实测.md），所以不到 A。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>原来：要一个「快问快答」的东西，代价是两件——等（长文生成时盯着光标）和付（先订阅才敢试）。用户把这两件事都说出来了：「I never sit there watching it type」「without me paying per message to find out」（B）。它替掉的就是这两件，不是「写内容」本身：官方主张只有速度（C：PH 产品页定位为 inference engine）。它没给「原来这活要多久」的对照数字，本篇不编；可核的成本只有「免费」两个字（B：「Free to try, no setup」）。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>它啃掉三件重活（C：官网与 docs）：LPU 硬件与机房（约 54 MW / 13 个数据中心）、OpenAI 兼容层（base URL 可直接替换）、限流与配额经营（八种限额口径、组织级生效、429 带 retry-after）。甩回给你的三件都有用户原话：历史与上下文（「Saved chat history and longer context would help a lot」）、模型选择的判断（「not always clear which one to pick」）、窗口与 API 之间的额度割裂（「public API access at the same speed」）。甩回的这三件不是品类真门槛——真门槛（芯片、机房、电力）它自己啃了；甩回的都是产品化的活，属于「没做」而不是「做不了」。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>分三档。短的、单轮的活（改代码、改写文字）：**直接用**——用户原话「I use it for quick code fixes and rewriting text」（B）。要连问几轮的短活：**改一两处**可用，用户原话「the fast back and forth changes how often I reach for it」（B）说明多轮是可用的。长的、需要深推理的活：**基本重做**——用户自己就会换工具：「They are still better for long, involved reasoning」（B）。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>兜底方式：**规则校验 + 可核对来源**，但不兜内容。硬机制三层（C：docs）：限流（429 + retry-after + 响应头余量）、模型治理（生产 / 预览 / 弃用三段，预览模型明写「仅供评估、可能随时下线」）、可核对清单（/openai/v1/models 接口与模型表四列：速度、单价、上下文、最大输出）。内容层没有任何兜底：没有来源引用、没有置信度标注、没有人工复核——它也没打算做，因为它的主张是速度不是准确。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>**错得起**。聊天窗免费、无写入、无发布动作，答错了再问一次的成本约等于零（B：免费免配置）。API 侧错一次的成本是 token 钱，账单可按模型核对（C：模型表按百万 token 计价）。整套设计里没有不可逆动作——这是它比「会改你文件的那类 AI」安全的地方：它只出错，不出事。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>**换得掉，而且用户已经在换了**。用户原话直接点名：「I was already using ChatGPT and Claude for the same jobs」，并给出分工——长推理归对手、短问题归它（B）。换的成本极低：API 侧 OpenAI 兼容，改一行 base_url 就换（C：docs 首屏示例）——这句话是双向的，进来容易，出去也容易。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">Groq 未公开聊天窗的任何用户或对话指标。以下除标注外均为 [推断]，依据是官网产能口径、docs 的限额结构与评论里的使用描述。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>[推断] 每周 GroqCloud 的 token 处理量</h5>
+      <p>因为钱在 API 侧按 token 收（C：docs/models 表头「price per 1M tokens」），聊天窗不产生收入。产能口径也是同一套语言：官网不写用户数，写「约 54 MW 运行在 13 个数据中心」（C）——它用「多少电」衡量自己，不是「多少人」。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>免费聊天窗 → GroqCloud 注册的转化</h5>
+      <p>免费窗口的作用是让人感到快（B）；如果这批人不进控制台，它就只是纯成本。这是漏斗上最该看的数。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>限额触顶率（RPD / TPD）</h5>
+      <p>限额组织级生效（C），触顶就是升级信号；用户对额度体感极敏感——窗口速度与公共 API 不一致，他第一时间就会说（B）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>每百万 token 的平均实现单价与模型结构</h5>
+      <p>它按模型分别定价（C：docs/models 每行都有单价），模型结构（大模型占比 / 预览模型占比）直接决定毛利；预览模型写明「可能随时下线」，是成本与风险的平衡杆。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>429 率与重试时延</h5>
+      <p>docs 写得很清楚：超限返回 429、带 retry-after、响应头常驻余量（C）。这个数一高，「fastest」这个唯一主张就先塌——对卖速度的产品，被限流等于被否定。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>最大的盲区：速度带来的行为变化没有被度量</h5>
+      <p>它能量延迟，但量不了「因为快，人多问了几轮」。用户原话点出了机制：「the fast back and forth changes how often I reach for it」（B）——这是它真正的价值来源（提高了使用频次），却不在任何公开指标里；如果内部也只盯 token 与延迟，就会低估自己最独特的那部分价值。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">没有历史，等于没有工作台</span><span class="sev">高</span></div>
+      <div class="body">用户原话：「Saved chat history and longer context would help a lot」（B）。对「快问快答」工具，这看着是小事；但它决定这个产品是「主工作台」还是「速查窗口」——没有历史，用户永远不会把重要的事放在这里做。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">模型列表在变，但没人告诉你该选哪个</span><span class="sev">高 · High</span></div>
+      <div class="body">用户原话：「The model list shifts and it is not always clear which one to pick, so a one line note on each would go a long way」（B）。低成本高回报的缺口：文档里明明有速度、单价、上下文三列（C），却没搬进聊天窗。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">窗口的速度和 API 的速度，被用户当成一件事</span><span class="sev">中</span></div>
+      <div class="body">用户原话：「public API access at the same speed, so I can build with it and not just chat in the window」（B）。这句话暴露的是结构问题：它有两个入口、两套额度、两种体验，而用户以为自己在用一个产品。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">长推理这件事，它干脆让给了对手</span><span class="sev">中 · Medium</span></div>
+      <div class="body">用户原话：「They are still better for long, involved reasoning, but for short questions they feel slow next to this now」（B）。这不是 bug 是定位——但意味着天花板被自己划在「短活」上，而短活的付费意愿最低。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四条风险按「已发生 / 未发生」区分：前两条有用户原话作证，后两条是结构性判断。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>聊天窗留不住人：无历史、无项目、无资产</strong></td><td>产品</td><td class="sev-med">中</td><td>高</td><td>把历史与导出做成一等公民，并与 GroqCloud 账号打通；先用「本地历史 + 一键导出」这种低成本版本止血。</td></tr>
+      <tr><td><strong>免费窗口的用户与付钱的 API 用户不是同一批人</strong></td><td>商业模式</td><td class="sev-high">中高</td><td>中高</td><td>同账号下打通额度与 API key 生成路径；给「从窗口转 API」的人一条显式的路，而不是让他自己去 docs 找限额表。</td></tr>
+      <tr><td><strong>长推理不足，天花板被自己划在「短活」上</strong></td><td>竞争</td><td class="sev-med">中</td><td>高</td><td>不硬拼深度，改打「实时」这个对手补不上的格子（语音、边跑边答、长任务的流式反馈）；同时在窗口里明确标出「这类事本产品不擅长」，减少错配。</td></tr>
+      <tr><td><strong>公司层面的口径与治理在变（CEO 口径不一致、与 NVIDIA 的授权协议）</strong></td><td>结构性</td><td class="sev-high">中高</td><td>中</td><td>本篇核到两处冲突口径：官网首页新闻条写「任命前 Google Cloud 基础设施总经理 Sachin Gupta 为 CEO」（C），PH 论坛帖则写「Simon Edwards 接任 CEO」（B），本篇不判断哪个更新。对客户的缓解只有一条：把「GroqCloud 不中断」这类承诺写进 SLA 与合同，别把产品建在单一供应商的口头保证上。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>（我的判断）把模型清单搬进聊天窗，一行说明就够</h5>
+      <div class="desc">用户原话已经把需求说完：「a one line note on each would go a long way」（B）。docs/models 里速度、单价、上下文、最大输出四列都是现成的（C），搬到下拉里显示成「快 / 便宜 / 长上下文」三档标签即可。成本几乎为零，收益是让用户第一次就选对——而这正是它现在最容易流失的地方。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>（我的判断）把窗口和 API 打通成一套账号额度</h5>
+      <div class="desc">用户原话：「public API access at the same speed, so I can build with it and not just chat in the window」（B）。现在的结构是「窗口免费、API 另一套限额」，用户体感是「我被钓进来了但不让我用」。做法：同账号、同一份额度，窗口里试通的东西一键生成 API key——拆掉展示柜与仓库之间那道墙。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>（我的判断）给对话加「可带走的沉淀」：历史 + 导出</h5>
+      <div class="desc">用户要 saved history（B），本质是要「别让我白问」。最小版本：本地历史 + 一键导出 markdown / 代码块。这一步不提升速度，但把产品从「速查窗口」抬成「能积累的地方」——对留存的作用远大于再快 0.1 秒。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>12 个月内最该赌的一注：做「推理速度」的标准，而不是一个更好的聊天窗</h5>
+      <div class="desc">它真正的资产是「延迟可以被当成采购指标」。最该赌的是把这个指标做成行业语言：公开延迟基准、写进对比页与文档、让采购选型时先问「你们多少 token/秒」。一旦速度成为采购标准，硬件投入就从成本变成壁垒；继续优化聊天窗体验，收益上限只是多几个免费用户。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>让「实时」成为默认，而不是一个卖点</h5>
+      <div class="desc">当出字快到没有等待感，产品形态会变：语音对话、实时字幕、边说边改、agent 边跑边汇报——这些都只在延迟低于人的注意力阈值时成立。如果 Groq 把延迟压到那个阈值以下并保持住，它就不是「更快的 ChatGPT」，而是让一整类实时交互产品第一次变得可用。这会重画品类边界，而不是在聊天框里争一寸。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>它赢在选对了一个物理量：延迟。免费聊天窗让任何人都能在三秒内验证这件事，不用配置、不用付费——这是极高效的展示柜，也是极克制的产品策略（不假装自己是工作台）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>它会输在把「窗口」当成产品而不是展示柜：没有历史、没有项目、模型选择不解释、窗口与 API 的额度割裂，这四件加起来，用户永远只把它当「急着用一下」的地方——而急着用一下的人最不愿意付钱。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>值不值这个价：聊天窗免费，所以谈的是时间——活是短的、要立刻出结果，它值，省的是等待；要的是长推理和可积累的工作台，它不值，你会回到 ChatGPT / Claude（B 原话）。门槛不在模型而在机房和电，这点对手短期补不上；但这个门槛保护的是推理生意，不是这个聊天窗口。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单取自 Product Hunt 相似产品区、评论区 vs Alternatives 段，以及用户点名的品类。价格与底座除 Groq 外均未逐一核实，已在表中标注。</p><table class="risk-table"><thead><tr><th>产品</th><th>一句话定位</th><th>AI 的角色</th><th>对本篇的意义</th></tr></thead><tbody><tr><td>Groq Chat</td><td>LPU 上跑的免费聊天窗 + OpenAI 兼容 API</td><td>推理即产品</td><td>本篇主体</td></tr><tr><td>ChatGPT（OpenAI）</td><td>用户原话里同一批活的默认选项（B）</td><td>对话即产品</td><td>它守「短问题」，对手守「long, involved reasoning」</td></tr><tr><td>Claude（Anthropic）</td><td>同上，用户点名的第二个对照物（B）</td><td>对话即产品</td><td>长推理场景的主要截流者</td></tr><tr><td>Not Diamond</td><td>PH 相似产品区：The last chatbot you'll ever need（3.0 / 2 条）</td><td>选模型（[推断]）</td><td>抢的是「不知道该选哪个模型」这个位置</td></tr><tr><td>Grok-2 &amp; Grok-2 Mini</td><td>PH 相似产品区第一条（5.0 / 2 条）</td><td>对话即产品</td><td>名字近似，搜索侧的直接干扰项</td></tr><tr><td>其它快速推理供应商</td><td>用户原话：「Alternative that provide fast inference need to step up」（B）</td><td>推理即产品</td><td>本篇未核到具体名单，不列名字</td></tr></tbody></table><p>用户实际去了哪里：评论区给出的答案很干脆——长的活儿回 ChatGPT / Claude，短的活儿留在 Groq（B）。也就是说它没有被替代，而是被分工。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>只写能从公开页面核到的结构性事实；核不到的写「未找到公开依据」，不猜。</p><table class="risk-table"><thead><tr><th>产品</th><th>底座（公开可核）</th><th>护城河判定</th></tr></thead><tbody><tr><td>Groq Chat / GroqCloud</td><td>自研 LPU；约 54 MW 运行在 13 个数据中心；SOC 2 Type II；推理层 OpenAI 兼容（api.groq.com/openai/v1）（C：官网 + docs）</td><td>硬件 + 电力 + 企业资质，[推断] 硬护城河</td></tr><tr><td>ChatGPT</td><td>本篇未核到其推理集群的公开细节</td><td>未找到公开依据，不判</td></tr><tr><td>Claude</td><td>本篇未核到其推理集群的公开细节</td><td>未找到公开依据，不判</td></tr><tr><td>Not Diamond</td><td>未核实（公开定位偏「模型路由」）</td><td>未找到公开依据，不判</td></tr></tbody></table><p>一句判断（我的判断）：这一行里唯一能写进采购文件的硬指标是「token/秒」与「上下文窗口」，而这两项恰好都在 Groq 的模型清单页上逐行公开（C）。底座信息越公开，越说明它卖的是可比较的产能，而不是不可比较的「智能」。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移的机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>全是判断，每条前缀（我的判断）。</p><p>（我的判断）机会一：把「演示即销售」抄过来。它没有落地页转化，靠免费窗口让人试三秒就懂。任何一个卖「体感型价值」的产品（音质、画质、延迟、加载速度），都该把最贵的那部分能力免费放到一个不需要注册的入口里，让人自己撞上。</p><p>（我的判断）机会二：把「限流写成契约」抄过来。八种限额口径、组织级生效、429 带 retry-after、响应头常驻余量（C）——这是一份可以直接照抄的「诚实文档」模板。多数产品的限流页是运维便条，它是合同条款；差别就在客户敢不敢上生产。</p><p>（我的判断）机会三：把「模型三段治理」抄成任何依赖外部能力的产品的标准动作。生产 / 预览 / 弃用三栏 + 弃用政策页（C），等于提前告诉客户「你依赖的东西会消失，我们管这个」。凡是把第三方 API、开源模型、甚至平台政策当依赖的产品，都该有这一页。</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p><strong>套利三问。</strong>一、它省了什么：省的是等待与「先付费才敢试」的心理成本（B）。二、这个省下来的东西凭什么能卖钱：因为延迟是物理量，对手短期补不上，客户能亲手验证（C：官网产能口径）。三、谁最愿意付：把推理嵌进流水线的人——「analyzing millions of contact records」这类客户（B），他们买吞吐，不买界面。</p><p><strong>流量吃爆款还是长尾。</strong>吃爆款：两次 Product Hunt launch（2024-01-06 / 2024-02-21）+ 5.0 分 53 条评论（C），是典型的「发布即峰值」结构；长尾侧靠开发者文档与 Cookbook 持续进人（C），但这部分流量不发声、不可见。所以它的流量结构是「一次爆发 + 一条静默的长尾」。</p><p><strong>变现三层结构。</strong>第一层：免费聊天窗——不收钱，收「体感」，是漏斗口；第二层：GroqCloud 按 token 计费——真正收钱的地方，限额分档、按模型单价（C：docs/models 与 rate-limits）；第三层：Batch / Flex 与更高限额——按处理方式与承诺收费，卖给要上生产的人（C）。三层里最赚钱的是第二层，最难替代的是第一层，最稳的是第三层。</p><p><strong>最脆梁：第一层到第二层之间那道墙。</strong>免费窗口吸引的是「快问快答的个人」，付钱的是「嵌流水线的开发者」，两种人不是同一个（B：用户要求「public API access at the same speed」）。一旦窗口的用户规模涨、API 转化不涨，免费窗口就从营销成本变成纯成本——这是它整条链路里最细的一根梁。</p><p>（定价页与限额页均已在来源中列出；GroqCloud 的公开标价页本次未取到——groq.com/pricing 302 回首页、console.groq.com/pricing 404——因此本篇不写具体单价，避免假精度。）</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.producthunt.com/products/groq-chat" target="_blank" rel="noopener">Product Hunt 产品页（5.0 分 / 53 条评论 / 1.1K followers / 两次 launch / 相似产品）</a></li>
+    <li><a href="https://www.producthunt.com/products/groq-chat/reviews" target="_blank" rel="noopener">Product Hunt 评论区（4 条用户原话 + Pros/Cons 计数）</a></li>
+    <li><a href="https://www.producthunt.com/p/groq-chat" target="_blank" rel="noopener">Product Hunt 论坛帖：NVIDIA 非独占授权协议与 CEO 变更（B）</a></li>
+    <li><a href="https://groq.com/" target="_blank" rel="noopener">Groq 官网首页（LPU / 54 MW / 13 个数据中心 / SOC 2 Type II / NVIDIA Groq 3 LPX）</a></li>
+    <li><a href="https://chat.groq.com" target="_blank" rel="noopener">Groq Chat 聊天窗（抓取正文只有一句 Fuel for Developers）</a></li>
+    <li><a href="https://console.groq.com/docs/overview" target="_blank" rel="noopener">GroqCloud 文档 · Overview（OpenAI 兼容 base URL / 连接器 / 文档六块）</a></li>
+    <li><a href="https://console.groq.com/docs/models" target="_blank" rel="noopener">GroqCloud 文档 · Supported Models（生产/预览/弃用三栏 + 速度·单价·上下文·最大输出）</a></li>
+    <li><a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener">GroqCloud 文档 · Rate Limits（八种限额口径 / 组织级生效 / 429 / Developer · Batch · Flex）</a></li>
+    <li><a href="https://console.groq.com/docs/deprecations" target="_blank" rel="noopener">GroqCloud 文档 · Deprecations（弃用政策，模型清单页引用）</a></li>
+    <li><a href="https://console.groq.com/docs/quickstart" target="_blank" rel="noopener">GroqCloud 文档 · Quick Start</a></li>
+    <li><a href="https://console.groq.com/docs/openai" target="_blank" rel="noopener">GroqCloud 文档 · OpenAI 兼容说明</a></li>
+    <li><a href="https://console.groq.com/docs/tool-use/remote-mcp/connectors" target="_blank" rel="noopener">GroqCloud 文档 · Google Workspace 连接器（remote MCP）</a></li>
+    <li><a href="https://www.g2.com/products/groq-chat/reviews" target="_blank" rel="noopener">G2 产品页（本次抓取失败：0 条可用评论，未使用其内容）</a></li>
+    <li><a href="https://www.producthunt.com/products/chatgpt" target="_blank" rel="noopener">Product Hunt 相似产品区 · ChatGPT（作为替代品对照）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

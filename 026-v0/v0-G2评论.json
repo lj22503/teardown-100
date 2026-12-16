@@ -1,0 +1,51 @@
+{
+ "slug": "v0",
+ "name": "v0 by Vercel",
+ "dist": [
+  "5 star100%"
+ ],
+ "overall": [
+  "4.8",
+  "3"
+ ],
+ "lowRated": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I find v0 really useful for creating health package pages, improving booking screens, and experimenting with different website layouts. It responds quickly to prompts, and its AI understands design instructions well, even when I ask for multiple changes at once. Being able to refine designs through simple, clear instructions saves me time and helps me turn project ideas into practical designs much faster.",
+   "dislike": "Sometimes v0 doesn’t get the design quite right on the first try, so I end up needing to make several adjustments. It can also burn through credits quickly, especially when I’m working on larger projects. More consistent results, along with better flexibility around credit usage, would make the overall experience a lot better."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I can bring my thoughts and creativity into the application even without knowing how to code. It feels like a superpower, especially compared with the apps I used before 2020.",
+   "dislike": "I think The models used in the v0 for analysing the wording human speaks and understand can be improved"
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "This is great for UI layout design. It also provides a free $5 AI credit limit each month. What I love most is how easily I can clone the UI of any website.",
+   "dislike": "Initially, there were no daily limits, but now the daily limit is 5 chats. Most of the time it shows errors. It also doesn’t preview my React-Native based app."
+  }
+ ],
+ "default": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I find v0 really useful for creating health package pages, improving booking screens, and experimenting with different website layouts. It responds quickly to prompts, and its AI understands design instructions well, even when I ask for multiple changes at once. Being able to refine designs through simple, clear instructions saves me time and helps me turn project ideas into practical designs much faster.",
+   "dislike": "Sometimes v0 doesn’t get the design quite right on the first try, so I end up needing to make several adjustments. It can also burn through credits quickly, especially when I’m working on larger projects. More consistent results, along with better flexibility around credit usage, would make the overall experience a lot better."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I can bring my thoughts and creativity into the application even without knowing how to code. It feels like a superpower, especially compared with the apps I used before 2020.",
+   "dislike": "I think The models used in the v0 for analysing the wording human speaks and understand can be improved"
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "This is great for UI layout design. It also provides a free $5 AI credit limit each month. What I love most is how easily I can clone the UI of any website.",
+   "dislike": "Initially, there were no daily limits, but now the daily limit is 5 chats. Most of the time it shows errors. It also doesn’t preview my React-Native based app."
+  }
+ ]
+}

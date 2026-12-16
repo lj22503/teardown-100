@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Spline — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-spline.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-spline.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-16</span>
+  <span class="dot"></span>
+  <span>产品：Spline</span>
+</div>
+
+<h1>Spline<span class="tag">把「3D 网页动效」从工程师手里接走：设计师和智能体在同一个文件里做，一键发到 Web、iOS、Android。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">3D 设计与交互发布</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">未披露（官网与定价页均未给用户数，本篇不估）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">席位订阅：Free / Hobby $6 / Pro $12.50 / Max $30（每席位每月，年付价）+ 加购积分 + 企业年约</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成熟工具 + AI 增强层（3D 编辑器早已存在，智能体与 MCP 是后接进来的能力）</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 竞品地图：它抢的是谁的活，谁又把它挤掉了</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座：撑住「任何人都能用」的是什么</a></li>
+    <li><a href="#s18">18. 18 可迁移机会：从它身上能拿走什么</a></li>
+    <li><a href="#s19">19. 19 流量与变现：钱从哪个口子进来</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已知（有来源）：所有价格、档位差异、MCP 每日上限、积分规则、三端渲染技术栈、客户案例原话、8 条 PH 评论。推断（标 [推断]）：北极星指标、输入指标、免费层水印的转化贡献、留存机制的有效性。未知（不写）：用户数、ARR、留存率、退款率、AI 生成成功率。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>它真正卖的，是「同一份场景文件能同时发到网页、iPhone 和安卓」，不是「用 AI 生成 3D」。</h2>
+    <div class="sub">官方把智能体、编辑器、多端运行时塞进同一个文件：每一处改动写成一次操作，团队实时看见、可撤销、可接手。Resend 创始设计师的原话证实了它替掉的那段活——「在使用 Spline 之前，我们需要专门安排一名开发者来处理 3D 集成」。AI 生成那头不稳（评论里有人写生成的眼睛不是球），但被替掉的翻译环节回不去了。</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">——（本篇未实测，不给星级） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>它替的是「设计师想出一个 3D 效果、工程师用 three.js 再实现一遍」这段翻译活</strong> — 官方客户案例里，Resend 的原话是以前要专门安排一名开发者做 3D 集成；KOJI 的原话是门槛低到初级设计师也能把 3D 集成进 Webflow 项目。这两句是 C 级官方声明，不是我的推断。</li>
+    <li><strong>脏活没消失，只是换了个地方：从写代码变成管积分、抠性能和准备素材</strong> — 云端渲染要在云端 GPU 上跑，开始前先按积分报价，用不完才退；积分每周期清零不结转，Free 层每天只给 20 次 MCP 调用。它把「渲染成本」显性化了，用户得自己当预算管理员。</li>
+    <li><strong>门槛不在模型，在自研的多端运行时和发布链路</strong> — Web 走 WebGPU/WebGL、Apple 走 Metal、Android 走 Vulkan，每端一个原生渲染器，场景的交互和性能才能保留。模型谁都能接，这套运行时和导出链路不是一天能补的。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+  <div class="num-card">
+    <div class="label">价值到达时间</div>
+    <div class="big">未测</div>
+    <div class="desc">本篇未做一手实测，不打分；官方演示里 Aha 在「一句话→可编辑场景」几秒内</div>
+  </div>
+  <div class="num-card">
+    <div class="label">核心循环频次</div>
+    <div class="big">项目制</div>
+    <div class="desc">跟着改版与上线节奏走，不是每天必开</div>
+  </div>
+  <div class="num-card">
+    <div class="label">护城河评分</div>
+    <div class="big">6 / 10</div>
+    <div class="desc">我的评分，不是测量：多端运行时与导出链路难补，AI 生成层不设防</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Spline 是浏览器里的 3D 和 2D 编辑器。官方自我定义的原话是「面向团队及其智能体的 3D 和 2D 编辑器，一键发布到网页、iOS 和 Android」。</div>
+      <h4>核心用户承诺</h4>
+      <p>官方首屏原话：「免费开始使用，无需安装。连接你的智能体，邀请你的团队，今天就发布你的第一个 3D 场景。」</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>品类上它站在两条线的交叉：一条是设计工具（Figma 系，协作与图层心智），一条是 3D 运行时（Three.js 系，渲染与性能心智）。它把前者的协作体验套在后者的能力上，这才是它真正的品类位置——不是「AI 3D 生成器」。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>[推断] 北极星指标是「每周成功发布的场景数」——依据：付费闸门设在导出与发布，不设在生成。</li>
+        <li>[推断] 免费层水印是主要的自然增长来源——依据：所有档位无限查看者 + Free 导出带标志；官网未披露任何转化数据。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="（本期未内置截图：官网、定价页、对比页、企业版、更新日志均为文本采集；Product Hunt 产品页评论可读，但页面原图为动态加载，未取到可直引的静态图）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网、定价页、对比页、企业版、更新日志均为文本采集；Product Hunt 产品页评论可读，但页面原图为动态加载，未取到可直引的静态图）</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>品牌与营销页设计师</strong> — 要做交互式首屏、产品展示、沉浸式落地页，但团队没有 3D 工程师。官方方案页里「交互式网站 / 品牌与营销 / 沉浸式体验」就对应这批人。</li>
+        <li><strong>零 3D 经验的产品设计团队</strong> — 官方承诺「无需 3D 经验：从模板开始，或者描述你想要的效果，让 AI 搭出第一版」。评论里的初学者原话是「最容易学的 3D 设计工具，不用写代码也能做简单游戏」。</li>
+        <li><strong>要 Web 与 App 同源场景的小团队</strong> — 同一个文件发到网页、iPhone 应用、安卓应用，官方按平台各给一套原生导出（SwiftUI 视图 / Xcode 工程 / APK 或 App Bundle）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 落地页要改版、首屏需要一个 3D 展示、或者产品要在 App 里加一段可交互的 3D，而团队里没人会 three.js。</p>
+      <p><strong>使用频次：</strong> 项目制 / 事件驱动（改版、发布、投放素材），不是每天必开的工具</p>
+      <p><strong>使用场景：</strong> 浏览器内多人在同一个文件里协作；智能体在编辑器内或通过 MCP 编辑同一份场景。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">把静态设计意图变成可交互的 3D 场景，并且能上线到 Web 和 App。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">不想为了一个首屏动效去啃 Blender 和 C4D，也不想被工程师排期卡住。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">交出去的东西被当成「企业级软件做的」。评论原话：「看到我做的模型的亲友都惊了，以为我必须用了企业软件。」 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">一句提示词，或一个模板</div>
+      <div class="why">官方演示直接是「搭建一座极简城市」，智能体思考 2 秒开始生成；不想从零也可以挑模板。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">生成初版，然后人在编辑器里精修</div>
+      <div class="why">官方把这段写成一条流水线：提示词 → 连接 Spline MCP → 在编辑器里构建 → 发布。智能体做出的东西是普通对象，可以选中、改样式、加动画。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">预览即所得，还能一键发出去</div>
+      <div class="why">导出侧给到代码（React、Next.js、Three.js、react-three-fiber）、网页链接、Xcode 工程、APK/App Bundle；Pro 起网页嵌入无水印。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">要改的时候回到同一个文件</div>
+      <div class="why">改文案、改交互、改材质都发生在原文件里，不需要重新导入一遍。官方原话：「智能体直接在团队已在使用的编辑器中构建，无需导入，也无需重做。」</div>
+    </div>
+  </div>
+  <div class="loop-note">"这个循环真正训练用户的，是「先把结果生成出来，再决定要不要精修」——它把 3D 的心理起点从「学软件」改成了「改别人的初稿」。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>Product Hunt 首发 + 模板与作品展示（作品展示页按行业分：交互式网站、品牌营销、游戏化、工业制造）+ 更新日志里带出来的 Omma 社区 remix + 官方学院和 YouTube 教程。评论里有人写明「你能在 YouTube 上找到 Spline 的教程」。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>第一次看到一句话变成可编辑的 3D 场景，而且每个对象都能像普通图层一样点选改材质。官方主页把这个瞬间直接做成了演示（思考 2 秒 → 生成城市 → 右侧属性面板可调）。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>场景文件是资产：改一次不用重做，越复杂的场景越不愿迁走。</li>
+        <li>切换成本落在团队而不是个人：成员、权限、评论、文件夹和项目都在工作区里，走一个人带不走协作关系。</li>
+        <li>发布链路被绑住：Web 内嵌、SwiftUI 视图、Jetpack Compose 视图、Xcode 工程、APK，换工具等于把发布重做一遍。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>弱病毒环：Free 层网页导出带 Spline 标志，付费才去水印——发布出去的页面本身就是广告位；但作品不带强制回链，扩散靠模板和社区 remix 的自然传播。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">3D 编辑器</span><div class="desc">左侧对象树（Camera、Light、Robot Arm 这类层级）+ 画布 + 右侧属性（位置/缩放/旋转、状态、事件、材质、光照、颜色、Fresnel）。</div></div>
+    <div class="surface"><span class="name">智能体面板</span><div class="desc">输入框 + 「输入内容，或用 / 调出命令」，出现「正在生成 / 正在编辑」状态，可切 预览 / 编辑 / 代码 三种视图。</div></div>
+    <div class="surface"><span class="name">资源库</span><div class="desc">材质库、音频库、模板；Hobby 起解锁材质与音效库，Pro 起可上传音频。</div></div>
+    <div class="surface"><span class="name">预览与导出</span><div class="desc">分享、导出、代码视图并列；导出项按档位切分：网页无水印、视频、USDZ/STL/GLTF、Apple/Android、代码导出与自托管。</div></div>
+    <div class="surface"><span class="name">团队与工作区</span><div class="desc">成员列表与角色（编辑者/查看者）、已连接智能体（Claude、Cursor、ChatGPT 走 OAuth，可撤销）、集中许可与账单（企业版）。</div></div>
+    <div class="surface"><span class="name">定价与企业版</span><div class="desc">按月/按年切换、新订阅 50% 优惠、积分加购（每席位每月 $5 加 1000 积分）、套餐对比表逐项打勾。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">文件（File）——3D 文件和 2D 文件分开计，Free 层是「有限的个人文件」</span>
+    <span class="entity">场景（Scene）——每个文件可以有多场景，Free/Hobby 不支持多场景，Pro 起无限</span>
+    <span class="entity">对象（Object）——智能体产出的一切都是普通 Spline 对象，可点选、可加动画</span>
+    <span class="entity">智能体连接（Agent / MCP）——Claude、ChatGPT、Cursor、Codex 或自建，支持 MCP 即可接</span>
+    <span class="entity">积分（Credits）——3D 与 2D 两个编辑器共用一个余额，驱动 AI 生成与云端渲染</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>整套信息架构只有一个中心：文件里的场景。智能体、编辑器、导出、团队权限全部挂在这个场景上，所以官方能喊出「无需导入，也无需重做」——它们改的不是副本，是同一份实时文件。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>能点到的路径很短：新建/打开文件 → 左侧层级树选对象 → 右侧属性改状态与材质 → 顶部切预览/编辑/代码 → 分享或导出。协作信息（谁在改、改了什么）嵌在操作流里，不是单独一个页面。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">它的手艺不在「生成得多好看」，在「把生成结果做成专业工具能接着改的中间态」。同样是 AI 出图，别家给你一张成品，它给你一个可编辑的图层树。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">生成结果是普通对象，不是黑盒</span><div class="body">官方原话：「它创建的一切都是普通的 Spline 对象：可以选中、改样式、加动画。」这一条决定了 AI 只是加速器，成果物仍然归设计工具管。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">三套原生渲染器，而不是一套 WebView</span><div class="body">Web 用 WebGPU/WebGL，Apple 用 Metal，Android 用 Vulkan，并分别给 SwiftUI 视图、Xcode 工程、Jetpack Compose 视图、APK/App Bundle。跨端一致的代价它自己吃了。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">每次改动都写成一次操作</span><div class="body">官方描述：「每一处改动都会作为一次操作写入实时文件。你的团队能实时看到，并可以撤销、评论或接手。」这是把 AI 编辑做成可审计的操作流，而不是一次覆盖写。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">MCP 当入口，按天限额</span><div class="body">Free 每天 20 次、Hobby 100、Pro 200、Max 400、企业 400。把智能体调用做成明码标价的资源，而不是不限量烧 token。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">积分统一计价，渲染先报价</span><div class="body">官方 FAQ：云端 GPU 渲染开始前按积分报价，机器没跑完的积分退还；积分每计费周期重置、不结转。成本前置，避免用户事后被账单打脸。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间（本篇未实测，不打分）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷（本篇未实测，不打分）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点（全部来自用户原话，不是我评的）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任摩擦集中在计费，不在产品能力（见下方摩擦与风险）</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点（全部来自用户原话）</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>「界面超级顺、很直觉，像为触屏生的；在小设备上我以为会笨重，结果体验拿捏住了。」（PH 评论原话）</li>
+        <li>「亲友看到我做的模型都惊了，以为我必须用了企业软件。」（PH 评论原话）</li>
+        <li>「最适合初学者的 3D 工具，很好学，不写代码也能做简单游戏。」（PH 评论原话）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>AI 3D 生成质量不稳：「重推的 3D AI 功能没达到预期，渲染不一致，连眼睛这种基础元素都做不圆。」（PH 评论原话）</li>
+        <li>订阅与续费体验差：「不发续费提醒邮件，导致没法及时取消或暂停」，取消入口「藏在多层菜单和确认页后面」。（同页两条 PH 评论原话）</li>
+        <li>交互能力有天花板：「变量、整屏鼠标跟随、微调行为比手写 three.js 还是受限」。（PH 评论原话）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>席位订阅 + 积分加购 + 企业年约</h5><p>年付口径：Hobby $6/席位/月（原价 $12）、Pro $12.50（原价 $25）、Max $30（原价 $60），新订阅首年 50% 优惠；积分可加购，每席位每月 $5 加 1000 积分，上限 Hobby/Pro 10,000、Max 20,000；企业版定制，含 SSO、集中账单、代码导出与自托管、文件版本历史、团队库。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>水印与导出格式</h5><p>分界线画在「能不能体面地发出去」：无水印网页导出是 Hobby 起，视频/Apple/Android/USDZ/STL/GLTF 是 Pro 起，代码导出与自托管是 Max 起（自托管仅企业版）。AI 生成反而是最便宜的 Hobby 就解锁。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>免费的钩子不是「生成」，是「导出」</h5><p>Free 层给了每天 20 次 MCP 调用和无限查看者——先让你把东西做出来给人看；真正卡人的是网页导出带标志、没有 Apple/Android 导出、没有视频导出、没有代码导出。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>变现点和产品价值是对齐的</h5><p>对齐的一面：你为「发得更远」付钱（多端、无水印、代码），这正是它替掉工程师的那部分价值。张力的一面：取消与续费流程被用户指为设障，钱的入口做得很顺、出口做得很绕——这部分摩擦损伤的是信任，不是产品力。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">以上竞品名单与各自定位，取自 Spline 官网自己的对比页（官方列举 Blender、Adobe Dimension、Three.js、Meshy、Tripo、Rodin、Figma），不是我从记忆里补的。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Spline</th>
+          <th>Three.js</th>
+          <th>Blender</th>
+          <th>Figma</th>
+          <th>Meshy / Tripo / Rodin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>定位</th><td class="own">浏览器里的 3D 设计 + 交互 + 发布一体</td><td>代码库：用代码写 3D</td><td>精细建模、雕刻、绑定、影视渲染</td><td>2D UI 设计与协作</td><td>AI 3D 资产生成（模型、绑定、打印件）</td></tr>
+        <tr><th>技术底座</th><td class="own">自研多端运行时（WebGPU/WebGL、Metal、Vulkan）+ MCP</td><td>WebGL/WebGPU，渲染器完全自控</td><td>桌面端离线渲染</td><td>2D 画布协作</td><td>生成式模型为主，输出资产文件</td></tr>
+        <tr><th>起步价</th><td class="own">$0 起，付费 $6/席位/月起（年付优惠价）</td><td>开源免费</td><td>开源免费</td><td>免费起，付费席位</td><td>多为订阅制（本篇未逐一核实各家价格）</td></tr>
+        <tr><th>AI 的角色</th><td class="own">AI 是增强层，接在既有编辑器里</td><td>无内置 AI，靠外部智能体写代码</td><td>AI 靠插件</td><td>AI 辅助设计（非 3D）</td><td>AI 是本体</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 在「不想写代码、又要发到多端、还要团队一起改」这个交叉点上，它几乎没有同价位对手：Three.js 要工程师，Blender/C4D 出不了交互网页，Meshy 类只能给资产不能给可上线的场景。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 往专业走，被 Blender/C4D 的建模深度和渲染质量压住（评论原话：渲染效果与宿主渲染器仍有差距）；往工程走，被手写 three.js 的完全可控性压住（评论原话：通常我会直接用 three.js 写）。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>Product Hunt 首发（本篇评论即采自其产品页，32 条）</li>
+        <li>模板与作品展示页（按行业铺：交互式网站、品牌营销、游戏化、工业制造）</li>
+        <li>内容与教程：官方学院、YouTube 教程、更新日志（Omma 发布即一条内容）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>模板与作品展示 → 新用户 remix</strong> — 作品展示按行业铺开，Omma 直接做社区作品库，支持 fork 现有项目接着改。</li>
+        <li><strong>免费层水印 → 观看者变作者</strong> — 所有档位都给无限查看者，Free 层导出带标志；看到成品的人就是下一位作者（[推断] 官网未披露转化数据）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>从网页动效往 App 内原生 3D 走（SwiftUI 视图、Compose 视图、可直接上架的工程）</li><li>从 3D 往 2D 编辑器走（定价页已经有独立的 2D 编辑器功能表：AI 智能体、图像生成、去背景、放大）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>教育（官网导航有 Education 与学院）</li><li>工业与制造（官方方案页列了「工业与制造」场景）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>Spline MCP：让 Claude、ChatGPT、Cursor、Codex 以及自建智能体都成为它的输入法</li><li>Omma：从提示词直出可部署的 Web 应用（WebGPU、Three.js、Tailwind、R3F、社区 remix、自定义域名），把自己往「AI 建站」的牌桌上推</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **中间态**。拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态。（依据：3D 设计平台早存在，AI 是增强）</p>
+  <p class="section-intro"><strong>证据等级 B</strong> · 六维里 ①③⑤⑥ 有用户原话直接支撑，②④ 以官方文档与定价页为主（C 级）；共 8 条 PH 原话可用，无一手实测（无 实测.md），G2 被人机验证拦截故未采用，因此不到 A，定 B。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>原来：设计师出效果图，工程师用 three.js/WebGL 再实现一遍；官方客户 Resend 原话是「在使用 Spline 之前，我们需要专门安排一名开发者来处理 3D 集成」，KOJI 原话是门槛低到初级设计师能把 3D 集成进 Webflow 项目（C）。现在：设计师在同一文件里做，智能体出初版。官方没给「原来多少小时/多少钱」的数字，本篇不编。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>它啃掉三件：场景初版生成、跨端渲染适配（WebGPU/WebGL、Metal、Vulkan 各一套）、发布链路（代码导出、Xcode 工程、APK/App Bundle、自托管）。甩回给你两件：积分与渲染预算自己管（云端渲染先报价、积分不结转）、素材与交互逻辑自己准备（评论原话「需要更多可交互内容」「变量与鼠标跟随比 three.js 受限」）。甩回的这两件里，**预算管理**是这个品类新长出来的门槛，**交互深度**是它的真短板。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>分两档看。几何与版式：官方给到标准导出（GLTF 带颜色纹理、USDZ、STL、React/Next.js/Three.js/R3F 代码），评论原话是「比传统 3D 软件易用得多……与宿主渲染器仍有差距，但够日常轻量设计」——属于**改一两处**。AI 生成：评论原话「渲染不一致，基础元素都出错」——属于**基本重做**。所以结论是：手工精修过的场景能直接用，纯 AI 一次生成的要返工。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>兜底靠**人工复核 + 操作流可追溯**：每一处改动作为一次操作写入实时文件，团队实时可见、可撤销、可评论、可接手（C）；企业版另有文件版本历史（C，非企业版没有版本历史）。但 AI 生成内容本身**没有可核对来源**，也没有置信度标注或规则校验，官方文档里未见「生成结果校验」机制——这一维的下限由人兜，不靠系统兜。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>编辑层错得起：改动即操作、可撤销、团队可见（C）。钱与订阅错不起：积分按周期清零不结转、云端渲染先按报价扣、按新周期取消不按比例退款（C 官方 FAQ）；评论原话还指出没有续费提醒、取消路径被埋（B）。结论：**编辑错得起，付费错不起**。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉，但要看场景。要完全掌控渲染器 → 换 three.js 手写（评论原话「通常我会直接用 three.js 写」）；要建模深度与影视级渲染 → 换 Blender / Cinema 4D（评论原话作者即来自 C4D 与 Blender）；只要 3D 素材 → 换 Meshy/Tripo/Rodin 这类生成器；不做也能交差 → 用静态图或视频（多数落地页的真实选择）。换不掉的场景只有一个：既要多端原生、又要团队一起改同一份文件。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">Spline 未公开任何增长指标。以下除标注外均为 [推断]，依据是定价页的档位切分方式与官方 FAQ 的计费逻辑。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>[推断] 每周成功发布出去的场景数（而不是生成的模型数）</h5>
+      <p>因为付费闸门设在「导出与发布」（无水印、多端、代码导出），不设在「生成」。公司真正在意的应该是「有没有东西被发出去并被别人看到」。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>每天 MCP 工具调用次数</h5>
+      <p>官方逐档给上限（20/100/200/400/400 每天），说明它是被监控和经营的资源；调用多说明智能体真的在干活。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>积分消耗结构</h5>
+      <p>积分同时驱动 AI 生成和云端渲染，等于把「用到多深」量化了；加购上限（Hobby/Pro 10,000、Max 20,000）说明重渲染用户是重点观察对象。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>新建文件数与文件类型（3D/2D）</h5>
+      <p>Free 层写的是「有限的个人文件」，3D 与 2D 分表计数，说明文件数是拉新的第一道闸。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>免费层水印覆盖率与查看者占比</h5>
+      <p>所有档位都给无限查看者，等于允许大量「只看不做」的人进来；如果查看者占比过高而作者不转化，收入会被免费层吃掉，所以要盯「带水印的发布物」有多少最终转成付费席位。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>最大的盲区：发布之后的留存</h5>
+      <p>公开信息里只有「做了多少场景」，没有「上线之后还有没有人回来改」。而它的留存论证恰恰全押在「场景是资产、团队在里面协作」上，这一层没有公开数据可核。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">计费摩擦：不发续费提醒，取消要绕路</span><span class="sev">高</span></div>
+      <div class="body">PH 评论原话：「他们不发续费提醒邮件，导致你没法及时取消或暂停」，以及取消入口「藏在多层菜单和确认页后面，感觉是故意做复杂」。官方 FAQ 只写「可在账户设置里点 Cancel Plan」「新周期开始后取消不按比例退款」。对一个要卖给设计团队的订阅工具，这类摩擦直接换算成续费率和口碑。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">AI 生成的质量与宣传有落差</span><span class="sev">高 · High</span></div>
+      <div class="body">PH 评论原话：「重度宣传的 3D AI 功能没达到预期，渲染不一致，基础元素都出错（眼睛不成球）」。官方演示里效果很好，但真实用户的第一次尝试就可能失败，而失败成本由用户付（积分已扣）。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">交互能力的天花板挡住了进阶用户</span><span class="sev">中</span></div>
+      <div class="body">PH 评论原话：「用变量做更简单的交互、把鼠标跟随铺满整个视口（不只是渲染区）、微调行为，这些比 Three.js 受限」。这类用户不会流失到「不用」，而是流失到「自己写」。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">成本不可预期：积分 + 云端渲染报价</span><span class="sev">中 · Medium</span></div>
+      <div class="body">官方 FAQ：云端渲染开始前用积分报价、没用完才退、积分每周期重置不结转、按需加购每 1000 积分 $5/席位/月。换句话说，做一支重渲染的片子前，用户得先算账。这对创意工作是打断节奏的。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四条风险按「已发生 / 未发生」区分：前两条有用户原话作证，后两条是结构性判断。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>AI 生成的品控不稳，伤口碑</strong></td><td>产品口碑</td><td class="sev-high">中高</td><td>高</td><td>生成后自动做几何/材质体检并标出不合格项；对宣传素材与真实能力做对齐（演示用词标明是示例）。</td></tr>
+      <tr><td><strong>计费与取消体验被指「锁客」</strong></td><td>信任与留存</td><td class="sev-med">中</td><td>高</td><td>恢复续费前提醒、把取消入口放到账户首页一级、按比例退款或至少给一个宽限期。这类改动成本极低、收益直接体现在续费率和公开评分上。</td></tr>
+      <tr><td><strong>两面夹击：向上被 DCC 压、向下被代码派压</strong></td><td>竞争</td><td class="sev-med">中</td><td>中</td><td>不与 Blender 拼建模深度，守住「可上线」这条；对代码派给出更好的代码导出与双向同步（改代码能回读）。</td></tr>
+      <tr><td><strong>积分制让创意决策变形</strong></td><td>商业模式</td><td class="sev-med">中</td><td>中</td><td>为探索期提供「不计费的草稿预览」档位（低分辨率/低帧率），把试错和出片两件事分开计价。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>（我的判断）把「渲染成本」做成可预演的报价单，而不是事后扣分</h5>
+      <div class="desc">现在用户要先花积分才知道一支片子多贵。既然官方已经能「开始前按积分报价」，把这份报价在编辑器里做成静态预估（按分辨率/时长/场景复杂度），可以让创意决策和预算决策同时发生。对高频出片团队，这是从「不敢试」到「随便试」的开关。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>（我的判断）给 AI 生成加一道「几何体检」，把返工前置</h5>
+      <div class="desc">评论里的失败是「眼睛不成球」这类基础几何错误，属于可机器检测的问题（法线、闭合、比例、命名）。生成后自动跑一遍几何与性能体检，把不合格项标出来，比让用户肉眼发现、再重生成一轮更省积分，也直接修掉现在最大的口碑伤口。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>（我的判断）把「发给非设计师看」做成一条独立链路</h5>
+      <div class="desc">所有档位都有无限查看者，说明大量人是「只审不改」。给查看者一条带批注的审核路径（对着 3D 场景点位置留意见、对上一条操作），能把审稿从微信截图中拉回产品里，也让免费层真正长成增长面。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>12 个月内最该赌的一注：把「设计稿 → 可上线页面」的最后一公里吃掉</h5>
+      <div class="desc">Omma 已经把提示词直出可部署 Web 应用摆出来了（WebGPU、Three.js、R3F、即时部署、自定义域名）。如果这条线和 3D 编辑器打通——编辑器里精修的场景直接成为 Omma 工程里的一个组件——它就同时占住了「设计的终点」和「发布的起点」。这一注的对手不是 Figma，是 Framer、v0、Lovable 那批 AI 建站工具。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>让「场景」成为可被智能体读写的公开资产格式</h5>
+      <div class="desc">它已经做到让 Claude、Cursor 通过 MCP 读写场景。如果进一步把场景格式和操作流开放成标准（像 PDF 之于文档），那其他智能体产出的 3D 也愿意落到它这里，它就从工具变成中间层。风险是：一旦格式开放，别人也能来做编辑器，护城河从「文件」变成「协作习惯」。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>它赢在把「跨端发布」这件又脏又碎的事做成了默认能力：同一份场景，网页、iPhone、安卓各自原生跑。这件事既不能靠提示词越过去，也不像模型那样每月被追平。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>它会输在把 AI 生成当成卖点讲：生成质量一波动，用户的第一印象就崩，而修复这一层的边际收益远低于修复计费体验。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>值这个价：$12.50/席位/月（首年优惠）换一个能同时发 Web 与双端、还能团队协作的 3D 场景文件，对一个有上线节奏的设计团队是便宜的；但如果只做一张网页首屏动效、且团队里有工程师，手写 three.js 或免费层更划算。护城河不在模型，在运行时、导出链路和团队协作习惯的叠加。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 竞品地图：它抢的是谁的活，谁又把它挤掉了</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单不是我凭印象列的，是 Spline 官网自己的对比页给出的：Blender、Adobe Dimension、Three.js、Meshy、Tripo、Rodin、Figma。其中 Three.js、Blender、Figma、Meshy 四类足以覆盖它的四面压力。</p><table class="risk-table"><tr><th>被抢的活</th><th>谁在抢</th><th>谁最终赢</th></tr><tr><td>网页里的交互式 3D 动效</td><td>Spline vs Three.js 手写</td><td>要完全掌控渲染器、要复杂逻辑 → 工程师写 Three.js（评论原话：通常我会直接用 three.js 写）；要快、要团队一起改 → Spline</td></tr><tr><td>高精度建模与影视级渲染</td><td>Spline vs Blender / Cinema 4D</td><td>建模深度与渲染质量仍在 DCC 那边，评论原话提到与宿主渲染器仍有差距</td></tr><tr><td>可上线的 3D 页面</td><td>Spline vs Figma + 插件 / 前端手写</td><td>Figma 到 3D 这一段断了，这正是 Spline 的空档</td></tr><tr><td>3D 资产本身</td><td>Spline vs Meshy / Tripo / Rodin</td><td>只要资产 → 生成器更专；要可交互场景 → Spline</td></tr><tr><td>直接生成可发布页面</td><td>Omma（它自己的新线）vs v0 / Lovable / Framer</td><td>[推断] 这是它下一步真正的战场，而不是 3D 同行</td></tr></table><p>G2 页面的「用户换去了谁」这一段被人机验证拦截，抓取失败，所以这一段迁移去向只能来自 PH 评论与官网对比页，不引用 G2。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座：撑住「任何人都能用」的是什么</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <table class="risk-table"><tr><th>玩家</th><th>技术底座</th><th>底座锁住了什么</th></tr><tr><td>Spline</td><td>浏览器编辑器 + 三套原生运行时（Web：WebGPU/WebGL；Apple：Metal；Android：Vulkan）+ MCP 服务</td><td>锁住「一份场景多端原生跑」，以及智能体可读写的实时文件</td></tr><tr><td>Three.js</td><td>开源 WebGL/WebGPU 库</td><td>锁住渲染器完全可控，代价是必须写代码</td></tr><tr><td>Blender</td><td>桌面端离线渲染管线</td><td>锁住建模精度与影视级输出，代价是出不了交互网页</td></tr><tr><td>Meshy / Tripo / Rodin</td><td>生成式 3D 模型（网格/绑定/动画）</td><td>锁住资产生成速度，代价是产物不能直接上线</td></tr><tr><td>Figma</td><td>2D 画布协作内核</td><td>锁住设计协作习惯，代价是 3D 要靠外挂</td></tr></table><p>[推断] 真正的护城河在「运行时 + 导出链路」这层：模型能力按月被追平，SwiftUI 视图、Jetpack Compose 视图、Xcode 工程、APK/App Bundle 这一整套导出，不是接个 API 就能有。第二层是「操作流」——每次改动写成一次操作、可撤销可接手，这是协作习惯，迁走比换工具贵。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移机会：从它身上能拿走什么</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>（我的判断）下面四条都是判断，不是它已做的事。</p><ol><li><b>「生成结果必须是可编辑的中间态」这条设计原则可以直接抄。</b>任何 AI 生成类产品，把产物做成宿主工具能继续编辑的原生对象（图层、对象、操作），用户才愿意付费——黑盒成品只能卖一次。</li><li><b>按「发出去」收费而不是按「生成」收费。</b>它把付费闸门放在无水印、多端、代码导出上，生成反而是便宜的。这个定价结构可以迁移到任何「做给人看」的工具上：生成免费换量，发布收费换钱。</li><li><b>把 AI 调用明码限额（每天 20/100/200/400 次）。</b>比不限量烧 token 更可持续，也让用户在档位之间自己往上爬。轻量做法：不限额，改成「每天赠送额度 + 超额提示升级」。</li><li><b>最轻的一个：给查看者做一条批注路径。</b>它给了无限查看者却没有专门的审稿链路，这是最便宜的空档——对任何面向团队的产品，「让不付钱的人也能留下意见」几乎零成本、直接长增长面。</li></ol>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现：钱从哪个口子进来</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p><b>套利三问。</b>一、钱从谁的兜里出：从「有上线节奏、但没有 3D 工程师」的设计团队预算里出，本质是从外包/工程排期里挪过来的钱——Resend 那句「以前要专门安排一名开发者」就是这笔账的原文。二、还能拿多久：只要「设计稿到上线」之间还有一道人工翻译，这笔钱就还在；一旦客户端能直接从提示词出可部署页面（Omma、v0、Lovable 这条路），套利窗口会合拢。三、凭什么你拿到：凭多端原生运行时与团队协作习惯，这两样它已经付过成本。</p><p><b>流量吃爆款还是长尾。</b>两者都吃，但重心偏长尾：PH 首发是一次性爆款，真正持续的是模板 + 作品展示按行业铺开 + 教程/更新日志这种长尾内容。评论里有人直接说能在 YouTube 找到 Spline 教程，说明教程生态已经是它的入口之一。</p><p><b>变现三层结构。</b>第一层席位订阅（Hobby $6 / Pro $12.50 / Max $30，年付价），是现金流主体；第二层积分加购（$5 换 1000，Hobby/Pro 上限 10,000、Max 20,000），把重度用户的钱包再打开一格；第三层企业年约（SSO、集中账单、代码导出与自托管、版本历史、团队库），单价最高、谈判周期最长。</p><p><b>最脆的那根梁。</b>[推断] 是第二层。积分既是成本（云端 GPU 渲染）又是收入（加购），定价一旦被用户觉得「算不清」，创意决策会先缩手，进而伤到第一层的续费。加上取消与续费的摩擦被用户点名，这根梁的两端同时在受力。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://spline.design/" target="_blank" rel="noopener">Spline 官网首页</a></li>
+    <li><a href="https://spline.design/zh" target="_blank" rel="noopener">Spline 官网（中文）</a></li>
+    <li><a href="https://spline.design/pricing" target="_blank" rel="noopener">定价页</a></li>
+    <li><a href="https://spline.design/zh/pricing" target="_blank" rel="noopener">定价页（中文，逐项对比表）</a></li>
+    <li><a href="https://spline.design/compare" target="_blank" rel="noopener">官网对比页（竞品名单来源）</a></li>
+    <li><a href="https://spline.design/zh/enterprise" target="_blank" rel="noopener">企业版页（SSO 与智能体 OAuth）</a></li>
+    <li><a href="https://spline.design/zh/changelog" target="_blank" rel="noopener">更新日志（Omma 发布）</a></li>
+    <li><a href="https://docs.spline.design/" target="_blank" rel="noopener">官方文档</a></li>
+    <li><a href="https://omma.build" target="_blank" rel="noopener">Omma（提示词直出可部署站点）</a></li>
+    <li><a href="https://www.producthunt.com/products/spline" target="_blank" rel="noopener">Product Hunt 产品页（本篇 8 条用户原话来源）</a></li>
+    <li><a href="https://www.g2.com/products/spline/reviews" target="_blank" rel="noopener">G2 评论页（被人机验证拦截，全文未采用）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
