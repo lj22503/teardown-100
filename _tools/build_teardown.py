@@ -72,6 +72,8 @@ def clean(html, lang, c):
     html = html.replace("</head>", hide + "\n</head>", 1)
     # 关键信号：用 content.json 里写好的卡片（未公开的标 [推断]）
     cards = c.get("metrics_" + lang)
+    if isinstance(cards, list):
+        cards = "".join(str(x) for x in cards)
     if cards:
         html = re.sub(r'<section id="metrics" class="numbers">.*?</section>',
                       '<section id="metrics" class="numbers">\n' + cards + "\n</section>",

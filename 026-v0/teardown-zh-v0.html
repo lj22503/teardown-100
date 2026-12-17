@@ -349,15 +349,15 @@
   <span>产品：v0 by Vercel</span>
 </div>
 
-<h1>v0 by Vercel<span class="tag">它卖的不是「AI 写 React」，是「prompt → 可部署应用」的整条链路：代码、分支、预览、部署、模型账单，五件都在 Vercel 一家手里。</span></h1>
+<h1>v0 by Vercel<span class="tag">它卖的不是「AI 会生成 UI」，是「从一句话到线上 URL 的整段路」：生成、改、连 GitHub、部署，全在 Vercel 自己的地基上。</span></h1>
 
 <div class="header-rule"></div>
 
 <div class="role-row">
-  <div class="cell"><div class="label">品类</div><div class="value">AI 前端生成 / 全栈应用构建</div></div>
-  <div class="cell"><div class="label">用户规模</div><div class="value">官方首页与定价页均未披露用户数或客户数；本篇可核的公开规模信号只有两处：Product Hunt 产品页 61 条评论（本篇采集口径）、模板库与社区作品页（v0.app/templates、v0.app/community）作为公开供给存在。规模数字本篇不编。</div></div>
-  <div class="cell"><div class="label">商业模式</div><div class="value">席位订阅 + 模型用量双轨：Free $0（$5 一次性额度、7 条/日）/ Plus $30/用户/月 / Business $100/用户/月 / Enterprise 定制；模型按 token 计价（v0 Mini/Pro/Max/Max Fast），也支持用 ChatGPT 订阅抵扣（官方 changelog）。</div></div>
-  <div class="cell"><div class="label">阶段</div><div class="value">成熟商业产品 + 一次大改版：官方 FAQ 写明 2026-02-04 发布大版本（Git 集成、Projects、内置 VS Code 式编辑器、真实构建预览），四档定价在售（Premium $20 标注正在退役）。</div></div>
+  <div class="cell"><div class="label">品类</div><div class="value">AI 建站 / 编码 Agent</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官方未公开用户数；Product Hunt 产品页显示 61 条评论、4.9 分、2.5K followers，5 次 launch（2023-09 起）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">席位订阅 + 积分：Free $0（7 条消息/天 + $5 一次性积分）/ Plus $30（页面划线原价 $90）/ Business $100（每用户每月）/ Enterprise 定制；积分按 v0 Mini/Pro/Max/Max Fast 的 token 单价扣</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成熟且仍在快速改版：2023-09-15 以 v0.dev 上线 PH，2026-02-05 发「The new v0」（VS Code 式编辑器 + Git 集成），2026-06-30 发「Design Systems 2.0」；拿到 PH Developer Tools Product of the Year 的 Runner Up</div></div>
 </div>
 
 <nav class="toc">
@@ -381,23 +381,23 @@
     <li><a href="#s13">13. 风险矩阵</a></li>
     <li><a href="#s14">14. 机会 & 重设计</a></li>
     <li><a href="#s15">15. 终局判断</a></li>
-      <li><a href="#s16">16. 16 竞品地图：它抢的是谁的活，谁又把它挤掉了</a></li>
-    <li><a href="#s17">17. 17 竞品技术底座：撑住「预览即生产」的是什么</a></li>
-    <li><a href="#s18">18. 18 可迁移的机会：三件照做就能用的事</a></li>
-    <li><a href="#s19">19. 19 流量与变现拆解：钱从哪儿来，为什么卡在最后一公里</a></li>
+      <li><a href="#s16">16. 16 竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
   </ol>
 </nav>
 
 <div class="notice">
-  <strong>前提假设：</strong> 已知（有来源）：四档价格与模型 token 单价、免费层 7 条/日与 $5 一次性额度、ChatGPT 订阅接入与三个 GPT 模型名、2026-02-04 大版本四件事、Sandbox 预览机制、默认技术栈、SOC 2 Type 2 与训练数据策略、PH 61 条评论与 Cons 计数、11 条用户原话。推断（标 [推断]）：北极星指标与三个输入指标、Lovable / Bolt / Replit / Cursor 的价格与技术底座、模板库与社区页的获客贡献、iOS 端的使用占比。
+  <strong>前提假设：</strong> 已知（有来源）：四档价格与积分机制、模型 token 单价、免费层 7 条/天与 $5 一次性积分、官网功能清单（部署/Git/Design Mode/设计系统/模板）、docs 的部署与 PR 复核路径、changelog 的 ChatGPT 订阅接入、Vercel 回滚规则、PH 的 61 条评论与 4.9 分、相似产品名单。推断（标 [推断]）：北极星指标、免费层触顶率的意义、竞品价格与底座、组织级项目视图的缺失。
 </div>
 
 <!-- VERDICT -->
 <section id="tldr" class="verdict">
   <div class="left">
     <div class="kicker">Principal PM 判断</div>
-    <h2>它真正卖的是「从设计稿到上线的这段路」，不是「一段好代码」：官方 FAQ 把这四件事写在一起——自动建分支与 commit、跑真实构建的预览、一键 publish、模型账单。</h2>
-    <div class="sub">机制上三条：代码永远走 PR、不直接推 main（官方原话 v0 never pushes directly to main）；预览用 Vercel Sandbox 跑真实构建，服务端功能也能预览；Publish 会创建或复用 PR、合并、等生产部署。用户端最硬的证据来自一个准备把 Figma 退役的团队：「2025 年我们的目标是不要前端开发了，也不在 Figma 里做 UX」。所以它不是「更快的 Figma」，是一个用「默认技术栈 + 云端闭环」换「技术选型自由」的交易。</div>
+    <h2>它把「设计稿到能点的网页」压成几分钟，代价是把你的生产环境也一起接进了它的地基。</h2>
+    <div class="sub">官方首屏写得很直白：Prompt. Build. Publish. ——「Generate working applications in minutes with AI. Publish as live websites in seconds.」。三条机制可核实：一键部署到 Vercel、连 GitHub 直接推代码、Design Mode 可视微调。用户端最硬的一句来自一位写 29 条评论的用户：「v0 几分钟把粗想法变成能用的 UI……它现在是我做新页面的默认第一稿」。但它同一段话里也说了另一半：「提示模糊时它会过度假设结构」。所以这不是一个「AI 写的都能用」的产品，是一个把「第一稿」压到几分钟、把「能不能上线」留给你判断的产品。</div>
   </div>
   <div class="stars">
     <div class="row"></div>
@@ -408,29 +408,15 @@
 <div class="tldr">
   <div class="kicker">如果你只看三件事 —</div>
   <ul>
-    <li><strong>它替的是「设计稿 → 前端脚手架 → 建仓 → 部署」这一整段，不是单点生成</strong> — 官方文档把它写成 5 步：Prompt（含截图、Figma 稿）→ Iterate（Design Mode 调视觉、套设计系统）→ Integrate（接数据库、模型、外部 API、GitHub）→ Ship（一键 publish、绑域名）→ Manage（共享工作区、权限、用量）。用户原话给了对照：PH 5 星评论说「它现在是我做新页面的默认第一稿」。官方没有任何「原来要几天、现在几分钟」的可核数字，只有一句营销口径 from prompt to production in minutes——本篇按此标注，不换算成工时。</li>
-    <li><strong>脏活没消失，只是从「写代码」挪到「接仓库、配环境、管额度」</strong> — 它自己啃掉的是样板与流水线：Next.js/React/TypeScript/Tailwind/shadcn 的默认组合、修错（intelligent diagnostics）、分支与 commit、预览与部署。甩回给人的是三件：GitHub 授权与私有仓库权限（官方 FAQ 列为导入前置条件）、环境变量与数据库/模型 key（在 Vercel 侧管理）、额度预算（G2 原话「大项目上很快就把额度烧光」）。这三件里第一件恰好是这个品类的真门槛：能不能接进一个已有仓库。</li>
-    <li><strong>门槛不在模型：官方已经允许用 ChatGPT 订阅跑 GPT 模型，模型成了可换件</strong> — 2026-12 的 changelog 原文：ChatGPT Plus/Pro 订阅者可以把订阅接到 v0 里，合格请求计入 ChatGPT 计划而不是烧 v0 额度，支持 GPT-6 Astra、GPT-5.6 Sol、GPT-5.6 Luna；Fast 模式仍需 v0 额度。这句话含金量很高——它在告诉市场「我的模型谁都能替」。难补的不是模型，是三件工程活：默认栈的品味（shadcn/Tailwind 一套出片即用）、Sandbox 真实构建预览、Publish 到 Vercel 这段分发。前两件是产品活，第三件是渠道活。</li>
+    <li><strong>它替的是「设计出稿 + 前端切图 + 部署上线」这段第一稿，不是整个前端团队</strong> — 官方给的时间尺度是分钟与秒（C：官网首屏原话）；用户给的是同类量级（B：「turns a rough idea into a working UI in minutes」）。但官方没有给「原来这活要几个人、几个小时」的对照数字，本篇不编。可核的成本只有它自己的档位：Free 每天 7 条消息、Plus $30/用户/月（划线原价 $90）、Business $100。</li>
+    <li><strong>脏活没消失，从「搭脚手架、配部署」变成「对齐设计系统、接后端、管积分」</strong> — 脚手架（Next.js/React/Tailwind/shadcn/ui）、一键部署、Git 同步三件被它啃掉了（C：官网与文档原话）。甩回给你的三件都有用户原话作证：设计系统复用（B：「希望新产物默认匹配已有组件，而不是需要手动对齐」）、后端与数据库接线（B：「我仍然期待它在后端集成上改进」；另一位因为 Lovable 连了 Supabase 而在两者之间分裂）、积分预算（B：「做大项目时积分烧得很快」）。</li>
+    <li><strong>门槛不在模型，在「设计品味 + 一套收敛的脚手架 + 部署地基」</strong> — 模型是可替换件，这一点它自己承认：changelog 写明 ChatGPT Plus/Pro 订阅里的模型（GPT-6 Astra、GPT-5.6 Sol、GPT-5.6 Luna）可以直接拿来在 v0 里构建，走 ChatGPT 额度而不是 v0 积分。难补的是：出稿的设计品味（B：「Tight UI/UX、开箱即用的设计质量更高」）、默认收敛到 Next.js + shadcn/ui 这套约定、以及一键部署与回滚的 Vercel 地基（C）。这三件没有一件靠模型。</li>
   </ul>
 </div>
 
 <!-- KEY SIGNALS -->
 <section id="metrics" class="numbers">
-  <div class="num-card">
-    <div class="label">价值到达时间</div>
-    <div class="big">未测</div>
-    <div class="desc">本篇未做一手实测，不打分；官方口径是 minutes，用户口径是一个糙想法几分钟变成能跑的界面，但「能跑」到「能上线」之间还隔着仓库、环境变量与数据库，这段没有官方时长</div>
-  </div>
-  <div class="num-card">
-    <div class="label">核心循环频次</div>
-    <div class="big">每日</div>
-    <div class="desc">跟着「我要改这个」走，不跟着会议日历走——这正是它替代排队等产能的地方</div>
-  </div>
-  <div class="num-card">
-    <div class="label">护城河评分</div>
-    <div class="big">6 / 10</div>
-    <div class="desc">我的评分，不是测量：默认栈手感、真构建预览、一键部署与 Vercel 分发四件叠加不简单，但模型部分已经公开可替换（自己接入了 ChatGPT 订阅），且 Lovable / Bolt / Cursor 正面撞在同一条前端生成赛道上</div>
-  </div>
+<div class="num-card"><div class="num">未测</div><div class="num-label">价值到达时间</div><div class="num-note">官方口径 minutes 生成 / seconds 发布；用户口径「几分钟」。本篇无一手实测，不打分。</div></div><div class="num-card"><div class="num">项目期每日</div><div class="num-label">核心循环频次</div><div class="num-note">触发是「要发东西」，不是习惯。免费层闸门 7 条消息/天，「多改几轮」被计价。</div></div><div class="num-card"><div class="num">5 / 10</div><div class="num-label">护城河评分（我的判断）</div><div class="num-note">模型可换（changelog 自己接了 ChatGPT 模型）；难在开箱设计品味 + Next/shadcn 收敛 + Vercel 部署与回滚地基。</div></div>
 </section>
 
 <!-- §1 SNAPSHOT -->
@@ -443,17 +429,17 @@
   <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
   <div class="info-grid">
     <div class="info-card">
-      <div class="quote">v0 是 Vercel 的 AI 开发平台：用对话把想法变成可部署的全栈 Web 应用，默认栈是 Next.js、React、TypeScript、Tailwind CSS、shadcn/ui，产物直接跑在 Vercel 上。2026-02 的大版本把它从「生成 UI」扩到「接管一个真实项目」：导入 GitHub 仓库、内置编辑器、真实构建预览。</div>
+      <div class="quote">v0 是 Vercel 的 AI 建站与编码平台：用一句话或一张截图生成可运行的 Web 应用，能在对话里迭代、用 Design Mode 微调、连 GitHub 推代码、一键部署到 Vercel。2023 年以 v0.dev 起家，2026 年已经扩到设计系统、iOS 端与全栈数据应用。</div>
       <h4>核心用户承诺</h4>
-      <p>官方文档原话：Ship features, refine designs, update copy, and create live prototypes, all with a prompt. Deploy to production immediately, or open a pull request for review. 首页标题：Build Full-Stack Web Apps with AI。</p>
+      <p>官网首屏原话：「Prompt. Build. Publish.」「Generate working applications in minutes with AI. Publish as live websites in seconds.」；PH 标语：「Full stack vibe coding platform.」</p>
     </div>
     <div class="info-card">
       <h4>品类 & 定位</h4>
-      <p>品类上它站在三条线的交叉：AI 编码工具（Cursor 系，老代码心智）、AI 建站工具（Lovable / Bolt 系，从零出片心智）、设计工具（Figma 系，稿子心智）。它把第三条的输入（截图 / Figma）、第二条的体验（对话出片）、第一条的规矩（分支 / PR / CI）缝在一起，再用 Vercel 收掉最后一公里（部署 / 域名 / 环境变量）。</p>
+      <p>它站在两条线的交叉：一条是 AI 建站/编码 agent（Lovable、bolt、Replit，比的是「能不能做出整站」），一条是设计工具（Figma 系，比的是「稿子多好看」）。它的位置是「稿子到线上之间那一公里」，所以它既对建站工具说「我部署更顺」，也对设计工具说「我出的不是图，是能点的东西」。</p>
       <h4 style="margin-top:14px;">前提假设</h4>
       <ul>
-        <li>[推断] 北极星指标是「每周被 Publish 或开 PR 的 chat 数」——依据：Publish 被放在主按钮位置，官方 FAQ 也把「发布」写成产品叙事终点；只生成不发布的 chat 在账上是纯成本。</li>
-        <li>[推断] 免费层 7 条/日是按「够做出一个能看的页面、不够改到能上线」定的——依据：官方对 Free 的描述集中在 explore，而「接仓库」「团队协作」都从 Plus 起。</li>
+        <li>[推断] 每日消息数是刻意的成本闸门而不是技术限制——依据：三处口径不一致（G2 说「以前没有限制、现在 5 次」，官网写 7 条/天），说明这个数在被反复调整。</li>
+        <li>[推断] 北极星指标是「从 prompt 到部署成功的项目数」——依据：首屏三步把 Publish 写成终点，且定价页把部署与账单都挂在 vercel.com 上。</li>
       </ul>
     </div>
   </div>
@@ -468,7 +454,7 @@
   </div>
   <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
   <div class="gallery">
-    <figure class="shot"><img src="https://v0.app/" alt="（本期未内置截图：官网、定价页、文档、更新日志、PH 与 G2 评论均为文本采集；官网首屏为动态渲染，未取图。）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网、定价页、文档、更新日志、PH 与 G2 评论均为文本采集；官网首屏为动态渲染，未取图。）</figcaption></figure>
+    <figure class="shot"><img src="https://v0.app/" alt="（本期未内置截图：官网、定价页、文档、changelog、PH 与 G2 评论均为文本采集；首页模板区为动态渲染，未取图。）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网、定价页、文档、changelog、PH 与 G2 评论均为文本采集；首页模板区为动态渲染，未取图。）</figcaption></figure>
     <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 02</span></figcaption></figure>
     <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 03</span></figcaption></figure>
     <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 04</span></figcaption></figure>
@@ -488,31 +474,31 @@
     <div class="info-card">
       <h4>主要用户分层</h4>
       <ul>
-        <li><strong>前端搭架子的工程师</strong> — 官方文档的定位原话：把 v0 当 AI pair programmer，跳过样板代码，把时间留给更难的问题。PH 有团队把它当「前端伴生工具」：用 v0 生成 .tsx，再交给自己的 agent 接已有代码与 API。</li>
-        <li><strong>不等设计排期的 PM 与设计师</strong> — 官方 FAQ 逐个点名：product managers prototype without waiting on design queues；designers test real interactions early。这批人要的不是代码，是「今天就能给人看的东西」。</li>
-        <li><strong>没有开发团队的创始人 / 一人公司</strong> — 官方原话：Ship MVPs fast without hiring a dev team, and focus your time on refining product and market fit。对这类人，$30/月不是工具费，是「不用招人」的对价。</li>
+        <li><strong>要出落地页的创始人/增长团队</strong> — 官方文档把角色写成一张清单：产品经理用来「快速原型、对齐干系人、在占用工程资源前验证想法」，营销用来「缩短推广页上线时间」。PH 原话佐证：「免费、单提示生成落地页，胜过很多所谓的行业领头羊」。</li>
+        <li><strong>不写代码但要把想法做出来的个人</strong> — G2 原话：「即使不懂代码，我也能把想法和创意放进应用里，感觉像超能力」。这批人买的是 Plus $30 那一档：$30 月度积分 + 每天 $2 免费额度，够个人每天出几稿。</li>
+        <li><strong>已经有前端、想省掉第一稿的工程团队</strong> — 官方定位是「AI pair programmer」，用户原话是「默认第一稿」：先让 v0 出骨架，再接手改。这批人对「改一两处 vs 基本重做」最敏感。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>触发 & 场景</h4>
-      <p><strong>触发时刻：</strong> 要发一个落地页、内部工具或数据看板，而开发排期排不进来；或者老仓库里一个改半天的小需求。</p>
-      <p><strong>使用频次：</strong> 每日多次（Free 层硬上限 7 条消息/日；G2 原话「现在每日上限是 5 个 chat」）</p>
-      <p><strong>使用场景：</strong> 在 v0 里对话生成 → Design Mode 微调 → 接 GitHub/数据库 → Publish 到 Vercel → 要改就回到同一个 chat（chat 与 Project 绑定）。</p>
+      <p><strong>触发时刻：</strong> 要发一个落地页、要给客户看 demo、要在融资材料里放一个能点的产品；或者前端排期排到了下周。</p>
+      <p><strong>使用频次：</strong> 项目期每日多次，平时很低——它是「出稿工具」，不是「天天上班要开的工具」。</p>
+      <p><strong>使用场景：</strong> 一句 prompt 或一张 wireframe → 生成 → Design Mode/小步迭代 → 连 GitHub 或一键部署。</p>
     </div>
   </div>
   <div class="info-card" style="margin-top:8px;">
     <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
     <div class="jtbd-row">
       <div class="who">功能层</div>
-      <div class="job">把一句需求（或一张截图）变成能跑、能部署、代码还能进仓库的东西。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+      <div class="job">把脑子里的想法或手里的截图，变成能点、能发链接的页面。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">情感层</div>
-      <div class="job">不想再为「一张落地页」排期等前端；也不想在 diff 里跟样板代码纠缠。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+      <div class="job">不想再经历「有想法 → 排期 → 等两周 → 想法凉了」这条链路；也不想被人看出自己不会写代码。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
     </div>
     <div class="jtbd-row">
       <div class="who">社交层</div>
-      <div class="job">在团队里被认成「能把东西做出来的人」，而不是「只会提需求的人」。官方 FAQ 的原话是 a new class of creators who build and collaborate without writing code。 <br><em>"我想要别人把我看成 ___。"</em></div>
+      <div class="job">在创始人/小团队场景里，能说「这个页面我今天上线了」，而不是「我在等前端排期」。 <br><em>"我想要别人把我看成 ___。"</em></div>
     </div>
   </div>
 </section>
@@ -529,50 +515,50 @@
   <div class="loop">
     <div class="loop-step">
       <div class="kicker">触发 · Trigger</div>
-      <div class="what">一句需求，或者一张截图 / Figma 稿</div>
-      <div class="why">官方支持的输入：自然语言（可用母语，v0 用同语言回）、截图、mockup、Figma 设计、GitHub 仓库、zip。</div>
+      <div class="what">一句 prompt，或一张截图/wireframe</div>
+      <div class="why">官网首屏第一句就是「您想创建什么？」并给模板入口（Contact Form / Landing Pages / Dashboards 等），也支持直接拖文件（Drop to attach）与 Figma 导入（C：文档与首页）。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">行动 · Action</div>
-      <div class="what">生成 → 看真实预览 → 说哪里不对 → 再生成</div>
-      <div class="why">官方 FAQ：预览现在跑真实构建（Vercel Sandbox），API routes、数据库、环境变量都能在预览里生效，所以「所见即部署后的结果」。</div>
+      <div class="what">先生成，再小步改，别一次要全套</div>
+      <div class="why">用户原话直接给了操作方法：「提示模糊时它会过度假设结构，所以分小步迭代比一次要全更有用」。官方给的工具是 Design Mode（可视控件）与实时预览。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">奖赏 · Reward</div>
-      <div class="what">点一次 Publish，域名下面就有东西</div>
-      <div class="why">官方：Publish 创建或复用 PR、合并、等生产部署；没接 GitHub 的项目直接部署到连接的 Vercel 项目。奖励是「能发给别人看的链接」，不是「一段代码」。</div>
+      <div class="what">几分钟内看到一个能点的页面</div>
+      <div class="why">官方口径是 minutes（生成）→ seconds（发布）；用户体验口径一致：「几分钟把粗想法变成能用的 UI」。这个奖励是「看见」，不是「交付」。</div>
     </div>
     <div class="loop-arrow">→</div>
     <div class="loop-step">
       <div class="kicker">回访 · Return</div>
-      <div class="what">改动落在同一个 Project 上，chat 就是历史记录</div>
-      <div class="why">官方：多个 chat 可以贡献到同一个 Vercel 项目；分支菜单能看 preview、diff、PR 与 CI 状态。回来继续改的入口就是 chat 与 Projects 列表。</div>
+      <div class="what">推到 GitHub 或部署成 URL，下次回来还在</div>
+      <div class="why">官方功能：Sync with a repo（连 GitHub 直接推代码）、Deploy to Vercel（一键生产部署）。项目落在仓库与部署上，所以第二次改动是回到同一个项目，而不是从零重新描述。</div>
     </div>
   </div>
-  <div class="loop-note">"这个循环真正训练用户的是「把需求当成 prompt 交付」；一旦接受这个心智，写代码的能力就从「必需」降级成「兜底」。"</div>
+  <div class="loop-note">"这个循环真正训练用户的是「先出第一稿再判断」，而不是「先想清楚再做」——一旦接受这个节奏，判断力（哪稿能上线）就变成了唯一稀缺的东西。"</div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>获取循环</h4>
-      <p>Product Hunt（本篇评论即采自其产品页，61 条、多轮 launch）+ 模板库与社区作品（成品即广告）+ 与 Vercel 账号绑定的既有关系（官方：有 Vercel 账号就等于有 v0）+ changelog 里的 X / LinkedIn 演示视频。</p>
+      <p>Product Hunt 五连发（4.9 分 / 61 条评论 / 2.5K followers）+ 模板库自带使用量（首页能看到 14.9K、6.9K、4.2K 这类浏览量）+ Vercel 生态导流（定价页把账单集中到 vercel.com）+ X/LinkedIn 每次更新同步发布。</p>
     </div>
     <div class="info-card">
       <h4>激活 · Aha 时刻</h4>
-      <p>第一次用自己的截图生成一个能上线的东西。PH 原话：「它把粗糙想法在几分钟里变成能用的 UI」。官方把「自动修错 + 真实预览」放在首屏，说明它认为 Aha 就发生在第一次改对的时候。</p>
+      <p>第一次用一句 prompt 出一个能点的页面。用户原话（PH）：「v0 turns a rough idea into a working UI in minutes……it's now my default first pass for new pages.」</p>
     </div>
     <div class="info-card">
       <h4>留存驱动</h4>
       <ul>
-        <li>代码在 GitHub、部署在 Vercel：一旦接上，撤走等于换仓 + 换 CI + 换域名。</li>
-        <li>切换成本是「项目级」而不是「对话级」：仓库分支、环境变量、域名、Vercel 项目、CI 检查、多个 chat 的历史全绑在一起。真正难搬的是「这个项目已经在 v0 上跑着」，不是「我习惯了它的界面」。</li>
-        <li>团队协作是粘点：Plus 起支持多人共享项目，官方 FAQ 写明 share projects / iterate / deploy from a shared workspace。</li>
+        <li>项目落在 Git 仓库与 Vercel 部署上，换工具等于重搭（C：Sync with a repo / Deploy to Vercel）。</li>
+        <li>设计系统一旦定义就跨项目复用（C：Create design systems；2026-06 的 Design Systems 2.0 支持自定义组件、颜色、字体）。</li>
+        <li>但它坐在「第一稿」这个位置上，天生容易被换：同一位用户既用 v0，也还在用 Lovable 与本地 Claude Code（B）。</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>裂变 / 网络效应</h4>
-      <p>弱病毒环但有硬外链：产物是公开可访问的 Vercel 域名，页面脚下带 Vercel 基建；官方未披露任何邀请或推荐机制与数据。</p>
+      <p>弱病毒环：模板与社区作品页会把产物展示出来（首页模板区带浏览量），但官方未披露任何邀请或推荐机制，产物本身也不强制带标。</p>
     </div>
   </div>
 </section>
@@ -587,31 +573,31 @@
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
   <div class="surface-grid">
-    <div class="surface"><span class="name">Chat（对话与实时预览）</span><div class="desc">左侧是 chat 与 Projects，主区是对话 + 预览；顶部是模型选择与额度余额。</div></div>
-    <div class="surface"><span class="name">Projects（连接真实应用）</span><div class="desc">官方：Projects 把 chat 连到真实应用，含部署、环境变量、域名；多个 chat 可贡献同一个 Vercel Project。</div></div>
-    <div class="surface"><span class="name">内置编辑器（VS Code 式）</span><div class="desc">大版本四件事之一：编辑器、agent、预览、配置在一处；可以直接改代码，不只靠对话。</div></div>
-    <div class="surface"><span class="name">Design Mode（视觉微调）</span><div class="desc">官方文档：在 Design Mode 里调视觉、套用设计系统；免费层也包含这项。</div></div>
-    <div class="surface"><span class="name">GitHub / 分支与 PR 面板</span><div class="desc">官方：分支菜单显示 preview、diff、PR 与 CI 检查；v0 从不直接推 main。</div></div>
-    <div class="surface"><span class="name">Pricing / Enterprise</span><div class="desc">四档对比 + 模型 token 单价表 + ChatGPT 订阅接入入口；SAML SSO、RBAC、优先队列与 SLA 只在 Enterprise。</div></div>
+    <div class="surface"><span class="name">工作台（首页对话区）</span><div class="desc">「您想创建什么？」+ 模型选择（v0 Max）+ Drop to attach + 模板入口，一屏就三条路：自己描述、拖文件、抄模板。</div></div>
+    <div class="surface"><span class="name">生成/对话面板</span><div class="desc">prompt 进来、预览出去；官方称实时预览 + 进度指示（C：Real-time Feedback）。</div></div>
+    <div class="surface"><span class="name">预览 + Design Mode</span><div class="desc">可视化改细节：颜色、字体、间距，live preview（C：Edit with design mode）。</div></div>
+    <div class="surface"><span class="name">代码/编辑器</span><div class="desc">2026-02-05 的「The new v0」把界面换成 VS Code 式编辑器并接入 Git —— 说明它承认用户最终要看代码。</div></div>
+    <div class="surface"><span class="name">模板库 Templates</span><div class="desc">按类目分（Apps and Games / Landing Pages / Components / Dashboards），每个模板带浏览量，是「从零开始」的替代路径。</div></div>
+    <div class="surface"><span class="name">定价与账户/积分</span><div class="desc">四档 + 模型 token 单价表 + 积分余额菜单（可切到「Use ChatGPT plan」），账单集中在 vercel.com。</div></div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
   <div class="entity-row">
-    <span class="entity">Chat——最小工作单位，也是历史记录。</span>
-    <span class="entity">Project——连接 Vercel 项目（部署、环境变量、域名）的容器。</span>
-    <span class="entity">Branch / PR——代码落地通道，自动创建、自动 commit。</span>
-    <span class="entity">Template / Community 作品——公开的成品供给，也是获客入口。</span>
-    <span class="entity">Model / Credit——v0 Mini、Pro、Max、Max Fast 与额度余额，或接进来的 ChatGPT 计划。</span>
+    <span class="entity">Chat/Project——一次对话对应一个可迭代的项目。</span>
+    <span class="entity">Message/Credit——每次生成消耗积分，按模型 token 单价计。</span>
+    <span class="entity">Design System——颜色、字体、样式，跨项目复用。</span>
+    <span class="entity">Repo/Deployment——GitHub 仓库与 Vercel 生产部署，是作品的真实落点。</span>
+    <span class="entity">Template——官方与社区的可复用起点，带使用量。</span>
   </div>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>信息架构逻辑</h4>
-      <p>整套结构围着「chat 是工作台、Project 是落地」转：你在 chat 里说需求，产出挂到一个 Project（= 一个真实的 Vercel 应用），代码走 GitHub 分支与 PR。它没有「文件树优先」的路径，也不强制「先建仓再开工」——这正是非工程角色能上手的原因，也是它在老工程团队手里显得轻的原因。</p>
+      <p>整套信息架构围着一条直线转：Prompt → Build → Publish。所以导航极浅（首页就是输入框），代价是「多项目治理」不在界面里——没有组织级视图、没有团队评审流的描述（[推断] 依据：官方页面与 docs 均未提团队级项目视图）。</p>
     </div>
     <div class="info-card">
       <h4>导航 & 交互模型</h4>
-      <p>路径很短：新 chat → 说需求 → 看预览 → 指出问题 → Publish。用户对交互的评价集中在「快」：PH 原话 the iteration loop is fast enough that I stay in flow。</p>
+      <p>路径短到三步：说一句 → 看预览 → 连 GitHub 或部署。用户对交互的评价集中在「快」：官方口径 minutes/seconds，用户口径「stay in flow instead of stalling on layout」。</p>
     </div>
   </div>
 </section>
@@ -623,13 +609,13 @@
     <h3>设计语言 & 手艺细节</h3>
     <span class="pill">「品味」到底体现在哪</span>
   </div>
-  <p class="section-intro">它的手艺不在「生成得多好」，在「把生成物接进一条真实的上线链路」：窄栈、真预览、走 PR、一键部署。多数同类做反了——先追求生成的自由度，再想办法把产物接出去。</p>
+  <p class="section-intro">它的手艺不在「生成得漂亮」，在「把最后一公里做成了默认可达」：先确保产物能上线、能回滚、能进仓库，再谈生成质量。多数团队做反了——先把模型接上，再想办法让代码能部署。</p>
   <div class="craft-list">
-    <div class="craft-item"><div class="idx">01</div><div><span class="name">默认栈选得极窄</span><div class="body">Next.js + React + TypeScript + Tailwind + shadcn/ui 一套写死（官方 FAQ 原文）。窄栈换来「生成即贴合生态」，代价是想要 Vue、Svelte、React Native 就得自己收尾——G2 原话正好是「它不预览我的 React Native 应用」。</div></div></div>
-    <div class="craft-item"><div class="idx">02</div><div><span class="name">预览跑真实构建，不是渲染截图</span><div class="body">官方 FAQ：预览现在跑完整应用（API routes、数据库、环境变量），底层是 Vercel Sandbox，替代了以前基于浏览器的预览。「所见即部署后所得」把「预览挺好、上线就崩」这条最常见的返工消灭了一半。 沙箱本身也有官方可查的底座：每个沙箱跑在独立 Firecracker microVM 里，自带文件系统与网络隔离，毫秒级启动，且按 Active CPU 计费——不消耗 CPU 的等待时段不收 CPU 费。这条对 v0 的成本结构很关键：预览越多，沙箱越常开，但真正的账在生成与构建上。</div></div></div>
-    <div class="craft-item"><div class="idx">03</div><div><span class="name">代码永远走 PR，不直推 main</span><div class="body">官方原话：v0 never pushes directly to main；每次改动自动 commit，Publish 创建或复用 PR、合并、等生产部署，必需的 CI 检查与 review 照样生效。等于把「AI 改代码」放进既有工程规矩里，而不是让它绕过规矩。</div></div></div>
-    <div class="craft-item"><div class="idx">04</div><div><span class="name">模型可换件化</span><div class="body">官方 changelog：ChatGPT Plus/Pro 订阅可接入，合格请求计入 ChatGPT 计划，支持 GPT-6 Astra / GPT-5.6 Sol / GPT-5.6 Luna；同时保留自家 v0 Mini/Pro/Max/Max Fast 的 token 价目表。承认模型可替换、把价值押在链路与分发上，是很清醒的一步。</div></div></div>
-    <div class="craft-item"><div class="idx">05</div><div><span class="name">让学生免费，让模板当获客页</span><div class="body">导航挂着 Students、Templates、iOS；模板库与社区作品页是「成品即广告」，获客成本被摊到「别人做出来的东西」上。</div></div></div>
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">把「上线」写成默认终点</span><div class="body">首屏三步是 Prompt. Build. Publish.，不是「生成代码再导出」。官方原话：「Deploy with one click to secure, scalable infrastructure powered by Vercel」。多数同类止步于代码，它直接给 URL——这是产品决策，不是功能。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Agentic by default</span><div class="body">官网原话：「v0 plans, creates tasks, and connects to databases as it builds」。docs 的能力清单里还写了 web search、site inspection、error fixing、外部工具集成（Intelligent Agent）——它把「代理行为」做进默认流程而不是做成一个按钮。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Design Mode：让「改」比「重写」便宜</span><div class="body">官方：「Fine-tune every detail with visual controls and live preview」。这一步是留存的关键——如果每次微调都要重写 prompt，用户第二周就走。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">设计系统先行</span><div class="body">2026-06-30 的 Design Systems 2.0：「Build with your components, colors, fonts, and patterns」。这是把「生成」从一次性玩具变成团队资产的关键一手。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">把生成接在部署地基上</span><div class="body">官方 FAQ：连 GitHub 后自动建工作分支、自动提交、可开 PR，Publish 是「创建或复用 PR 并合并」；Vercel 侧还有 Instant Rollback（Hobby 回上一个部署，Pro/Enterprise 可选任意合规部署）。生成物出了问题有分支、有 diff、有闸门、有回滚——这才是它敢让人「几分钟就发布」的真正原因。</div></div></div>
   </div>
 </section>
 
@@ -644,24 +630,24 @@
   <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间（本篇未实测，不打分）</span></div>
   <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷（本篇未实测，不打分）</span></div>
   <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点（全部来自用户原话，不是我评的）</span></div>
-  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任摩擦集中在额度与预览覆盖，不在代码安全（见下方摩擦与风险）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任摩擦集中在额度与稳定性，不在安全（见下方摩擦与风险）</span></div>
   <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点（全部来自用户原话）</span></div>
 
   <div class="info-grid" style="margin-top:20px;">
     <div class="info-card">
       <h4>关键惊喜时刻</h4>
       <ul>
-        <li>「它把粗糙想法在几分钟里变成能用的 UI，输出接近生产可用，所以我改得很少。」（PH 5 星评论原话）</li>
-        <li>「我们用 v0 当前端伴生工具生成 .tsx，再交给 agent 接已有代码和 API；2025 年的目标是不要前端开发了。」（PH 评论原话）</li>
-        <li>「它是目前用 shadcn/ui 搭 Next.js 站点最好的模型，训练资料里就有最新的 Next 文档。」（PH 评论原话）</li>
+        <li>「v0 几分钟把粗想法变成能用的 UI。我说要什么，拿回来就是干净的 React 和 Tailwind，直接能发，不用跟样板代码打架。」（PH 评论原话）</li>
+        <li>「即使不懂代码，我也能把想法和创意放进应用里——感觉像超能力，尤其比起 2020 年前用过的那些工具。」（G2 评论原话）</li>
+        <li>「我最喜欢的是它能把任何网站 UI 轻松抄下来。」（G2 评论原话）</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>用户可能卡壳的地方</h4>
       <ul>
-        <li>「它常常漏需求，你还是得重构、重写；按漏单率和重试次数看，最新模型的定价显得贵。」（PH 评论原话）</li>
-        <li>「它不是加速，而是不断生成别扭、坏掉的结果，你得手工重做——花的修复时间比自己写还多，还烧预算。」（PH 2 星评论原话）</li>
-        <li>「一开始没有每日限制，现在每天 5 个 chat，大部分时候都报错；它也不预览我的 React Native 应用。」（G2 评论原话）</li>
+        <li>「v0 第一次给的设计常常不完全对，我得改好几次。做大项目时积分也烧得很快。」（G2 评论原话）</li>
+        <li>「以前没有每日限制，现在每天只有 5 次对话。而且大多数时候它会报错，也不预览我的 React Native 应用。」（G2 评论原话；官网当前写的是 7 message/day，两处口径不一致，照原文并列）</li>
+        <li>「它没有加速，反而一直在生成别扭、破碎的结果，你得手工重做，还烧预算。在本地跑 Claude Code 更容易。」（PH 2 星评论原话）</li>
       </ul>
     </div>
   </div>
@@ -675,10 +661,10 @@
     <span class="pill">怎么赚钱</span>
   </div>
   <div class="biz-grid">
-    <div class="biz-card"><span class="tag">收入模型</span><h5>席位订阅 + 模型 token 双轨</h5><p>定价页原文：Free $0（新用户 $5 一次性额度、部署到 Vercel、Design Mode、同步 GitHub、7 条消息/日）；Plus $30/用户/月（页面并列一个 $90 划掉价）；Business $100/用户/月；Enterprise 定制。模型单价按 1M token 列：v0 Mini 输入 $0.10 / 输出 $0.50；v0 Pro $2 / $10；v0 Max $4 / $20；v0 Max Fast $8 / $40（另有 cache write / cache read 两列）。官方 FAQ 另说 Premium $20 正在退役。</p></div>
-    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>消息数 / 额度 / 协作与合规</h5><p>免费→付费：7 条/日与 $5 一次性额度 → $30/月含额度 + 每日登录赠 $2 + 全模型访问 + 团队共享与集中账单；再往上 $100/月多的是训练数据退出（Training opt-out by default）；Enterprise 才有 SAML SSO、RBAC、优先队列与 SLA，且永不用你的数据训练。分界线画在「用量」和「合规」上，不在功能上——Design Mode、GitHub 同步在免费层就给。</p></div>
-    <div class="biz-card"><span class="tag">变现入口</span><h5>免费层的钩子不是功能，是「7 条消息/日 + $5 额度」这个定量闸门</h5><p>7 条/日刚好够做出一个能看的落地页，不够改到能上线。它把「试用」压在「离交付差最后几步」的位置：一旦你想接仓库、想反复改，就得上 Plus。G2 原话「每天 5 个 chat、大部分时候都报错」说明这个闸门用户是能感知到的。</p></div>
-    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>变现点和产品价值是对齐的，但和「大项目」有张力</h5><p>对齐的一面：你为「改多少次」付钱，而改多少次正是它省下的东西。张力的一面：改得多说明模型没一次做对，而没做对也要计费——用户的抱怨正好落在这条缝上（PH：漏需求 + 重试 → 定价显贵；G2：额度烧光 + 报错）。它接 ChatGPT 订阅来抵额度，本质是在给这条缝打补丁。</p></div>
+    <div class="biz-card"><span class="tag">收入模型</span><h5>席位订阅 + 积分（按 token 计）</h5><p>Free $0（7 条消息/天、$5 一次性积分）；Plus $30/用户/月（页面划线原价 $90，含 $30 月度积分 + 每天 $2 免费额度、团队共享积分）；Business $100/用户/月（默认不用于训练）；Enterprise 定制（SAML SSO、RBAC、优先队列、SLA）。积分按模型单价扣：v0 Mini $0.10/$0.50、v0 Pro $2/$10、v0 Max $4/$20、v0 Max Fast $8/$40（输入/输出，每百万 token）。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>每日消息数 + 积分 + 治理能力</h5><p>分界线画在「用量」上：7 条/天 + $5 → 无限模型访问 + $30 月度积分 + $2/天（Plus）→ 训练退出默认 + 集中账单（Business）→ SSO/RBAC/SLA（Enterprise）。用户的抱怨恰好落在第一条线上：G2 原话「以前没有日限额，现在只有 5 次」。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>免费层的钩子不是「功能」，是「7 条消息/天 + $5」</h5><p>7 条消息刚好够出一稿并改两三次——够你相信它能用，不够你跑完一个项目。这比「14 天试用」更聪明：它不设到期日，只设速度限制，你可以一直蹭，但一直在「差一点」的状态。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>变现点和产品价值是对齐的，但和「几分钟出稿」的卖点有张力</h5><p>对齐的一面：你按用量付钱，用得越多付得越多，这和「它是你的生成工作台」这个定位一致；Business 的「默认不用于训练」也是企业真会掏钱的点。张力的一面：它卖「几分钟出稿」，而积分按 token 扣、上下文越长越贵，于是「多改几轮」这个核心动作直接变成成本——G2 那句「做大项目时积分烧得很快」就是这条张力。</p></div>
   </div>
 </section>
 
@@ -689,7 +675,7 @@
     <h3>竞品全景 & 定位对比</h3>
     <span class="pill">定位矩阵</span>
   </div>
-  <p class="section-intro">竞品名单取自 PH 评论里的替代品字段（Lovable、bolt.new、Replit、Cursor）与官方 FAQ 的四条对比口径（通用 LLM / AI 增强 IDE / 代码生成产品 / AI 设计工具），另加 Figma。除 v0 外各家价格与技术底座本篇未逐一打开官网核实，已按证据规范标注。</p>
+  <p class="section-intro">竞品名单取自 Product Hunt 产品页的 Similar Products 区（Lovable、Dualite、VibeFlow、YouWare、Replit），加上评论里被反复提到的本地编码 agent（Cursor / Claude Code）。各家的价格与技术底座除 v0 外，本篇未逐一打开官网核实，已按证据规范标注。</p>
   <div class="comp-wrap">
     <table class="comp-table">
       <thead>
@@ -697,21 +683,21 @@
           <th>维度</th>
           <th>v0 by Vercel</th>
           <th>Lovable</th>
-          <th>bolt.new / Replit</th>
-          <th>Cursor / Claude Code</th>
-          <th>Figma / Webflow</th>
+          <th>bolt.new</th>
+          <th>Replit</th>
+          <th>Cursor / Claude Code（本地编码 agent）</th>
         </tr>
       </thead>
       <tbody>
-        <tr><th>定位</th><td class="own">prompt 到生产的全链路，默认落 Vercel</td><td>从 prompt 到全栈应用，强在接数据库开箱即用</td><td>浏览器里边生成边跑，偏「一个人快速出一个能跑的东西」</td><td>本地 IDE 里的编码 agent，接管「已经存在的代码库」</td><td>设计与建站，交付物不是「可维护的代码仓」</td></tr>
-        <tr><th>技术底座</th><td class="own">Next.js/React/TS/Tailwind/shadcn + Vercel Sandbox 预览 + Git 分支 PR + 一键部署</td><td>[推断] 生成 + Supabase 后端集成，本篇未打开其文档核实架构</td><td>[推断] 浏览器内运行时，依据其公开定位，本篇未核实</td><td>[推断] 本地编辑器 + 模型调用，依据其公开产品形态</td><td>[推断] 自有画布与渲染引擎</td></tr>
-        <tr><th>起步价</th><td class="own">$0 起，付费 $30/用户/月起</td><td>本篇未核实其当前价格</td><td>本篇未核实</td><td>订阅制，本篇未核实当前价</td><td>本篇未核实</td></tr>
-        <tr><th>AI 的角色</th><td class="own">agent 读写仓库、修错、开 PR，人在 PR 上复核</td><td>生成主体是应用，人只做验收</td><td>agent 在沙箱里自己装包、跑命令</td><td>agent 读写本地文件、跑测试、改老代码</td><td>AI 是辅助：生成文案、布局建议</td></tr>
+        <tr><th>定位</th><td class="own">从 prompt 到线上 URL 的全链路（生成 + 编辑 + Git + 部署）</td><td>PH 相似产品区第一条，「The world's first AI Fullstack Engineer」，4.7 分 / 216 条评论——同赛道里评论量最大的对手</td><td>同为「prompt 出应用」，被同一位 PH 用户列为 v0 的替代选项</td><td>PH 4.6 / 52 条评论，「Idea to app, fast.」</td><td>不在 PH 相似产品区，但两条用户原话直接把它们当替代：「本地跑 Claude Code 更容易」「对比 Cursor / Claude Code」</td></tr>
+        <tr><th>技术底座</th><td class="own">Next.js / React / Tailwind / shadcn/ui 约定 + Vercel 部署地基 + MCP server（v0.app/api/mcp）</td><td>未公开细节；已接 Supabase 做数据库（B：用户原话「他们连上 Supabase 之后，建数据库太容易了」）</td><td>未核实（公开定位是在浏览器里跑全栈开发环境）</td><td>云端 IDE + 托管运行环境（公开定位）</td><td>本地 IDE / CLI 形态，模型可选</td></tr>
+        <tr><th>起步价</th><td class="own">$0 起；付费 $30/用户/月起（划线原价 $90）</td><td>本篇未逐一核实其当前表价</td><td>本篇未核实</td><td>本篇未核实</td><td>订阅制（本篇未核实当价格）</td></tr>
+        <tr><th>AI 的角色</th><td class="own">生成 + 任务规划 + 自动修错 + 站点检查（agentic by default）</td><td>AI 直接产出全栈应用（不是只出 UI）</td><td>AI 生成 + 浏览器内运行环境</td><td>AI 作为 IDE 内的助手/agent</td><td>AI 是编辑器里的主动执行者</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="comp-verdict"><strong>本产品的赢面:</strong> 在「产物要真上线、代码要进既有仓库」这个交叉点上它对手最少：Lovable 胜在接库，但部署与 PR 规矩不如它硬；Cursor / Claude Code 胜在懂老代码，但从 0 到能看的界面比它慢；Figma 出不了可部署代码。它的独门是「预览 = 生产构建」+「代码永远走 PR」这两条的组合。</div>
-  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 往「便宜 + 数据库开箱」走，被 Lovable 截（PH 原话：接了 Supabase 之后我还在用 Lovable）；往「老仓库改造」走，被 Cursor / Claude Code 截（PH 2 星原话：本地跑 Claude Code 更稳更一致）；往「非 Next.js 栈」走，它自己退不出去（G2：不预览 React Native）；往「只要设计稿」走，Figma 还在原地。</div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 在「要一个能发出去的页面」这个交叉点上，它最短：生成、Design Mode 改、连 GitHub、一键部署四步在同一条链上，而 Lovable/bolt 更偏「整站」，Cursor/Claude Code 更偏「代码」——中间那段「上线」它们要么不管，要么要你自己接 Vercel。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 往全栈走被 Lovable 绊住（已连 Supabase，用户原话「这功能让我一直在两者之间分裂」）；往本地与工程走被 Cursor / Claude Code 压住（PH 2 星原话「本地跑 Claude Code 更容易」）；往便宜走被 Replit 与免费档截走（[推断] 依据：用户抱怨日限额与积分消耗）。</div>
 </section>
 
 <!-- §9 GROWTH -->
@@ -725,25 +711,25 @@
     <div class="info-card">
       <h4>主要获取渠道</h4>
       <ul>
-        <li>Product Hunt（本篇 61 条评论即采自其产品页，多轮 launch）</li>
-        <li>模板库与社区作品（v0.app/templates、v0.app/community，成品即广告）</li>
-        <li>与 Vercel 账号绑定的既有流量（官方：有 Vercel 账号就等于有 v0）+ changelog 在 X / LinkedIn 的演示视频</li>
+        <li>Product Hunt 五连发（4.9 分 / 61 条评论 / 2.5K followers）</li>
+        <li>模板库与社区作品（首页模板带 14.9K、6.9K 级浏览量，是最直接的搜索入口）</li>
+        <li>Vercel 生态与 changelog：每次更新走 X / LinkedIn（changelog 里直接挂发布视频链接）</li>
       </ul>
     </div>
     <div class="info-card">
       <h4>主要增长循环</h4>
       <ul>
-        <li><strong>个人先用 → 带进公司仓库</strong> — 先用免费层做 landing page 与 demo，被同事看见后接进真实 GitHub 仓库——官方把「导入现有仓库」写成大版本的四件事之一，等于在给这条路径铺轨。</li>
-        <li><strong>Vercel 既有客户 ↔ v0 席位</strong> — 官方 FAQ：有 Vercel 账号就等于有 v0，登录即用；反过来，v0 做出来的东西默认落 Vercel 项目，Plus/Business 的账单统一在 vercel.com 汇总。同一家公司内部的两条互相导流。</li>
+        <li><strong>模板/作品 → 新用户</strong> — 首页模板区直接挂浏览量（Brillance SaaS Landing Page 14.9K、Image Generation Playground 6.9K），既是灵感也是获客入口：看到就点进去改成自己的。</li>
+        <li><strong>Vercel 存量客户 → v0 用户</strong> — 定价页写明 Plus/Business 的账单集中在 vercel.com，等于把 Vercel 已有团队顺着付费关系导进来；反过来，v0 出的项目也更可能部署在 Vercel。</li>
       </ul>
     </div>
   </div>
 
   <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
   <div class="growth-cols">
-    <div class="growth-col"><h5>横向</h5><ul><li>从「生成 UI」扩到「接管项目」：Git 集成、内置编辑器、真构建预览（2026-02 大版本）</li><li>从 Web 扩到移动：iOS app 支持直接 prompt、预览、连 GitHub 与 MCP</li></ul></div>
-    <div class="growth-col"><h5>纵向</h5><ul><li>企业内部工具与数据应用：官方点名 Snowflake 数据 + Python/SQL 做可视化、内部工具、客服工具</li><li>教育与公益：导航单列 Students，免费层对个人完全开放，官方 FAQ 提到学生/老兵/非营利折扣</li></ul></div>
-    <div class="growth-col"><h5>平台</h5><ul><li>Vercel 生态本身：部署、域名、环境变量、CI、Sandbox（官方 FAQ 全部指向 Vercel）</li><li>模型侧开放：可接 ChatGPT 订阅与多家 OpenAI 模型，也可用自家 v0 系列；iOS 上可选 MCP 服务器（配置限桌面）</li></ul></div>
+    <div class="growth-col"><h5>横向</h5><ul><li>从 UI 往全栈走：官方写「Connect to backend to build rich, data driven applications」「connects to databases as it builds」，docs 里已有 Snowflake 数据应用案例</li><li>从网页往移动端走：v0 for iOS（2025-10-27 PH 发布）、「Create from your phone」「Ship mobile sites」</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>营销与增长团队：批量出推广页、活动页（官方文档把 marketing 写成独立角色，原话「Reduce time-to-market for promotional initiatives」）</li><li>教育与客服/内部工具：官方文档列了「交互式教学示例」「客服工具」两类用法</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>v0 MCP server：v0.app/api/mcp（PH 产品页公开列出），让外部 agent 调 v0</li><li>Vercel 平台：部署、域名、Instant Rollback、集中账单（定价页原话：Centralized billing on vercel.com）</li></ul></div>
   </div>
 </section>
 
@@ -756,32 +742,32 @@
   </div>
   <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
   <p class="section-intro">本片判为 **原生**。拔电测试：拿走 AI，产品消失 → AI 原生。（依据：品类规则（AI 品类））</p>
-  <p class="section-intro"><strong>证据等级 B</strong> · 11 条用户原话可用（PH 8 条 + G2 3 条），叠加官方文档、FAQ、更新日志、定价页与 Vercel Sandbox 公告（C）；六维每一维都至少有一条 B 或 C 支撑。没有一手实测（无 实测.md），所以不到 A；G2 只采到 3 条且集中在额度与预览两件事，样本偏薄，不够定 B+，因此给 B。</p>
+  <p class="section-intro"><strong>证据等级 B+</strong> · 11 条用户原话可用（PH 8 条含 1 条 2 星、G2 3 条），六维每一维都至少有一条 B 或 C：②③⑥ 由用户原话驱动，①④⑤ 由官方页面与本篇额外核到的 FAQ、Vercel Instant Rollback 文档、changelog 交叉。比上一稿（B）高半档的理由：④⑤ 两维从「只有用户抱怨」升级为「有官方机制证据」——分支与 PR 纪律、Sandbox 真实构建预览、回滚边界都能核到原文。没有一手实测（无 实测.md），所以不到 A；G2 只有 3 条样本偏薄，因此 B+ 而不是更高。</p>
 
   <div class="info-grid">
     <div class="info-card">
       <h4>① 替掉哪一步</h4>
-      <p>原来：设计稿 → 前端把稿子翻成组件 → 建仓建 CI → 部署，一条落地页要走「设计 + 前端 + 运维」三个人的排期。官方文档把替代路径写成 5 步（Prompt / Iterate / Integrate / Ship / Manage），并直接说 from prompt to production in minutes（C）。用户端可核对的说法是 PH 原话「它现在是我做新页面的默认第一稿」「粗想法几分钟变成能用的 UI」（B）。官方没给「原人工要几小时」的数字，本篇不编；可核的成本对照只有订阅价（Free $0 / Plus $30 每人每月）与模型单价（v0 Mini 输出 $0.50/1M token 起，C）。</p>
+      <p>原来：设计师出稿 → 前端切图/搭脚手架 → 部署上线，三个角色交接；营销页还要排期。官方给的替代口径是「Generate working applications in minutes with AI. Publish as live websites in seconds.」+「Deploy with one click」（C）。用户口径同量级：「v0 几分钟把粗想法变成能用的 UI……现在是我做新页面的默认第一稿」（B）。官方没有给「原来几个人、几小时、多少钱」的对照，本篇不编；可核的成本只有它自己：Free 7 条/天、Plus $30/用户/月（划线原价 $90）、Business $100（C：定价页）。</p>
     </div>
     <div class="info-card">
       <h4>② 脏活谁干</h4>
-      <p>它啃掉三件：窄栈样板（Next.js/React/TS/Tailwind/shadcn 一套默认，官文原文，C）、流水线（自动建分支与 commit，Publish 时创建或复用 PR，CI 检查照旧，C）、修错与验证（intelligent diagnostics + Sandbox 跑真实构建的预览，C）。甩回给你三件：GitHub 授权与私有仓库权限（官方 FAQ 列为导入前置条件，C）、环境变量与数据库/模型 key（在 Vercel 侧管理，C）、额度预算（G2「大项目很快烧光额度」、PH「漏单 + 重试让定价显贵」，B）。判断：这个品类的真门槛恰好是甩回来的第一件——能不能接进一个已有仓库；其余两件是配置与成本，不是门槛。</p>
+      <p>它啃掉四件（C：官网与 docs 原文）：脚手架（默认 Next.js/React/Tailwind/shadcn/ui）、部署（一键到 Vercel）、Git 同步（连 GitHub 后自动建工作分支、每次改动自动提交、可从 v0 开 PR）、流水线（Publish 的动作是「创建或复用 PR 并合并」，CI 检查照旧），外加自动修错（intelligent diagnostics）。甩回给你三件（B：PH 与 G2 用户原话）：设计系统复用与对齐（「希望新产物匹配已有组件，而不是需要手动对齐」）、后端与数据库接线（「我仍然期待它在后端集成上改进」；另一位因 Lovable 连了 Supabase 而分裂）、积分/额度管理（「做大项目时积分烧得很快」）。另外还有一件配置活是官方明确甩回来的：环境变量在 Vercel 侧管理、导入私有仓库要先做 GitHub 授权（C）。判断：这个品类的真门槛是**后端与设计系统**，不是生成——露脸的活它干了，脏活留在这两处。</p>
     </div>
     <div class="info-card">
       <h4>③ 出来能不能用</h4>
-      <p>分两档。落地页、看板、内部工具、演示页：多数情况**可直接用或改一两处**，PH 原话「输出接近生产可用，所以我改得很少」（B），官方也把「可导出代码、可开 PR 复核」写成主路径（C）。复杂多步流程（状态管理、数据接线、设计还原度）：**基本要重做**，PH 原话「它经常漏需求，你还是得重构重写」（B）、2 星原话「生成坏掉的结果得手工重做」（B）。边界很清晰：单页与组件是舒适区，多步业务流不是。</p>
+      <p>分三档。单页/落地页：**改一两处**（B：「输出接近生产，改的地方很小」）。多步流程、状态管理、数据接线：**基本重做**（B：「多步骤流、状态管理、数据接线、设计忠实度不行，漏需求，需重写」）。破碎稿：**基本重做且要付钱**（B：2 星「它一直在生成别扭、破碎的结果，你得手工重做，还烧预算」）。导出侧是标准的：代码进 GitHub 仓库（C），所以「能不能用」不取决于产物格式，取决于你要的是一个页面还是一套系统。</p>
     </div>
     <div class="info-card">
       <h4>④ 错了怎么兜</h4>
-      <p>兜底靠**规则校验 + 人工复核**，是六维里做得最实的一维。规则侧：预览跑真实构建（API routes、数据库、环境变量都生效，C）、自动错误诊断修复（C）、代码永远走 PR 且不直推 main、必需的 CI 检查与 review 照旧生效（C）。人工侧：PR reviewer 是最后一道闸。缺的是「可核对来源」与「置信度」——生成物没有出处标注，也没有「这句我不确定」的提示；官方 FAQ 对反复失败只给一句「请反馈」。结论：机器校验兜住「跑不跑得起来」，兜不住「是不是你要的」。</p>
+      <p>兜底是六维里最实的一维：**三层机制 + 人工复核**。官方 FAQ 原文（C）：v0 从不直接推 main，连了 GitHub 的改动都落在工作分支（形如 v0/main-abc123）上并自动提交；可以直接从 v0 开 PR；Publish 的动作是「创建或复用 PR 并合并」，合并后走 Vercel 生产部署；分支菜单里能看到预览、diff、PR、CI 检查。预览不是渲染假图：用 Vercel Sandbox 跑真实构建，服务端代码、API 路由、数据库连接、环境变量都生效（C），叠加自动错误诊断与修复（C）。人工这一层：PR reviewer 仍可拦。缺的是**可信度标注**——产物没有出处和把握程度，用户原话直接点反面：「提示模糊时它会过度假设结构」（B）。结论：机器兜住「跑不跑得起来」，人兜住「是不是你要的」。</p>
     </div>
     <div class="info-card">
       <h4>⑤ 错一次多贵</h4>
-      <p>代码层错得起：改动在分支上、走 PR、有 diff 与 CI、main 受保护（C）——这是本篇里它最值钱的一条设计。生产层错得起一半：Vercel 侧可回滚部署，但官方 FAQ 说 Publish 是「创建/复用 PR 并合并」，也就是默认可直接上生产，纪律靠团队自己（C）。钱这一层错不起：额度按 token 烧，改错一次就是一次真金白银，用户原话是「烧预算」「烧光额度」（B）。结论：**代码错得起，钱错不起**。</p>
+      <p>分三层，这一维和「一键上线所以很危险」的直觉相反。**代码层错得起**：改动落在工作分支、走 PR、有 diff 与 CI、main 受保护、预览跑真实构建（C，FAQ），这是它整套设计里最值钱的一条。**生产层错得起一半**：Vercel 有 Instant Rollback（Hobby 回滚到上一个生产部署，Pro/Enterprise 可选任意合规部署），但文档自己写明「回滚所用配置可能变旧」（C）。**钱错不起**：积分按 token 扣，错一稿也是真金白银（B：「烧积分」「burn budget」）。还有一个容易忽略的口径：不连 GitHub 也能用，那时发布是「把当前 chat 推送到连接的 Vercel 项目」（C），PR 这道闸就没有了。结论：**接了 GitHub 的项目错得起，没接的错不起**。</p>
     </div>
     <div class="info-card">
       <h4>⑥ 不用它的替代</h4>
-      <p>换得掉，按场景分。要「接数据库开箱即用」→ Lovable（PH 原话：接了 Supabase 之后我还在用它，B）；要「浏览器里从零跑一个能跑的东西」→ bolt.new / Replit（PH 对比提及，B）；要「改已有仓库、本地可控」→ Cursor / Claude Code（2 星原话：本地跑 Claude Code 更稳，B）；要「只要设计稿」→ Figma。要做到「不写代码也能上线、而且代码进得了仓库」这一件，暂时没有同等替代——这也是它敢从 $30 起收的底气。</p>
+      <p>换得掉，而且换得很快——它坐在「第一稿」这个位置上，替代品一大把：Lovable（PH 4.7/216 条评论，已连 Supabase）、bolt.new、Replit（4.6/52）、Dualite、VibeFlow、YouWare（C：PH 相似产品区）；本地 Cursor / Claude Code（B：2 星原话「本地跑 Claude Code 更容易」、7 条评论用户直接把它们列为替代）；人工前端/设计师；Figma 稿加「这个先不做」。换不掉的只有一个场景：你要「一句话到线上 URL」这段最短路，且地基已经在 Vercel 上。</p>
     </div>
   </div>
 </section>
@@ -793,37 +779,37 @@
     <h3>他们真正在优化什么指标</h3>
     <span class="pill">[推断] 北极星 + 护栏</span>
   </div>
-  <p class="section-intro">v0 未公开任何增长或留存指标。以下除标注外均为 [推断]，依据是定价页的档位与消息/额度闸门、官方 changelog 的产品节奏、以及评论里对使用方式的描述。</p>
+  <p class="section-intro">v0 未公开任何增长指标。以下除标注外均为 [推断]，依据是定价页的档位与积分机制、官网首屏三步、以及评论里的使用描述。</p>
   <div class="metrics-grid">
     <div class="metric-card north">
       <span class="tag">北极星</span>
-      <h5>[推断] 每周被 Publish（或开 PR）的 chat 数</h5>
-      <p>它的价值主张压在「到生产」三个字上：只生成不发布的 chat 是纯成本（烧 token），发布过的 chat 才是作品与留存基础。这也是 Publish 被放在主按钮位置的原因。</p>
+      <h5>[推断] 每周「从 prompt 走到部署成功」的项目数</h5>
+      <p>因为它的首屏把 Publish 写成终点：只有项目被发出去，积分才被真正用掉、模板才被复用、团队才可能升级到 Business。生成次数只是过程量。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 1</span>
-      <h5>接了 GitHub 的 Project 占比</h5>
-      <p>接了仓库才会长期留住（代码、分支、CI 都在里面）；没接仓库的 Project 只是一次性页面。</p>
+      <h5>免费层 7 条/天的触顶率</h5>
+      <p>免费层唯一的硬闸是每日消息数，触顶率直接等于付费意向；G2 原话「以前没有日限额、现在只有 5 次」说明这道闸被人真实感受到了。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 2</span>
-      <h5>每个 chat 的迭代轮次</h5>
-      <p>它与收入同向（轮次换额度），但与口碑反向（轮次多说明一次没做对）。这个指标的走向就是它商业模式的体温。</p>
+      <h5>每个项目的积分消耗与迭代轮数</h5>
+      <p>它按 token 收费，而「多改几轮」是核心动作（用户原话：小步迭代比一次要全更有效）——这两个数相乘就是收入，也是抱怨的来源。</p>
     </div>
     <div class="metric-card">
       <span class="tag">输入指标 · 3</span>
-      <h5>用量里「自有额度 : ChatGPT 订阅」的比例</h5>
-      <p>官方 changelog 明确两类计费并存，还要求留额度付平台费与图像/子代理。这个比例决定它是「卖模型的」还是「卖链路的」。</p>
+      <h5>模板启动占比</h5>
+      <p>首页模板区带浏览量（14.9K、6.9K 级），说明「抄一个再改」是主路径之一；模板启动的项目转化更快，也是它最便宜的获客入口。</p>
     </div>
     <div class="metric-card guard">
       <span class="tag">护栏指标</span>
-      <h5>生成失败率与补偿工单占比</h5>
-      <p>用户原话里最刺的一条是「大部分时候都报错」（G2）。报错也计费时，这个指标一旦上升，口碑比任何功能缺失掉得都快。</p>
+      <h5>生成失败/报错率</h5>
+      <p>两条用户原话直指报错（G2「大多数时候它会报错」、PH 2 星「破碎的结果」）。这个数一涨，「几分钟出稿」的承诺就先塌一半。</p>
     </div>
     <div class="metric-card blind">
       <span class="tag">盲区</span>
-      <h5>最大的盲区：交付之后的那一半</h5>
-      <p>它所有叙事都停在「一发上线」。但上线之后的运维、改版、多人协作才是长期留存的来源，官方没有披露任何「发布后的项目还活着多久」这类数据。对一家靠席位升级赚钱的公司，这一段才是真正的续费证据。</p>
+      <h5>最大的盲区：部署之后的那一周</h5>
+      <p>它优化到 Publish 为止，官方页面与 docs 都没有「发布后维护/改动」的指标口径。而真实客户的价值发生在发布之后——如果那一周没人回来改，它就只是「一次性的出稿器」，席位收入撑不住。</p>
     </div>
   </div>
 </section>
@@ -838,20 +824,20 @@
   <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
   <div class="friction-list">
     <div class="friction-item high">
-      <div class="head"><span class="title">额度像沙漏，改到能上线之前就见底</span><span class="sev">高</span></div>
-      <div class="body">PH 原话：「它在大项目上很快烧光额度」「按漏单率和重试次数看，最新模型的定价显得贵，日常用的 ROI 不稳」。G2 原话：「大项目上额度消耗很快」「每日上限 5 个 chat 之后大部分时候报错」。对一个「靠迭代次数兑现价值」的产品，这是最伤的一条：价值来自多改几次，收费方式却惩罚多改。</div>
+      <div class="head"><span class="title">第一稿经常不对，改几轮才对</span><span class="sev">高</span></div>
+      <div class="body">G2 原话：「第一次给的设计常常不完全对，我得改好几次」。它省的是第一稿的时间，但第一稿不对时，省下来的时间又还回去了——而积分还在扣。</div>
     </div>
     <div class="friction-item high">
-      <div class="head"><span class="title">漏需求 → 你返工，返工也计费</span><span class="sev">高 · High</span></div>
-      <div class="body">PH 原话：「它经常漏需求，所以你还是得重构和重写」；「生成别扭、坏掉的结果，你得手工重做，花的时间比自己写还多，还烧预算」（2 星）。官方 FAQ 只在「反复失败」时让你反馈，没有任何「这次生成错了不计费」的机制。</div>
+      <div class="head"><span class="title">额度收紧 + 报错，直接打在「几分钟出稿」的承诺上</span><span class="sev">高 · High</span></div>
+      <div class="body">G2 原话：「以前没有每日限制，现在每天只有 5 次对话，而且大多数时候它会报错」。官网现在写 7 条/天，两处口径不一致。对一个卖「快速迭代」的产品，限制迭代次数等于限制核心动作。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">栈窄是优点也是硬边界</span><span class="sev">中</span></div>
-      <div class="body">G2 原话：「它不预览我的 React Native 应用」。官方 FAQ 把栈写死为 Next.js / React / TS / Tailwind / shadcn——想要别的栈，v0 不是「生成得差一点」，而是「这条路上根本没有它」。</div>
+      <div class="head"><span class="title">后端与设计系统复用，还是人肉</span><span class="sev">中</span></div>
+      <div class="body">PH 原话：「我仍然期待它在后端集成上改进——有点讽刺，毕竟 Vercel 是最擅长复杂交付与发布管理的平台之一」；另一位：「希望能更好地控制已有设计系统与组件库的复用，让新产物匹配现状，而不是需要手动对齐」。</div>
     </div>
     <div class="friction-item">
-      <div class="head"><span class="title">接仓库那一步仍然需要工程师</span><span class="sev">中 · Medium</span></div>
-      <div class="body">官方 FAQ 把前置条件写得很实在：GitHub 账号已连接、对该仓库有权限、私有仓库要在 GitHub 设置里授权给 v0、团队里要检查角色；环境变量在 Vercel 侧管理。也就是说「不用写代码」的人，到了接真实仓库这一步还是要一个懂权限的人——这正是第②维里被甩回来的那段脏活。</div>
+      <div class="head"><span class="title">破碎结果要手工重做</span><span class="sev">中 · Medium</span></div>
+      <div class="body">PH 2 星原话：「它没有加速，反而一直在生成别扭、破碎的结果，你得手工重做，还烧预算」。这不是个别抱怨，而是「第一稿工具」的结构性风险：错的那一稿也要付钱。</div>
     </div>
   </div>
 </section>
@@ -863,16 +849,16 @@
     <h3>风险矩阵</h3>
     <span class="pill">严重程度 × 发生概率</span>
   </div>
-  <p class="section-intro">四条风险按「已发生 / 未发生」区分：前两条有用户原话或官方价目作证，后两条是结构性判断。</p>
+  <p class="section-intro">四条风险按「已发生 / 未发生」区分：前两条有用户原话或公开定价作证，后两条是结构性判断。</p>
   <table class="risk-table">
     <thead>
       <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>额度计费与「漏需求」叠加，形成「花钱 debug」的口碑</strong></td><td>商业模式</td><td class="sev-high">中高</td><td>高</td><td>给每次生成一次免费重试；失败或报错的请求自动不计费；在对话里实时显示本 chat 已花额度与预计花费。</td></tr>
-      <tr><td><strong>报错与预览覆盖不足（非 Next.js 栈直接不可用）</strong></td><td>产品能力</td><td class="sev-med">中</td><td>中</td><td>扩运行时（Vue / Svelte / React Native）；把「不支持」在入口就说清楚，别等预览失败才暴露。</td></tr>
-      <tr><td><strong>模型可换件化之后，价值被上游或下游吸走</strong></td><td>竞争</td><td class="sev-high">中高</td><td>中</td><td>把护城河钉在运行时与分发（Sandbox、部署、域名、CI）上，而不是生成质量；对外把「预览 = 生产」立成标准。接 ChatGPT 订阅已经是这个方向的一步。</td></tr>
-      <tr><td><strong>老仓库改造场景被本地编码 agent 压住</strong></td><td>市场</td><td class="sev-med">中</td><td>中</td><td>强化「在 v0 里也能改老仓库」的证据（导入现有 repo + 内置编辑器 + PR 面板），把「不用装环境」当卖点讲——这条上它才赢得了 Cursor。</td></tr>
+      <tr><td><strong>第一稿质量不稳，口碑被「改了五轮还对不上」消耗</strong></td><td>产品口碑</td><td class="sev-high">中高</td><td>高</td><td>生成前读设计系统（组件命中检查）；生成后自检并标出「哪些能上线、哪些要补」；把「小步迭代」做成默认交互而不是用户心得。</td></tr>
+      <tr><td><strong>积分与日额度的收紧和「几分钟出稿」的卖点对冲</strong></td><td>商业模式</td><td class="sev-med">中</td><td>中高</td><td>出稿前报价 + 按项目封顶；对「改稿」这类高频动作给更便宜的模型或固定价（v0 Mini 已经是 $0.10/$0.50 一档，可以再往下做成「改稿专用」）。</td></tr>
+      <tr><td><strong>后端与全栈能力被 Lovable / bolt 截走</strong></td><td>竞争</td><td class="sev-high">中高</td><td>中</td><td>把数据库与后端接线做成一等公民（官方已说 agent「connects to databases」）；用户原话点名 Supabase/Convex 这类连接，把「接一个数据库」压成一步配置。</td></tr>
+      <tr><td><strong>深度依赖 Vercel 地基，站外部署与其它框架受限</strong></td><td>结构性</td><td class="sev-med">中</td><td>中低</td><td>[推断] 依据：官网与 docs 的部署路径只写 Vercel、技术栈收敛在 Next.js/React/Tailwind/shadcn。缓解只能靠「导出与自托管」这条路走通——目前它选择把这条路留窄。</td></tr>
     </tbody>
   </table>
 </section>
@@ -888,28 +874,28 @@
   <div class="opp-grid">
     <div class="opp-card">
       <div class="kicker">改进 · 1</div>
-      <h5>（我的判断）把「这次改错了」变成不收费的一次</h5>
-      <div class="desc">两条用户原话都指向同一处：漏需求 + 返工 + 照样计费。最轻的做法是给每个 chat 一次「这次不算」的重生成额度——成本可控（只是 token），换来的是把「漏单率」从口碑问题降级为体验细节，顺带解决「定价显贵」这条最主要的差评。</div>
+      <h5>（我的判断）把「设计系统对齐」做成显式约束，而不是靠提示词求它</h5>
+      <div class="desc">用户原话已经把需求说出来了：「新产物要匹配已有组件，而不是手动对齐」。可做的版本：接入设计系统后，生成前先做一次「组件命中检查」，命不中的组件直接标出来让人选——把「它猜你的组件」变成「它问你用哪个组件」。这一步不需要更强模型，只需要把设计系统当数据源而不是提示词。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 2</div>
-      <h5>（我的判断）让「接仓库」这一步由 AI 自己走完</h5>
-      <div class="desc">现在前置条件是一串权限动作（连 GitHub、授权私有仓库、检查团队角色、配环境变量），文档写得越清楚，越说明它是人工步骤。可以做成一次对话式引导：v0 自己检查缺什么、给出单步授权链接、失败时告诉你是哪一层权限挡的。把第②维甩回来的脏活再啃掉一半，它的目标客户（PM、设计师、创始人）才真的不需要工程师陪跑。</div>
+      <h5>（我的判断）出稿前给积分报价</h5>
+      <div class="desc">G2 与 2 星评论都在说同一件事：烧积分、烧预算。既然它按 token 计价、界面里又有积分余额菜单，完全可以在生成前给一句「这一稿预计消耗 X 积分」。医疗、法务这类按项目报价的行业都懂这个道理：让人先看见价格，投诉率立刻下来。</div>
     </div>
     <div class="opp-card">
       <div class="kicker">改进 · 3</div>
-      <h5>（我的判断）把栈窄变成「可插拔的第二栈」</h5>
-      <div class="desc">G2 那条「不预览 React Native」不是个案，是硬边界。好消息是官方已经把预览放在 Sandbox 里跑真实构建——同一机制可以扩到别的框架。哪怕只补 Vue / Svelte 与 React Native 一条，就能吃下现在被 Lovable / Bolt 分流的那批人。依据：它已有「导入任意 GitHub 仓库」的能力，剩下的是运行时支持，不是模型能力。</div>
+      <h5>（我的判断）把「能不能上线」做成一张检查单</h5>
+      <div class="desc">用户对产物质量的描述是分层的：landing page「改一两处」，多步流程与状态「基本重写」。可以让 v0 在出稿后自己给出体检：哪些页面能直接发、哪些缺后端、哪些缺状态管理。它现在是「让你自己发现」，改成「先告诉你」，返工的怨气会少一半。</div>
     </div>
     <div class="opp-card strategic">
       <div class="kicker">战略转向</div>
-      <h5>12 个月内最该赌的一注：把「预览 = 生产」做成行业默认，而不是特色</h5>
-      <div class="desc">它已经在做（Sandbox 真构建）。真正的杠杆是把「生成的东西必须先跑起来才算数」变成买家心里的标准线：所有对比页、模板、演示都拿「你能在预览里点到的功能」说话。这样竞争焦点就从「谁的模型生成得漂亮」转到「谁的运行时更像生产」——这一层是 Vercel 的老本行，也是模型厂商最难补的。</div>
+      <h5>12 个月内最该赌的一注：变成「企业设计系统的执行端」</h5>
+      <div class="desc">它已经在做（Design Systems 2.0 支持自定义组件、颜色、字体、pattern）。真正的杠杆是：让企业的设计系统（Figma 变量、shadcn 组件库）一接进来，v0 就按规矩出稿，且出稿即符合规范。这样它卖的不再是「AI 出图」，而是「设计规范的自动化执行」——预算从「设计工具」挪到「工程效率」，池子大得多。风险是这一步要说服设计系统负责人，而他们的工具心智在 Figma。</div>
     </div>
     <div class="opp-card moonshot">
       <div class="kicker">🌙 登月构想</div>
-      <h5>让 Vercel 变成「AI 写的应用的默认运行地」</h5>
-      <div class="desc">如果未来多数 Web 应用的第一版都是 AI 写的，那么「第一版跑在哪」就是入口位置。v0 现在的做法是把生成、预览、PR、部署全捆在自己的运行时上；一旦这个捆法成为习惯，别的生成工具也会想要「导出到 Vercel 一键跑」。到那一步，它卖的不再是席位，而是新应用的默认地基。</div>
+      <h5>让「设计系统 → 可运行代码」变成一条标准管线</h5>
+      <div class="desc">今天设计系统的最后一公里仍然是人肉：Figma 里的 token 与组件，到代码里要重新对一遍。如果 v0 能把这一步做成默认（token 直通 shadcn + Next），那它就占住了「设计与工程之间」这个位置——这个位置过去属于「前端规范文档」，从来没有人把它做成可执行的东西。</div>
     </div>
   </div>
 </section>
@@ -924,15 +910,15 @@
   <div class="final">
     <div class="final-col win">
       <h5>为什么它赢</h5>
-      <p>它赢在把「生成」接进了一条真实的上线链路：窄栈出片即用、预览跑真实构建、代码永远走 PR、一键部署到 Vercel。第一次让「不写代码的人」和「有工程规矩的团队」用同一个工具，而不需要互相让步。</p>
+      <p>它赢在把「最后一公里」当产品做：生成、Design Mode 改、连 GitHub、一键部署、可回滚，五件事在一条链上。第一次让「不写代码的人当天上线一个页面」变成可复现的事。</p>
     </div>
     <div class="final-col break">
       <h5>在哪里断裂</h5>
-      <p>它会输在把「多改几次」当成收费点：价值来自迭代，计费也来自迭代；一旦「一次没做对」的概率下不来，「花钱 debug」就会变成它的标签——而这条标签对 AI 产品是不可逆的。</p>
+      <p>它会输在把「几分钟出稿」讲成核心卖点，却没把「第一稿常常不对」这件事变成产品的一部分：改稿在扣积分，报错在扣次数，用户最后算的是一稿多少钱，而不是一稿多快。</p>
     </div>
     <div class="final-col moat">
       <h5>长期护城河</h5>
-      <p>值这个价，但只对「要上线」的人。Plus $30/用户/月，相比请一个前端做落地页（一天工钱就超过一个月订阅）是便宜的；但如果你只需要一张静态图或一份设计稿，免费层与 Figma 更划算。真正要多想一步的是 Business $100/用户/月：它多出来的不是功能，而是「默认不用你的数据训练」——这 $70 买的是合规，不是能力。</p>
+      <p>值这个价，但要看你买哪一段。Plus $30/用户/月（划线原价 $90），对「每周要出 2-3 个落地页/原型」的人，它替掉的是设计师出稿 + 前端切图 + 部署这三段的第一稿，值。反过来，如果团队已有前端、要的是多步流程与后端，$30 买到的只是骨架，剩下要自己补——这时候 Cursor / Claude Code 更划算。Business $100 只有在大团队真的要「默认不用于训练 + SSO/RBAC」时才成立。</p>
     </div>
   </div>
 </section>
@@ -940,77 +926,56 @@
 <section id="s16">
   <div class="section-head">
     <span class="num">16</span>
-    <h3>16 竞品地图：它抢的是谁的活，谁又把它挤掉了</h3>
+    <h3>16 竞品地图</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p>名单不是我凭印象列的，一半来自官方 FAQ 自己划的四类对比口径（通用大模型 / AI 增强的 IDE / 代码生成类产品 / AI 设计工具），一半来自 PH 评论里用户实际提到的替代品（Lovable、bolt.new、Replit、Cursor），再加设计侧绕不开的 Figma。除 v0 外，其余竞品的价格与技术底座本篇未逐一打开官网核实，第 17 段按要求逐项标注。</p>
-<table class="risk-table"><tr><th>被抢的活</th><th>谁在抢</th><th>谁最终赢</th></tr>
-<tr><td>从零到「能给人看的界面」</td><td>v0 vs Lovable / bolt.new / Replit</td><td>要数据库开箱即用 → Lovable（PH 原话：接上 Supabase 之后仍在用）；要浏览器里立刻能跑 → Bolt / Replit；要输出直接进仓库并能一键上线 → v0</td></tr>
-<tr><td>改造已有老仓库</td><td>v0 vs Cursor / Claude Code</td><td>老项目、本地环境齐全 → Cursor / Claude Code（PH 二星原话：本地跑 Claude Code 更稳，省下的精力更多）；不想装本地环境、要预览即生产 → v0</td></tr>
-<tr><td>设计与交付物</td><td>v0 vs Figma / Webflow</td><td>只要设计稿与交付规范 → Figma；要交付物本身是可上线的代码 → v0（PH 原话：2025 年的目标是不要再有前端开发者，也不再在 Figma 里做产品 UX）</td></tr>
-<tr><td>「AI 生成的代码怎么上线」这最后一公里</td><td>v0 vs 所有生成类工具</td><td>同一条默认栈、真构建预览、PR 纪律、Vercel 分发 → v0 目前没有等价对手</td></tr></table>
-<p>一句话：它抢的不是「写代码」这一段，是「图纸到上线」这一整段的路权。这也决定了它的对手分层——在「从零到能看」上它被 Lovable / Bolt 正面对撞，在「老仓库」上它被 Cursor / Claude Code 挤压，只有在「必须真上线且代码要进仓库」的交叉口上暂时没有对手。</p>
+  <p>名单取自 Product Hunt 相似产品区与评论里被点名的本地编码 agent。价格与底座除 v0 外未逐一核实，已在表中标注。</p><table class="risk-table"><thead><tr><th>产品</th><th>一句话定位</th><th>AI 的角色</th><th>对本篇的意义</th></tr></thead><tbody><tr><td>v0 by Vercel</td><td>prompt 到线上 URL 的全链路</td><td>生成 + 任务规划 + 自动修错</td><td>本篇主体</td></tr><tr><td>Lovable</td><td>The world's first AI Fullstack Engineer（PH 4.7 / 216 条评论）</td><td>AI 直接出全栈应用</td><td>往全栈走时最硬的对手，已连 Supabase</td></tr><tr><td>bolt.new</td><td>prompt 出应用，浏览器里跑开发环境</td><td>AI 生成 + 运行时</td><td>被用户列为 v0 的替代项</td></tr><tr><td>Replit</td><td>云端 IDE + 托管（PH 4.6 / 52）</td><td>IDE 内的 AI 助手/agent</td><td>压价格与「整站可运行」这一侧</td></tr><tr><td>Cursor / Claude Code</td><td>本地编码 agent</td><td>编辑器里的主动执行者</td><td>2 星用户直接说「本地跑更省事」</td></tr></tbody></table>
 </section>
 
 <section id="s17">
   <div class="section-head">
     <span class="num">17</span>
-    <h3>17 竞品技术底座：撑住「预览即生产」的是什么</h3>
+    <h3>17 竞品技术底座</h3>
     <span class="pill">附录 A</span>
   </div>
-  <table class="risk-table"><tr><th>环节</th><th>v0 的做法（官方口径，C 级证据可查）</th><th>竞品的做法</th></tr>
-<tr><td>默认技术栈</td><td>Next.js / React / TypeScript / Tailwind CSS / shadcn/ui 写死（FAQ 原文）</td><td>[推断] Lovable、Bolt 同样围绕 React 生态，但无强绑定；Cursor / Claude Code 不绑定栈</td></tr>
-<tr><td>预览机制</td><td>真实构建预览，跑在 Vercel Sandbox 上，API 路由、数据库、环境变量都生效（FAQ 原文）</td><td>[推断] 多数同类仍是浏览器内渲染或沙箱 dev server，与生产行为有差</td></tr>
-<tr><td>代码出口</td><td>GitHub 分支与提交自动生成；Publish 建或复用 PR、合并、等生产；官方明确 never pushes directly to main</td><td>[推断] 多为一键下载或导出 zip，PR 纪律由用户自理</td></tr>
-<tr><td>上线</td><td>Publish 直接落 Vercel 项目，可加域名、配环境变量</td><td>[推断] Lovable / Bolt 走第三方托管或自有托管，域名与运维自理</td></tr>
-<tr><td>模型</td><td>自有 v0 Mini / Pro / Max / Max Fast 按 token 计价；同时接受 ChatGPT Plus/Pro 订阅直接使用（changelog 原文）</td><td>[推断] 多绑定单一模型供应商或按 credit 模糊计价</td></tr>
-<tr><td>信任背书</td><td>SOC 2 Type 2、生成代码版权归用户、Enterprise 或 opt-out 内容不用于训练（FAQ 原文）</td><td>[推断] 同类多未公开同等合规声明</td></tr></table>
-<p>这张表的重点不是参数，是差距的性质：别人的强项是「生成得更自由」，它的强项是「生成完能真上线」。前者是模型能力，会被下一版模型抹平；后者是运行时、权限与分发，换一家云厂商要重搭一遍。</p>
+  <p>只写能查到的。查不到的写「未核实」，不猜。</p><table class="risk-table"><thead><tr><th>产品</th><th>技术底座</th><th>部署路径</th><th>证据等级</th></tr></thead><tbody><tr><td>v0</td><td>Next.js / React / TypeScript / Tailwind CSS / shadcn/ui，支持 AI SDK</td><td>一键 Vercel，可连 GitHub 推代码，支持 MCP</td><td>C（官网 + docs）</td></tr><tr><td>Lovable</td><td>未公开细节；已接 Supabase</td><td>未核实</td><td>B（用户原话）+ C（PH）</td></tr><tr><td>bolt.new</td><td>未核实（公开定位为浏览器内全栈环境）</td><td>未核实</td><td>C（仅定位）</td></tr><tr><td>Replit</td><td>云 IDE + 托管运行环境</td><td>平台内托管</td><td>C（仅定位）</td></tr><tr><td>Cursor / Claude Code</td><td>本地 IDE / CLI，模型可选</td><td>自建</td><td>C（仅定位）</td></tr></tbody></table>
 </section>
 
 <section id="s18">
   <div class="section-head">
     <span class="num">18</span>
-    <h3>18 可迁移的机会：三件照做就能用的事</h3>
+    <h3>18 可迁移机会</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p>它不是靠某个聪明提示词赢的，靠的是把生成塞进一条真实的交付流水线。这三件可以迁移到任何「AI 生成 + 要交付」的产品上。</p>
-<table class="risk-table"><tr><th>做法</th><th>它怎么做的</th><th>为什么可迁移</th></tr>
-<tr><td>把默认栈收窄到极致</td><td>Next.js / React / TS / Tailwind / shadcn 写死，不做多栈兼容</td><td>收窄换来「输出不用改就能用」。多栈兼容是自由度，也是返工率。任何生成类产品都该先问：我敢不敢只支持一种输出格式</td></tr>
-<tr><td>预览必须等于生产</td><td>预览跑真实构建，API 路由、数据库、环境变量全生效</td><td>「预览好好的、上线就崩」是生成类产品的头号信任杀手。把生产崩溃提前到预览暴露，等于把返工成本压成调试成本</td></tr>
-<tr><td>把 AI 的改动塞进既有工程规则</td><td>代码永远走分支与 PR，never pushes directly to main，CI 与 review 照常生效</td><td>这是让「AI 生成」被工程团队接纳的唯一姿势：不是绕过流程，是成为流程里的一环。否则再强的生成也进不了公司仓库</td></tr>
-<tr><td>按「重复次数」计价，但要给一次免费重来</td><td>按 token 计费、按次迭代</td><td>价值来自反复迭代，计费也来自反复迭代——这是同类产品共同的裂缝。补法很便宜：一次免费重生成</td></tr></table>
+  <p>三条都能直接搬到别的工具上，不是 v0 专属。</p><ol><li><strong>把「最后一公里」做成默认可达。</strong>多数 AI 工具止步于产出物（代码、稿子、报告），v0 的差异是它连「发出去」这一步都包了，并且有回滚兜底。任何工具都可以问一句：我的用户拿到产出物之后，还差哪一步是我没管的？</li><li><strong>给不可预期的成本加一个报价。</strong>按用量计费的工具，用户最怕的不是贵，是不知道多少钱。生成前给一句预估，比降价值得多。</li><li><strong>把「质量分层」写进产物。</strong>用户脑子里其实有三档（改一处 / 基本重做 / 别用），但界面上只有一档。产物自己标注可信档位，返工的怨气会先降一半。</li></ol><p>（以上三条是我的判断，来源是本次 11 条用户原话与官方页面的对照。）</p>
 </section>
 
 <section id="s19">
   <div class="section-head">
     <span class="num">19</span>
-    <h3>19 流量与变现拆解：钱从哪儿来，为什么卡在最后一公里</h3>
+    <h3>19 流量与变现拆解</h3>
     <span class="pill">附录 A</span>
   </div>
-  <p>变现结构不复杂，四档订阅加按 token 的模型用量，再开了一个「自带 ChatGPT 订阅」的口子。真正值得拆的是它的定价心理学。</p>
-<table class="risk-table"><tr><th>档位</th><th>价格（定价页原文）</th><th>给什么</th><th>真实门槛在哪</th></tr>
-<tr><td>Free</td><td>$0</td><td>$5 一次性 credits、部署到 Vercel、Design Mode、GitHub 同步、每天 7 条消息</td><td>7 条消息够做一个能看的落地页，不够做到能上线</td></tr>
-<tr><td>Plus</td><td>$30 / 用户 / 月</td><td>全模型可用、每月 $30 credits、每日登录 $2 credits、可加购、集中账单、团队共享 chat</td><td>从「试用」到「日常用」的分界；G2 原话已经感到每日次数收紧</td></tr>
-<tr><td>Business</td><td>$100 / 用户 / 月</td><td>Plus 全部 + 默认不进训练</td><td>多出的 $70 买的不是功能，是合规</td></tr>
-<tr><td>Enterprise</td><td>定制</td><td>SAML SSO、RBAC、优先通道与零排队、SLA、数据永不用于训练</td><td>大组织的采购门槛</td></tr></table>
-<p>流量侧三条腿：Product Hunt 起量（这次 61 条评论来自它的产品页，多次发布）、模板库与社区作品页当广告（别人的成品替你拉新）、Vercel 存量客户直接转（官方原话：有 Vercel 账号就能用 v0）。三条腿都很硬，但都通向同一个终点——Vercel 项目。</p>
-<p>变现上真正的裂缝在这里：它是按「你重复了几次」收钱的，而它的价值也来自「你重复了几次」。只要首次命中率上不去，用户就会把账单读成「为我的试错付费」。官方接 ChatGPT 订阅、让部分请求不计入 v0 credits，本质就是在这条缝上打补丁——承认模型可以替换，把收费点退回到平台费与运行时。</p>
+  <p><strong>流量侧：</strong>三条腿。一是 Product Hunt 五连发（2023-09 v0.dev、2025-08 v0.app、2025-10 iOS、2026-02 The new v0、2026-06 Design Systems 2.0），每次改版都是一次重新曝光；二是模板库（首页模板挂 14.9K、6.9K 级浏览量），既是 SEO 入口也是转化入口，抄一个再改比从零说一句更快；三是 Vercel 生态，定价页把账单集中到 vercel.com，等于顺着已有付费关系拉人。</p><p><strong>变现侧：</strong>两层。席位（Plus $30 / Business $100 / Enterprise）+ 积分（按模型 token 单价扣：Mini $0.10/$0.50、Pro $2/$10、Max $4/$20、Max Fast $8/$40 每百万 token）。</p><table class="risk-table"><thead><tr><th>档位</th><th>价格</th><th>给什么</th><th>真实的付费动机</th></tr></thead><tbody><tr><td>Free</td><td>$0</td><td>7 条消息/天、$5 一次性积分、部署、Design Mode、GitHub 同步</td><td>出第一稿，验证「它真能做出东西」</td></tr><tr><td>Plus</td><td>$30/用户/月（划线 $90）</td><td>$30 月度积分 + 每天 $2、全模型、团队共享积分、集中账单</td><td>每天要出几稿；7 条不够用</td></tr><tr><td>Business</td><td>$100/用户/月</td><td>Plus 全部 + 默认不用于训练</td><td>合规/数据条款，不是功能</td></tr><tr><td>Enterprise</td><td>定制</td><td>数据不用于训练、SAML SSO、RBAC、优先队列、SLA</td><td>采购与安全评审要求</td></tr></tbody></table><p><strong>我的判断：</strong>这套定价的杠杆在「积分」而不是「席位」——因为它的核心动作（多改几轮）本身就是积分消耗。G2 那句「做大项目时积分烧得很快」说明这个杠杆已经在起作用，代价是它会和「几分钟出稿」的卖点打架：卖快，就必须让人多试；多试，就多花钱。</p>
 </section>
 
 <section id="sources" class="notice" style="margin-bottom:32px">
   <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
   <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
-    <li><a href="https://v0.app/" target="_blank" rel="noopener">v0 官网首页</a></li>
-    <li><a href="https://v0.app/pricing" target="_blank" rel="noopener">定价页（四档、模型按 token 计价表）</a></li>
-    <li><a href="https://v0.app/docs" target="_blank" rel="noopener">v0 文档：What is v0?</a></li>
-    <li><a href="https://v0.app/docs/faqs" target="_blank" rel="noopener">v0 文档 FAQ（导入前置条件、四支柱、定价与安全声明）</a></li>
-    <li><a href="https://v0.app/changelog" target="_blank" rel="noopener">v0 Changelog（ChatGPT 订阅接入与模型变更）</a></li>
-    <li><a href="https://www.producthunt.com/products/v0/reviews" target="_blank" rel="noopener">Product Hunt 用户评论（本次采集 61 条）</a></li>
-    <li><a href="https://www.g2.com/products/v0/reviews" target="_blank" rel="noopener">G2 用户评论（本次采集 3 条，按 Lowest Rated）</a></li>
+    <li><a href="https://v0.app/" target="_blank" rel="noopener">v0 官网首页（Prompt. Build. Publish. / 功能清单）</a></li>
+    <li><a href="https://v0.app/pricing" target="_blank" rel="noopener">v0 定价页（四档 + 模型 token 单价）</a></li>
+    <li><a href="https://v0.app/docs" target="_blank" rel="noopener">v0 文档（能力清单、角色用法、部署与 PR 复核路径）</a></li>
+    <li><a href="https://v0.app/changelog" target="_blank" rel="noopener">v0 Changelog（ChatGPT 订阅模型接入）</a></li>
     <li><a href="https://v0.app/templates" target="_blank" rel="noopener">v0 模板库</a></li>
-    <li><a href="https://v0.app/community" target="_blank" rel="noopener">v0 社区作品页</a></li>
-    <li><a href="https://vercel.com/docs/sandbox" target="_blank" rel="noopener">Vercel Sandbox 官方文档（Firecracker microVM、毫秒启动、Active CPU 计费）</a></li>
+    <li><a href="https://v0.app/api/mcp" target="_blank" rel="noopener">v0 MCP server</a></li>
+    <li><a href="https://www.producthunt.com/products/v0" target="_blank" rel="noopener">Product Hunt 产品页（4.9 分 / 61 条评论 / 相似产品）</a></li>
+    <li><a href="https://www.producthunt.com/products/v0/reviews" target="_blank" rel="noopener">Product Hunt 评论区（8 条用户原话）</a></li>
+    <li><a href="https://www.g2.com/products/v0/reviews" target="_blank" rel="noopener">G2 评论（3 条用户原话，4.8 分）</a></li>
+    <li><a href="https://vercel.com/docs/instant-rollback" target="_blank" rel="noopener">Vercel Instant Rollback 文档（回滚规则与配置变旧提示）</a></li>
+    <li><a href="https://vercel.com/" target="_blank" rel="noopener">Vercel 官网（部署地基）</a></li>
+    <li><a href="https://www.producthunt.com/products/lovable" target="_blank" rel="noopener">Product Hunt 相似产品：Lovable（4.7 / 216）</a></li>
+    <li><a href="https://v0.app/docs/faqs" target="_blank" rel="noopener">v0 文档 FAQ（分支与 PR 纪律、预览、Sandbox、计划表）</a></li>
+    <li><a href="https://vercel.com/docs/sandbox" target="_blank" rel="noopener">Vercel Sandbox 文档（预览跑真实构建）</a></li>
   </ul>
 </section>
 
