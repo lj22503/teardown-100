@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Microsoft Designer — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-microsoft-designer.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-microsoft-designer.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-19</span>
+  <span class="dot"></span>
+  <span>产品：Microsoft Designer</span>
+</div>
+
+<h1>Microsoft Designer<span class="tag">微软把生图塞进 Word、PowerPoint 和手机：不卖画布，卖分发</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">AI 图形设计 / 图像生成</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">PH 4.6 / 16 reviews / 1.7K followers；官方未公开月活（C：无公开数据）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">不单独定价：Microsoft 365 个人版/家庭版每月 60 个 AI 额度（与 Copilot、画图、记事本共享），高级版另计（C）</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">已 GA：2022-10 首发，2024-07-18 重新上 PH；功能仍在增删，2026 年起多名用户在微软官方社区报告出图从 4 张变 1 张（B）</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 对标竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移的机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已核实（C）：免费可用、个人非商用、C2PA 内容凭证、无回收站、个人版/家庭版每月 60 额度共享且不可转让、三端入口、成品形态清单、图内文字可能出错。用户原话（B）：质量下滑、1 张不是 4 张、不按提示与比例、支持无回应、banner 出稿快、背景移除好用。推断（[推断]）：免费档月度额度数值、第三方定价档位、Canva/Adobe 商用条款细节、用户迁移去向、北极星指标。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>Designer 不是设计产品，是分发产品：真正被卖掉的是你已经在用的 Word、PowerPoint 和一个 Microsoft 账号。</h2>
+    <div class="sub">官方把它定位成「用文字生图 + 套版 + 基础修图」，能力清单很平（C）；但入口长在 Office、Windows 和手机里，不额外收钱，只吃订阅额度（C）。所以它的竞争力不在画布，在「顺手」：写文档时点一下就有图。代价有两处写在官方文档里的天花板——个人非商用授权（C），和用完即停的月度额度（C）。2026 年起关于质量与张数的用户原话（B）说明：模型这一层，它自己没握住。</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">——（本篇未实测，不给星级） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>入口用「成品名」，不用「图像生成器」</strong> — 首页给的是贺卡、邀请函、横幅、拼贴、贴纸、社交媒体帖、头像（C：官方 FAQ 逐条列出）。用户不需要先学会写 prompt，只要选一个「我要做什么」。</li>
+    <li><strong>额度既是商业模型，也是体验断点</strong> — 个人版/家庭版每月 60 个 AI 额度，与 Copilot、画图、记事本共用，且 AI 权益只属于订阅所有者、不可共享（C）。产品里没有「按张加购」的选项，所以额度耗尽不是涨价，是停机。</li>
+    <li><strong>工艺在往下走，这是最硬的证据</strong> — 微软自家社区多帖原话：现在只出 1 张不是 4 张、比例从 16:9 变 3:2、提示不生效、质量「像儿童涂色书」（B）。升级订阅也没救回来（B）。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="num-card">
+    <div class="label">价值到达时间</div>
+    <div class="big">未测</div>
+    <div class="desc">本篇无一手实测，不打分。官方无时间承诺，用户原话最快只有「in no time」（B）。免费可用、三端入口，试用门槛在同类里极低。</div>
+  </div>
+  <div class="num-card">
+    <div class="label">核心循环频次</div>
+    <div class="big">事件驱动 / 月频</div>
+    <div class="desc">触发靠日历（生日、节日、活动），不靠习惯。额度按月给、用完即停、不结转（C），「想多用」和「用得上」天生错位。</div>
+  </div>
+  <div class="num-card">
+    <div class="label">护城河评分（我的判断）</div>
+    <div class="big">5<small>/10</small></div>
+    <div class="desc">渠道在微软手里：Office/Windows/手机零切换 + 订阅已在付（C）。工艺不在：模型质量波动、个人非商用、60 额度共享，三项都被官方文档钉死。</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Microsoft Designer 是微软的 AI 图形设计与图片编辑工具：用一句话生成图像、按「贺卡/邀请函/横幅/社媒帖/拼贴/贴纸/头像」等成品形态出稿，并提供背景移除与模糊、生成式擦除、放大、改尺寸等基础编辑，可生成品牌套件；入口是网页 designer.microsoft.com、iOS/Android 应用，以及 Word/PowerPoint 里的 Copilot 按钮（C）。</div>
+      <h4>核心用户承诺</h4>
+      <p>官方原话两处：「Design and edit anything you can imagine with AI」；「Create stunning designs in a flash」（C：官方产品页与 PH 产品描述）。</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>品类位置：它不是「AI 设计工具」赛道里的挑战者，是「办公套件里的图像能力」。Canva 抢「要做设计的人」，Adobe 抢「要合规素材的人」，Designer 抢的是「本来不想做设计、只是文档里缺张图的人」（[推断]，依据是它的入口设计与成品名分流，C）。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>免费账号每月额度约 15（第三方评测口径一致，但官方额度表未列，本篇标注为[推断]，请勿引用为官方数字）。</li>
+        <li>「高级版超出标准信用额度的广泛使用」具体上限未公开（C 原文本身即模糊），本篇不换算成张数。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="https://designer.microsoft.com" alt="（本期未内置截图：官网是 JS 应用，抓取只得到空正文或被安全页拦截；此处为入口地址，不是截图。）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网是 JS 应用，抓取只得到空正文或被安全页拦截；此处为入口地址，不是截图。）</figcaption></figure>
+    <figure class="shot"><img src="https://support.microsoft.com/en-us/designer/frequently-asked-questions-about-microsoft-designer" alt="（未内置截图：官方 FAQ 地址——C2PA、个人非商用、无回收站、图内文字可能出错均出自此页。）" loading="lazy"/><figcaption><span class="fig-num">图 02</span>（未内置截图：官方 FAQ 地址——C2PA、个人非商用、无回收站、图内文字可能出错均出自此页。）</figcaption></figure>
+    <figure class="shot"><img src="https://techcommunity.microsoft.com/discussions/windows11/designer-only-mkes-1-design-not-4/4497437" alt="（未内置截图:用户抱怨「只出 1 张不是 4 张」的原帖地址。）" loading="lazy"/><figcaption><span class="fig-num">图 03</span>（未内置截图:用户抱怨「只出 1 张不是 4 张」的原帖地址。）</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>已有 Microsoft 365 订阅的个人/家庭用户</strong> — 边际成本≈0：额度已经在订阅里，做张贺卡不值得再开一个工具（[推断]，依据是额度与订阅绑定，C）。</li>
+        <li><strong>在 Word/PowerPoint 里赶材料的办公人</strong> — 文档里要配图，不想切窗口；官方路径是 Office 里点 Copilot 图标直接描述要什么图（C）。</li>
+        <li><strong>节日/事件型一次性需求</strong> — 生日贺卡、派对邀请函、活动横幅、社群帖；用一次就走，靠「成品名」入口被接住（C）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 一个具体的时间点：明天要送的贺卡、周六的派对、今晚要发的活动海报。</p>
+      <p><strong>使用频次：</strong> 事件驱动，低频；额度按月给、不结转（C）。</p>
+      <p><strong>使用场景：</strong> 浏览器碎片时间、Office 里赶材料途中、手机端随手做（C：三端入口）。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">今天就要一张能发出去的图：贺卡、邀请函、横幅、社媒帖、贴纸，不学 PS、不找素材、不排版。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">不想在模板海里翻十分钟；想「我说一句它就懂我要什么」（B：Akshiv Baluja「instead of endlessly browsing templates」）。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">发出去别被认出是模板拼的、或者糊的——所以「图内文字拼错」是最尴尬的失败（C：官方自己承认文字可能拼错）。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">一个日期逼近</div>
+      <div class="why">节日、生日、活动日期才是真触发器，不是「我想设计」。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">选成品 + 写一句</div>
+      <div class="why">选「贺卡/邀请函/横幅」，改 Explore ideas 预置的提示词，或直接写一句描述（C）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">几秒出图，可直接带走</div>
+      <div class="why">生成后给四条出口：下载、二维码发到手机、复制、进画布继续编辑（C）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">从上次那张改</div>
+      <div class="why">作品自动存云端 My projects，下次在旧稿上改尺寸/换背景，而不是从零写提示（C；注意官方明写没有回收站，删了不可恢复）。</div>
+    </div>
+  </div>
+  <div class="loop-note">"这个循环教用户的是「改提示」，不是「做设计」：学会的是怎么把一句人话改到模型能懂。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>不靠 Designer 自己拉新：Microsoft 365 订阅页、Windows/Office 更新与 Office 内 Copilot 按钮才是主入口（C），PH 只是 2024 年一次再曝光（1.7K followers / 16 reviews）。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>第一次写一句话就得到一张「能直接发」的横幅/贺卡（B：Dipanjan Dey「I was able to generate a few sample banner ad designs in no time」）。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>订阅绑定：额度在订阅里，工具就在旁边（C）。</li>
+        <li>云端项目 + 品牌套件（同时只能存 1 套，C）造成轻度锁定，但整体可替代性强。</li>
+        <li>反向拉力：质量波动与额度耗尽会把用户推给 Canva、Adobe Express（B 挫折原话 + [推断]）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>没有公开的裂变机制：产物靠下载文件或二维码转到手机（C），不带邀请返额度、不带带水印的分享链路。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">首页：成品入口 + 提示框</span><div class="desc">按「我要做什么」分流：贺卡、邀请函、横幅、社媒帖、拼贴、贴纸、头像（C）。</div></div>
+    <div class="surface"><span class="name">画布编辑器</span><div class="desc">改文字、换背景、擦除物体、改尺寸、套品牌套件（C）。</div></div>
+    <div class="surface"><span class="name">My projects / My creations</span><div class="desc">云端存档，计入 OneDrive 配额；没有回收站（C）。</div></div>
+    <div class="surface"><span class="name">Brand kits</span><div class="desc">生成 logo、色板、字体与品牌语气，同时只能存 1 套（C）——按「一个人」设计，不按「一个团队」设计。</div></div>
+    <div class="surface"><span class="name">Explore ideas</span><div class="desc">预置提示词与示例，把「会写 prompt」降级成「会改 prompt」（C）。</div></div>
+    <div class="surface"><span class="name">Office / 移动端入口</span><div class="desc">Word、PowerPoint 里的 Copilot 按钮；iOS / Android 应用（C）。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">Design / Project（作品）</span>
+    <span class="entity">Image（生成或上传的图）</span>
+    <span class="entity">Brand kit（品牌套件，最多 1 套）</span>
+    <span class="entity">AI credit（额度）</span>
+    <span class="entity">Prompt（提示词，可被 Enhance prompt 改写）</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>信息架构以「成品形态」为一级分类，不以「工具/图层」为一级分类：先问你要做贺卡还是横幅，再给画布。这是把设计软件的门槛（图层思维）换成任务思维（成品思维）——也是它能被非设计师用的根本原因。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>主路径三步：首页选形态 → 改提示 → 生成后选「下载/发到手机/继续编辑」。导航常驻左侧（品牌套件、我的作品），生成动作始终在顶部。弱点：一进画布就变成「轻量 Canva」，编辑深度不如 Canva。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">让「生成」紧贴「用途」：用户不该为了得到一张图，先掌握一门叫提示词的手艺。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">成品名当入口</span><div class="body">一级入口是贺卡、邀请函、横幅、拼贴、贴纸、社媒帖、头像（C），用户不用先成为一个会写提示词的人。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Explore ideas 预置提示词</span><div class="body">给示例图 + 预填好的提示词，用户只改细节（C）。用户原话：这让新手的学习曲线短了很多（B：Dipanjan Dey）。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Enhance prompt</span><div class="body">一键把大白话扩写成「高质量提示词」，再让人改（C）。提示词工程被藏进了按钮里。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">生成的四个出口</span><div class="body">下载 / 二维码发到手机 / 复制 / 进画布编辑（C）。生图产品最容易漏的是「出来了怎么带走」，它一次给了四条。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">生图长在写作现场</span><div class="body">在 Word/PowerPoint 里点 Copilot 就能描述生成图（C），零切换：用户不需要记得「有个设计工具」，需求出现的那一秒工具就在。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间（本篇未实测，不打分；官方也没有时间承诺）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷低：入口是成品名，提示词还能被 Enhance prompt 改写（C）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点（全部来自用户原话，不是我评的）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任摩擦不在「安不安全」，在「额度与授权口径」（C：个人非商用 + 额度共享不可转让）</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点（全部来自用户原话）</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>「I was able to generate a few sample banner ad designs in no time」（PH：Dipanjan Dey）</li>
+        <li>「The background removal feature is also super cool and works on par with the paid image editing tools I've been using」（PH：Dipanjan Dey）</li>
+        <li>「I quickly generated the images, expressions, avatars, posters, and even background images」；同时他提要求：「It would be even better if it had intelligent image enhancement and one-click style change」（PH：Jerry Tan）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>「it only makes 1 image not 4, and it doesnt follow the propsat as per usual, and it makes images in 3:2 not 16:9」（Microsoft Tech Community 原话）</li>
+        <li>「The images are of such poor quality they are unusable... It used to deliver 4」（Microsoft Learn Q&A 原话）</li>
+        <li>「Now it takes forever to get 1 very poor quality image... it adds text that I don't want」（Microsoft Learn Q&A 原话）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>不单独定价：订阅额度</h5><p>个人版/家庭版每月 60 个 AI 额度，Designer、创建、照片、画图、记事本、Word、Excel 共用同一池（C）；高级版口径是「超出标准信用额度的广泛使用」（C）。额度不结转（多家第三方口径一致，二手）。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费能用，加额度要订阅</h5><p>官方 FAQ 明说「Designer 免费用」「想更频繁创建的用户可能需要订阅」（C）。免费账号每月具体额度官方额度表未列（第三方评测口径一致为 15/月，[推断]，未核实，勿引用为官方数字）。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>钱从「已经在付的订阅」里出</h5><p>入口是 Microsoft 365 订阅页与 Office 内的 Copilot 按钮（C）——Designer 自己连定价页都没有。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>额度是「用完即停」，不是「用完变慢」</h5><p>张力明显：额度按「动作」扣（C：每个涉及 AI 的操作都消耗额度），用户却按「想改到满意」在用。做到一半被停下，是这篇里最能解释「升级了还是不爽」的机制（B 原话）。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">名单取自 PH 相似产品区（Canva、Fotor、Playground AI、Dreamina、Rustic AI）与用户实际提到的东西；Adobe Express 与定价来自第三方评测（二手）。除 Designer 外均未逐条核实，已在表中标注。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Microsoft Designer</th>
+          <th>Canva（PH 4.8 / 513 reviews）</th>
+          <th>Adobe Express（Premium $9.99/月，二手定价）</th>
+          <th>Fotor（PH 3.3 / 3 reviews）</th>
+          <th>Dreamina（PH 4.1 / 70 reviews）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>出图质量（同一提示的可控性）</th><td class="own">用户原话指质量在下滑（B）</td><td>中上，模板优先</td><td>中上（Firefly 系）</td><td>中</td><td>中上（生图为主）</td></tr>
+        <tr><th>可编辑工艺（排版/图层/尺寸）</th><td class="own">中（基础修图够用，深度不够）</td><td>强（模板 + 素材库 + 多尺寸）</td><td>强（Adobe 素材与字体体系）</td><td>中（修图为主）</td><td>弱（偏生成，不偏排版）</td></tr>
+        <tr><th>商用授权</th><td class="own">仅个人非商用（C）</td><td>付费档含商用（[推断]，未逐条核实）</td><td>付费档含商用（[推断]）</td><td>付费档含商用（[推断]）</td><td>视档位（[推断]）</td></tr>
+        <tr><th>分发入口（能不能在干活的地方直接用）</th><td class="own">最强：Office/Windows/手机里点得到（C）</td><td>浏览器/App，需主动打开</td><td>浏览器/App + Adobe 生态</td><td>浏览器/App</td><td>浏览器/App</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 两处：①你正在写 Word/PPT，图就在旁边，零切换（C）；②订阅已经在付，边际成本≈0（C）。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 三处：①编辑深度与模板库（Canva）；②商用授权与素材合规（Adobe 系）；③要文字准确、要强可控（Ideogram 类，第三方口径）。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>Microsoft 365 订阅页与 Windows 更新里的交叉推荐（C：官方产品页本身就是订阅转化页）</li>
+        <li>Word/PowerPoint 内的 Copilot 按钮（C）——在「要配图」的那一秒截住需求</li>
+        <li>应用商店 + 官方社交账号 @msft365designer 与 LinkedIn 社区（C：官方 FAQ 给出）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>装机入口</strong> — Word/PowerPoint/Windows 里点得到的 Copilot 按钮，把「要配图」这个需求在写作现场截住（C）。</li>
+        <li><strong>额度驱动升级</strong> — 60 额度用完即停（C），自然的下一步是升级高级版（$19.99/月，二手定价）：用不满不舒服，用满了要加钱。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>从「单张图」到「整套物料」：同一活动的横幅、邀请函、社媒多尺寸批量出稿（官方已有改尺寸与横幅/社媒入口，C，但没做成一次出整套）。</li><li>从「设计工具」到「写作现场」：文档内直接生成配图已是现成能力（C），下一步是按文档语气与品牌自动配图。</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>节日/事件场景做深：贺卡、邀请函已有独立流程（C），可扩到喜帖、毕业、各宗教与地区节日等本地化场景。</li><li>小微商用场景——现在被授权限制整段挡住（C：个人非商用），开商用档是最直接的增量。</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>已内嵌 Word/PowerPoint/Copilot（C），平台化的终点是「任何 Microsoft 输入框里都能生成图」。</li><li>内容凭证（C2PA，C）可当作企业侧合规卖点，接进企业内容治理与审计。</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **中间态**。拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态。（依据：设计模板+AI，拔电后仍是设计工具）</p>
+  <p class="section-intro"><strong>证据等级 B+</strong> · 六维全部有 B 或 C：①③⑤ 有用户原话与官方机制双证；②④ 靠官方 FAQ 与额度页（C）+ 社区抱怨（B）；⑥ 主要靠 PH 相似产品区与官方授权口径（C），「用户迁移到谁」的原话未取到。不给 A：无一手实测，样本 8 条且集中在微软自家社区（存在幸存者偏差）。不给更低：不是推断堆出来的，④⑤ 有官方明写的机制（无回收站、C2PA、按动作扣额度）。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>原来：做一张能发出去的图，代价是三件——会软件（图层与画布）、找素材、排版。它替掉的不是「设计」这个大词，而是这三件里最枯燥的两件：从零排版、找图。官方直接把它落到成品形态上：贺卡、邀请函、横幅、拼贴、贴纸、社媒帖、头像（C）。用户原话印证：一句话就出 banner 样稿（B）、海报/头像/表情/背景图一口气生成（B）。它没替掉的是「决定要什么」——提示词还得人写，这也正是抱怨最集中的地方（B：不按提示走）。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>它啃掉的脏活：出图（模型在微软侧，官方未公开具体是哪一代，C 只说 generative AI）、套版（Explore ideas 预置提示词 + 模板）、基础修图（背景移除与模糊、生成式擦除、放大到 4K、改尺寸）、品牌资产（logo/色板/字体/语气一次生成）。甩回给你的分两类：账号级——Microsoft 账号、地区年龄限制、额度池（每月 60，与 Copilot 共享，不可共享给他人）、存储计入 OneDrive 配额（超了连邮件都收不了）（C）；决策级——能不能商用（个人非商用，C）、品牌只存 1 套（C）。一句话：它把手接走了，把账和责任留下了。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>分三档。低精度产物（社媒图、横幅、贺卡、贴纸）：直接用——用户原话「输出的东西和我用的付费修图工具一个水平」（B）。需要精确控制的（指定服饰、第二个角色、16:9 精确比例）：基本重做——「衣服不是我指定的那样」「第二个人物根本没出现」「比例变 3:2」（B）。带文字的成品：改一两处到重做——官方自己写明「图内文字可能不是你要求的语言，或者有拼写错误」（C），用户说贺卡会加上他不想要的文字（B）。它给的是「能发的图」，不是「能交的稿」。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>三层兜底，但没有一层兜内容：①规则层——提示词与图片走滥用监控与内容安全（C）；②溯源层——所有 AI 生成或编辑的图都写 C2PA 内容凭证，可在 contentcredentials.org 验证（C）；③免责层——官方明写图内文字可能错，且「Designer 没有回收站，删了无法恢复」（C）。人工兜底接近零：用户原话是「说会升级处理，一周后还在等」（B）。结论：出错后用户唯一能做的是重新生成，而重新生成要再花额度（C）。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>三种错三种价。生成错：错得起，重抽一次，成本 1 个额度（C）。删错：错不起，官方明写没有回收站、删了不可恢复（C）。发错：错得起但留痕——C2PA 元数据把「AI 生成/编辑」写进文件（C），发出去撤不回。还有一种隐性代价：额度耗尽本身——60 额度与 Copilot 共享、用完即停、不结转（C），所以「中途停机」比「出错」更常见（B 原话：月底后 Designer 好像就停工了）。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉，但没取到规模化的「换走」原话。同批活：Canva（PH 4.8/513，模板与编辑深度更强）、Adobe Express（$9.99/月，二手定价）、Fotor（PH 3.3/3）、Dreamina（PH 4.1/70）、Rustic AI（PH 4.8/9）。要商用授权就得迁（C：个人非商用）；要图内文字准确就得迁（C：官方承认文字可能错）。本篇没拿到「我把 Designer 换成 X 了」的直接原话（G2 抓取失败、PH 评论结构化采集失败），只有「升级订阅也没修好」的挫折原话（B）和第三方评测的迁移叙述（二手、利益相关，仅作线索）。所以这一维的「换走」是[推断]。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">官方不公开产品指标，以下是北极星选择与理由（[推断]），标明了哪些是判断。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>每个活跃订阅者的月度「成功出图」数（credited generations per active subscriber，[推断]）</h5>
+      <p>它的收入来自订阅额度，而额度只有在「图真的被用掉」时才算数；只看额度消耗会被重抽污染。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>额度消耗率（月度额度使用占比）</h5>
+      <p>60 额度是硬顶，消耗率直接决定升级压力与不满（C）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>成品 → 带走率（下载 / 发到手机的比例）</h5>
+      <p>四个出口里只有「下载/发到手机」是真用上，其余可能只是看看（C）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>跨端渗透（Office 内生成占比）</h5>
+      <p>分发是它唯一的护城河，Office 内的生成量就是护城河的体温（[推断]）。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>重抽率与质量类投诉占比</h5>
+      <p>用户已经在拿「1 张 vs 4 张」「不按提示」投诉（B），这类指标一涨，额度收入会先涨后崩。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>产出是否被真实使用（发布 / 印刷 / 发出去）</h5>
+      <p>平台只看得到「生成成功」，看不到「这张图有没有真发出去」。缺这个指标，增长可能全是废图增长。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">从 4 张变 1 张</span><span class="sev">高</span></div>
+      <div class="body">多人原话：「only makes 1 image not 4」（B）。生图的价值一半在「挑」，砍掉选择等于砍掉出片率——这不是省钱，是把抽奖次数从 4 次变 1 次。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">质量显著下滑</span><span class="sev">高 · High</span></div>
+      <div class="body">「unusable」「like children for a colouring book」「quality is horrible」（B）。模型换挡用户是能感知的，而且感知得很具体：细节、光影、比例。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">不按提示走</span><span class="sev">中</span></div>
+      <div class="body">比例变 3:2 不是 16:9、第二个人物不出现、衣服不是指定的那样（B）。可控性是生图产品的核心指标，这里退化了。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">卡住时没人接</span><span class="sev">中 · Medium</span></div>
+      <div class="body">「They just said they'd escalate... a week later still waiting」（B）；额度耗尽也没有按张加购的选项（C/二手）。用户在「出错」和「想多要」两个方向同时被堵。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">只列会改变结论的风险；概率与严重度是我的判断。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>模型质量波动（换模型 / 减配）</strong></td><td>产品</td><td class="sev-high">高</td><td>高</td><td>冻结可回退的模型版本 + 公布变更说明；把质量类投诉挂上产品看板（B 原话已足够多）。</td></tr>
+      <tr><td><strong>个人非商用授权封死增量</strong></td><td>商业</td><td class="sev-high">高</td><td>高（现状）</td><td>开小微商用档；或在企业版内写明商用条款（C：商用需另走商业方案，二手口径）。</td></tr>
+      <tr><td><strong>额度「用完即停」伤体验</strong></td><td>商业</td><td class="sev-mid">中</td><td>中</td><td>额度阈值提醒 + 按张加购 + 草案不计费。</td></tr>
+      <tr><td><strong>捆绑被监管盯上</strong></td><td>法律 / 监管</td><td class="sev-mid">中</td><td>中</td><td>保持独立入口与独立定价选项——现在恰恰「没有定价页」，反而更容易被说成捆绑。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>把「额度」改成「确定性」：草案免费，成图计费</h5>
+      <div class="desc">现在每个 AI 动作都扣额度（C），用户不敢试。若把「低分辨率草案」设为不扣额度、只在定稿导出时计费，重抽率会上去、抱怨会下来——因为用户骂的从来不是花钱，是「花了额度还没得到能用的图」（B）。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>商用档 + 多品牌套件</h5>
+      <div class="desc">个人非商用 + 只能存 1 个品牌套件（C），等于把小团队整段让给 Canva 与 Adobe。开一个「小微商用：商用授权 + 多品牌套件 + 额度加购」，是最省力的增量。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>一次活动，整套物料</h5>
+      <div class="desc">用户的真实任务是「周六的派对」，要的是邀请函 + 横幅 + 社媒帖 + 桌卡，不是一张图。现在每样都要重新写提示（C：各入口独立），把「一张」做成「一套」能同时抬高额度价值与留存。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>最高杠杆的一步：把 Designer 做成「订阅里的确定性出图口」</h5>
+      <div class="desc">不追模型 SOTA，追「同一提示可复现 + 多尺寸一次成」；模型质量用「可回退到上一代 / 可选模型」来兜（用户原话骂的正是模型被换，B），额度改成按成品计费。这三件都不需要新模型，只需要产品决策。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>让「设计」变成 Office 里的一个动词</h5>
+      <div class="desc">如果每份 Word/PPT/邮件里都能就地生成合规、可商用的图，「设计工具」这个品类会被吸进办公套件——像当年排版被吸进 Word 一样。Designer 是这条路上唯一站在装机量上的玩家（C）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>分发：Office/Windows/手机的零切换入口，加上一份已经在付的订阅（C）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>工艺与稳定性：模型被换、只出 1 张、不按提示、图内文字会错、仅个人非商用（B/C）。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>对已在 Microsoft 365 里的人，值：边际成本≈0，贺卡/横幅/社媒图够用（B：banner ad designs in no time）。对要靠图吃饭的人，不值：个人非商用（C）、60 额度共享（C）、质量不可控（B）——省下的工具钱不够赔一次返工。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单取自 Product Hunt 相似产品区、官方授权与额度文档所暴露的对手位，以及用户实际会用到的替代物。除 Designer 外，价格与授权条款均未逐条核实，已在表中标注。</p><table class="risk-table"><thead><tr><th>产品</th><th>一句话定位</th><th>AI 的角色</th><th>对本篇的意义</th></tr></thead><tbody><tr><td>Microsoft Designer</td><td>Office/Windows 里的 AI 出图口</td><td>生成即产品，分发是护城河</td><td>本篇主体</td></tr><tr><td>Canva（PH 4.8 / 513）</td><td>模板 + 素材库 + 多尺寸的通用设计台</td><td>帮手（AI 套在模板上）</td><td>抢「设计深度」，是编辑能力的上限对照</td></tr><tr><td>Adobe Express（$9.99/月，二手）</td><td>Adobe 素材与字体体系里的轻设计</td><td>Firefly 生成为辅</td><td>抢「合规与素材」，是商用授权的对照</td></tr><tr><td>Fotor（PH 3.3 / 3）</td><td>老牌修图 + 模板</td><td>修图与生成为辅</td><td>低价替代位，评分说明用户不买账</td></tr><tr><td>Dreamina（PH 4.1 / 70）</td><td>纯生图工具</td><td>生图即产品</td><td>抢「出图本身」，工艺维度更强、排版维度更弱</td></tr><tr><td>Ideogram / Kittl（第三方口径）</td><td>图内文字准确 / 矢量印花</td><td>生成即产品</td><td>打的是 Designer 最痛的点：图内文字会错（C）</td></tr></tbody></table><p>用户实际去了哪里：本篇没有取到「我把 Designer 换成 X」的直接原话（G2 与 PH 评论区结构化采集均失败），能核的只有两类信号——①官方把商用需求整段挡在门外（C），②用户在原社区反复说「升级订阅也没修好」（B）。据此判断迁移方向是 Canva / Adobe Express，标为[推断]，不作结论。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>技术底座只写到能核的粒度，猜的部分全部标注。</p><table class="risk-table"><thead><tr><th>产品</th><th>模型来源</th><th>内容凭证 / 合规</th><th>真正的底</th></tr></thead><tbody><tr><td>Microsoft Designer</td><td>官方只说 generative AI，具体模型未公开（C）</td><td>C2PA 内容凭证 + 滥用监控（C）</td><td>渠道：Word/PowerPoint/Windows/手机（C）</td></tr><tr><td>Canva</td><td>自有模板与素材库为主，多家模型接入选配（[推断]）</td><td>商用条款在付费档（[推断]）</td><td>模板与素材库的规模（[推断]）</td></tr><tr><td>Adobe Express</td><td>Firefly 自有模型（[推断]）</td><td>Adobe 是 C2PA 发起方之一，内容凭证体系最完整（C 方向，细则未核）</td><td>素材与字体授权体系（[推断]）</td></tr><tr><td>Fotor / Dreamina</td><td>聚合第三方模型（[推断]）</td><td>未核</td><td>生图速度与价格（[推断]）</td></tr></tbody></table><p>判断：这一层的护城河不在模型——模型可以买、可以换（用户原话正是指模型被换坏，B）；在「素材与授权的合法性」和「入口的默认性」。Designer 的底座是后者，Canva / Adobe 的底座是前者。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移的机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>以下全部是我的判断，不冒充证据。</p><table class="risk-table"><thead><tr><th>机会</th><th>怎么做</th><th>为什么成立</th><th>门槛</th></tr></thead><tbody><tr><td>（我的判断）换场景：中文高情绪低频场景</td><td>红包封面、请柬、喜帖、毕业、家族聚会物料，直接给成品模板包</td><td>Designer 的成品名入口是英文世界的节日与场合，中文场景没吃下（C：官方清单里没有这些）</td><td>模板本地化与审美，不是模型</td></tr><tr><td>（我的判断）换交付：从一张图到一套物料</td><td>一次说清场合，出邀请函 + 横幅 + 社媒 + 桌卡的成套稿</td><td>用户真实任务是「周六的派对」，不是一个文件（B：贺卡、邀请函场景原话）</td><td>多尺寸批量重排的一致性</td></tr><tr><td>（我的判断）换计费：草案免费、成图计费</td><td>低分辨率草案不扣额度，定稿才计费</td><td>用户骂的不是花钱，是「花了额度还没得到能用的图」（B）</td><td>成本核算与滥用控制</td></tr><tr><td>（我的判断）最轻的一件：商用授权 + 多品牌套件</td><td>小微商用档：商用授权 + 5 套品牌 + 额度加购</td><td>现在个人非商用 + 只能存 1 套品牌（C），等于主动让出小团队</td><td>法务条款，不是技术</td></tr></tbody></table><p>按「最轻的先做」排序：商用授权 > 成套物料 > 计费改造 > 中文场景。</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>三个问题：钱从谁兜里出、还能拿多久、凭什么一直是它拿到。</p><table class="risk-table"><thead><tr><th>问题</th><th>答案</th><th>证据</th></tr></thead><tbody><tr><td>钱从谁兜里出</td><td>已经从 Microsoft 365 订阅里出了，不新增付费</td><td>C：Designer 没有独立定价页，额度挂在订阅上</td></tr><tr><td>还能拿多久</td><td>只要 Office/Windows 的入口在，就一直有；但它自己不开新入口</td><td>C：三端入口 + Office 内 Copilot 按钮</td></tr><tr><td>凭什么一直是它拿到</td><td>凭装机量与「顺手」，不凭图好不好</td><td>C：入口设计；B：质量抱怨不影响入口存在</td></tr></tbody></table><p>流量结构：吃长尾与场景触发（节日、事件、文档内缺图），不吃爆款内容——PH 1.7K followers / 16 reviews 说明它从没靠社区爆过。变现三层：订阅（基础）→ 额度（消耗）→ 商用授权（升级到商业方案，C 标注个人非商用）。最脆的一根梁是模型质量：入口在、额度在，图不能用，一切归零（B 原话佐证）。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.producthunt.com/products/microsoft-designer" target="_blank" rel="noopener">Product Hunt · Microsoft Designer（4.6 / 16 reviews / 1.7K followers，2024-07-18 重新发布）</a></li>
+    <li><a href="https://www.producthunt.com/products/microsoft-designer/reviews" target="_blank" rel="noopener">Product Hunt · Microsoft Designer 评论区（Jerry Tan / Dipanjan Dey / Akshiv Baluja 三条用户原话）</a></li>
+    <li><a href="https://support.microsoft.com/en-us/designer/frequently-asked-questions-about-microsoft-designer" target="_blank" rel="noopener">Microsoft 官方 FAQ · Frequently asked questions about Microsoft Designer（个人非商用、C2PA、无回收站、图内文字可能出错）</a></li>
+    <li><a href="https://www.microsoft.com/zh-cn/microsoft-365/microsoft-designer" target="_blank" rel="noopener">Microsoft 365 官方产品页 · Microsoft Designer（免费可用、成品形态清单、编辑能力、品牌套件）</a></li>
+    <li><a href="https://support.microsoft.com/zh-cn/microsoft-365-copilot/ai-credits-and-limits-for-microsoft-365-subscriptions" target="_blank" rel="noopener">Microsoft 官方 · Microsoft 365 订阅的 AI 额度和限制（个人版/家庭版每月 60 额度、AI 权益不可共享）</a></li>
+    <li><a href="https://support.microsoft.com/en-us/topic/987b275d-f6f2-4d5d-94c5-e927cffae705" target="_blank" rel="noopener">Microsoft Support · AI、Copilot 与 Microsoft Designer 常见问题（免费可用、频繁使用需订阅）</a></li>
+    <li><a href="https://techcommunity.microsoft.com/discussions/windows11/designer-only-mkes-1-design-not-4/4497437" target="_blank" rel="noopener">Microsoft Tech Community · Designer only makes 1 design not 4（B：只出 1 张、不按提示、比例变 3:2）</a></li>
+    <li><a href="https://techcommunity.microsoft.com/discussions/windows11/4498209" target="_blank" rel="noopener">Microsoft Tech Community · Designer 相关跟帖（B：多人复现同一问题）</a></li>
+    <li><a href="https://learn.microsoft.com/en-ca/answers/questions/5840924/ms-designer-not-working-as-before-very-poor-qualit" target="_blank" rel="noopener">Microsoft Learn Q&A · MS Designer: Not working as before - very poor quality（B）</a></li>
+    <li><a href="https://learn.microsoft.com/en-za/answers/questions/5819432/designer-issues-quality-is-horrible" target="_blank" rel="noopener">Microsoft Learn Q&A · Designer issues. Quality is horrible!（B）</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/answers/a/2324003" target="_blank" rel="noopener">Microsoft Learn Q&A · Microsoft Designer is not generating the images correctly（B：服饰/第二角色不按描述）</a></li>
+    <li><a href="https://youmind.com/zh-TW/blog/best-microsoft-designer-alternatives" target="_blank" rel="noopener">YouMind · Microsoft Designer 替代方案对比（二手、利益相关，仅作迁移方向的线索）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

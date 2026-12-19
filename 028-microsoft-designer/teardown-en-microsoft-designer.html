@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · Microsoft Designer — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-microsoft-designer.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-microsoft-designer.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-19</span>
+  <span class="dot"></span>
+  <span>Product: Microsoft Designer</span>
+</div>
+
+<h1>Microsoft Designer<span class="tag">Microsoft put image generation inside Word, PowerPoint and your phone: it sells distribution, not a canvas</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">AI graphic design / image generation</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">PH 4.6 / 16 reviews / 1.7K followers; no public MAU from Microsoft (C: no public data)</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">No standalone pricing: 60 AI credits per month on Microsoft 365 Personal/Family (shared with Copilot, Paint, Notepad), Premium beyond that (C)</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">GA: first launched Oct 2022, relaunched on PH 2024-07-18; features still shifting, and since 2026 users in Microsoft's own forums report 4 images collapsing to 1 (B)</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. 16 Competitive Landscape</a></li>
+    <li><a href="#s17">17. 17 Competitor Tech Stack</a></li>
+    <li><a href="#s18">18. 18 Transferable Opportunities</a></li>
+    <li><a href="#s19">19. 19 Traffic and Monetisation</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Verified (C): free to use, personal non-commercial, C2PA content credentials, no recycle bin, 60 credits/month shared and non-transferable on Personal/Family, three surfaces, the finished-object list, in-image text may be wrong. User quotes (B): quality decline, one image not four, prompts and ratios ignored, unanswered support, fast banner mockups, good background removal. Inferred ([inferred]): the free-tier monthly allowance, secondary pricing tiers, Canva/Adobe commercial terms, where users migrate, and the north star metric.
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>Designer is not a design product; it is a distribution product. What actually gets sold is the Word, PowerPoint and Microsoft account you already pay for.</h2>
+    <div class="sub">Officially it is "text-to-image + templates + basic editing", a flat capability list (C); but the entry points live in Office, Windows and mobile, cost nothing extra, and burn subscription credits (C). So its edge is not the canvas, it is convenience: one click while writing a document. Two ceilings are written into official docs — a personal, non-commercial licence (C) and a monthly credit pool that stops dead when empty (C). The user quotes about quality and image counts (B) show that the model layer is not something it controls.</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">— (not tested; no star rating) / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>Entry points are named after finished objects, not "image generator"</strong> — The home screen offers greeting cards, invitations, banners, collages, stickers, social posts, avatars (C: the official FAQ lists them). Nobody has to learn prompting first; you pick what you want to make.</li>
+    <li><strong>Credits are both the business model and the experience break</strong> — Personal/Family get 60 AI credits a month, shared with Copilot, Paint and Notepad, and AI benefits belong to the subscription owner only and cannot be shared (C). There is no per-image top-up, so running out is not a price rise — it is a stop.</li>
+    <li><strong>The craft is going backwards, and that is the hardest evidence here</strong> — Multiple threads in Microsoft's own community: one image instead of four, ratio changed from 16:9 to 3:2, prompts ignored, output that looks like "children for a colouring book" (B). Upgrading the subscription did not fix it (B).</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="num-card">
+    <div class="label">Time to Value</div>
+    <div class="big">Not tested</div>
+    <div class="desc">No hands-on test in this issue, so no score. Microsoft promises no time figure; the fastest user quote is "in no time" (B). Free to try, three entry points: the lowest trial cost in the category.</div>
+  </div>
+  <div class="num-card">
+    <div class="label">Core Loop Frequency</div>
+    <div class="big">Event-driven / monthly</div>
+    <div class="desc">Triggered by the calendar (birthdays, holidays, events), not by habit. Credits reset monthly, stop dead when used up, do not roll over (C).</div>
+  </div>
+  <div class="num-card">
+    <div class="label">Moat Score (my call)</div>
+    <div class="big">5<small>/10</small></div>
+    <div class="desc">Distribution sits with Microsoft: zero-switch entry inside Office/Windows/mobile, plus a subscription people already pay for (C). Craft does not: model quality regression, personal-only licence, 60 shared credits — all three nailed down in official docs.</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Microsoft Designer is Microsoft's AI graphic design and image editing tool: generate an image from one sentence, get it in finished forms (greeting cards, invitations, banners, social posts, collages, stickers, avatars), and do basic editing — background removal and blur, generative erase, upscale, resize — plus brand kits. Entry points are designer.microsoft.com, the iOS/Android apps, and the Copilot button inside Word and PowerPoint (C).</div>
+      <h4>Core user promise</h4>
+      <p>Official lines: "Design and edit anything you can imagine with AI" and "Create stunning designs in a flash" (C: official product page and PH description).</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>Category position: it is not a challenger among AI design tools, it is the image capability of an office suite. Canva fights for people who want to design, Adobe for people who need compliant assets, and Designer for people who did not want to design at all — their document was just missing an image ([inferred], based on its entry design and finished-object routing, C).</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>Free accounts reportedly get about 15 credits a month (secondary reviews agree, but the official credit table does not list it). Marked [inferred]; do not quote as an official figure.</li>
+        <li>The actual cap behind Premium's "extensive usage beyond the standard credit allowance" is undisclosed (the official wording is vague), so this issue does not convert it into image counts.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="https://designer.microsoft.com" alt="(No screenshot embedded: the site is a JS app and scraping returned an empty body or a security interstitial; this is the entry URL, not a screenshot.)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>(No screenshot embedded: the site is a JS app and scraping returned an empty body or a security interstitial; this is the entry URL, not a screenshot.)</figcaption></figure>
+    <figure class="shot"><img src="https://support.microsoft.com/en-us/designer/frequently-asked-questions-about-microsoft-designer" alt="(No screenshot: the official FAQ, source for C2PA, personal non-commercial licence, no recycle bin and the text-error disclaimer.)" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>(No screenshot: the official FAQ, source for C2PA, personal non-commercial licence, no recycle bin and the text-error disclaimer.)</figcaption></figure>
+    <figure class="shot"><img src="https://techcommunity.microsoft.com/discussions/windows11/designer-only-mkes-1-design-not-4/4497437" alt="(No screenshot: original thread complaining that one image comes out instead of four.)" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>(No screenshot: original thread complaining that one image comes out instead of four.)</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>Existing Microsoft 365 Personal/Family subscribers</strong> — Marginal cost near zero: the credits are already in the subscription, so a greeting card does not justify opening another tool ([inferred], based on credits tied to the subscription, C).</li>
+        <li><strong>Office workers rushing documents in Word/PowerPoint</strong> — They need an image inside a document and do not want to switch windows; the official path is the Copilot button inside Office (C).</li>
+        <li><strong>One-off holiday and event needs</strong> — Birthday cards, party invitations, event banners, community posts — used once and abandoned; caught by the finished-object entries (C).</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> A specific date: the card due tomorrow, the party on Saturday, the poster that must go out tonight.</p>
+      <p><strong>Frequency:</strong> Event-driven, low frequency; credits are granted monthly and do not roll over (C).</p>
+      <p><strong>Context:</strong> Browser fragments, mid-document in Office, quick jobs on the phone (C: three surfaces).</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Get an image out today that can be sent: a card, invitation, banner, social post, sticker — without learning Photoshop, hunting assets or doing layout. <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Not to scroll a template ocean for ten minutes; to say one sentence and be understood (B: Akshiv Baluja, "instead of endlessly browsing templates"). <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Do not let it look like a stitched template or a blurry AI artefact — which makes misspelled in-image text the most embarrassing failure (C: Microsoft admits text may be misspelled). <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">A date gets close</div>
+      <div class="why">Holidays, birthdays and event dates are the triggers, not "I feel like designing".</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">Pick a form, write one line</div>
+      <div class="why">Choose card / invitation / banner, edit an Explore ideas prompt, or type one sentence (C).</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">An image in seconds you can take away</div>
+      <div class="why">Four exits after generation: download, QR code to phone, copy, or open in the canvas (C).</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">Edit last time's version</div>
+      <div class="why">Work is auto-saved to My projects, so next time you resize or swap the background instead of starting from a blank prompt (C; note: no recycle bin, deletion is permanent).</div>
+    </div>
+  </div>
+  <div class="loop-note">"What the loop teaches is how to edit a prompt, not how to design: the skill acquired is translating plain speech into something the model accepts."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Designer does not acquire users itself: the Microsoft 365 subscription page, Windows/Office updates and the in-Office Copilot button are the real entries (C). Product Hunt was one re-exposure in 2024 (1.7K followers / 16 reviews).</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>The first one-sentence prompt returns a banner or card that can be sent right away (B: Dipanjan Dey, "I was able to generate a few sample banner ad designs in no time").</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>Subscription binding: the credits live there, so the tool stays nearby (C).</li>
+        <li>Cloud projects plus brand kits (only one kit at a time, C) create mild lock-in, but substitutability overall is high.</li>
+        <li>Counter-pull: quality swings and exhausted credits push users toward Canva and Adobe Express (B frustration quotes + [inferred]).</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>No public viral loop: output travels as a downloaded file or a QR code to the phone (C); no referral credits, no share link.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Home: finished-object entries + prompt box</span><div class="desc">Routes by "what do you want to make": cards, invitations, banners, social posts, collages, stickers, avatars (C).</div></div>
+    <div class="surface"><span class="name">Canvas editor</span><div class="desc">Edit text, change background, erase objects, resize, apply brand kits (C).</div></div>
+    <div class="surface"><span class="name">My projects / My creations</span><div class="desc">Cloud storage counted against the OneDrive quota; no recycle bin (C).</div></div>
+    <div class="surface"><span class="name">Brand kits</span><div class="desc">Generates logo, palette, fonts and tone, and stores exactly one kit (C) — built for one person, not a team.</div></div>
+    <div class="surface"><span class="name">Explore ideas</span><div class="desc">Prefilled prompts and samples, downgrading "write a prompt" to "edit a prompt" (C).</div></div>
+    <div class="surface"><span class="name">Office / mobile entry</span><div class="desc">Copilot button inside Word and PowerPoint; iOS and Android apps (C).</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">Design / Project</span>
+    <span class="entity">Image (generated or uploaded)</span>
+    <span class="entity">Brand kit (maximum one)</span>
+    <span class="entity">AI credit</span>
+    <span class="entity">Prompt (rewritable via Enhance prompt)</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>The information architecture classifies by finished object, not by tool or layer: it asks whether you are making a card or a banner before showing a canvas. That swaps the design-software barrier (layer thinking) for task thinking (finished-object thinking) — and it is why non-designers can use it at all.</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>Main path, three steps: pick a form, tweak the prompt, then choose download / send to phone / keep editing. Navigation stays on the left (brand kits, my work) and the generate action stays at the top. Weakness: once inside the canvas it becomes a light Canva, with less editing depth than Canva.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">Keep generation adjacent to purpose: nobody should have to master a craft called prompting to obtain one image.</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Finished-object entry points</span><div class="body">First-level entries are cards, invitations, banners, collages, stickers, social posts, avatars (C); nobody has to become a prompt writer first.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Explore ideas prefilled prompts</span><div class="body">A sample image plus a prefilled prompt, so the user only edits details (C). User quote: this shortens the learning curve a lot for first-timers (B: Dipanjan Dey).</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Enhance prompt</span><div class="body">One click expands plain speech into a "high-quality prompt" for the user to edit (C): prompt engineering hidden behind a button.</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Four exits after generation</span><div class="body">Download / QR code to phone / copy / open in canvas (C). Generation products usually forget how the output leaves the building; this one offers four ways.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Generation inside the writing moment</span><div class="body">In Word/PowerPoint, the Copilot button generates from a description (C). Zero switching: the user does not have to remember a design tool exists — it is there the second the need appears.</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value (not tested in this issue, no score; Microsoft promises no figure)</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Low cognitive load: entries are finished objects and prompts can be rewritten by Enhance prompt (C)</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight (all from user quotes, not my scoring)</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust friction is about credits and licence wording, not safety (C: personal non-commercial, AI benefits not transferable)</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction (all from user quotes)</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>"I was able to generate a few sample banner ad designs in no time" (PH: Dipanjan Dey)</li>
+        <li>"The background removal feature is also super cool and works on par with the paid image editing tools I've been using" (PH: Dipanjan Dey)</li>
+        <li>"I quickly generated the images, expressions, avatars, posters, and even background images" — plus a request: "It would be even better if it had intelligent image enhancement and one-click style change" (PH: Jerry Tan)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>"it only makes 1 image not 4, and it doesnt follow the propsat as per usual, and it makes images in 3:2 not 16:9" (Microsoft Tech Community quote)</li>
+        <li>"The images are of such poor quality they are unusable... It used to deliver 4" (Microsoft Learn Q&A quote)</li>
+        <li>"Now it takes forever to get 1 very poor quality image... it adds text that I don't want" (Microsoft Learn Q&A quote)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>No standalone pricing: subscription credits</h5><p>Personal/Family get 60 AI credits per month, shared across Designer, Create, Photos, Paint, Notepad, Word and Excel (C); Premium is described as "extensive usage beyond the standard credit allowance" (C). Credits do not roll over (several secondary sources agree).</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Free to use, subscribe for more volume</h5><p>The official FAQ says Designer is free and that a subscription may be needed for frequent use (C). The exact monthly allowance for free accounts is not listed in the official credit table (secondary reviews converge on 15/month, [inferred], unverified — do not quote as official).</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The money comes out of a subscription already being paid</h5><p>Entries are the Microsoft 365 subscription page and the in-Office Copilot button (C) — Designer does not even have a pricing page.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Credits stop dead rather than slow down</h5><p>Clear tension: credits are charged per action (C: every AI action consumes credits) while users work until they are satisfied. Being cut off mid-task is the mechanism that best explains "I upgraded and it still feels bad" (B).</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">Names come from the PH similar-products block (Canva, Fotor, Playground AI, Dreamina, Rustic AI) and from what users actually compare against; Adobe Express and pricing come from secondary reviews. Apart from Designer nothing was verified line by line, and the table says so.</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Microsoft Designer</th>
+          <th>Canva (PH 4.8 / 513 reviews)</th>
+          <th>Adobe Express (Premium $9.99/mo, secondary pricing)</th>
+          <th>Fotor (PH 3.3 / 3 reviews)</th>
+          <th>Dreamina (PH 4.1 / 70 reviews)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Output quality (control over the same prompt)</th><td class="own">User quotes say quality is declining (B)</td><td>Upper middle, template-first</td><td>Upper middle (Firefly family)</td><td>Middle</td><td>Upper middle (generation-led)</td></tr>
+        <tr><th>Editing craft (layout, layers, sizes)</th><td class="own">Middle (basic editing is enough, depth is not)</td><td>Strong (templates + assets + multi-size)</td><td>Strong (Adobe assets and fonts)</td><td>Middle (editing-led)</td><td>Weak (generation, not layout)</td></tr>
+        <tr><th>Commercial licence</th><td class="own">Personal non-commercial only (C)</td><td>Commercial use in paid tiers ([inferred], unverified)</td><td>Commercial use in paid tiers ([inferred])</td><td>Commercial use in paid tiers ([inferred])</td><td>Depends on tier ([inferred])</td></tr>
+        <tr><th>Distribution entry (usable where the work happens)</th><td class="own">Strongest: reachable inside Office/Windows/mobile (C)</td><td>Browser/app, must be opened deliberately</td><td>Browser/app plus the Adobe ecosystem</td><td>Browser/app</td><td>Browser/app</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> Two places: (1) you are writing Word/PPT and the image is right there, zero switching (C); (2) the subscription is already paid, so marginal cost is near zero (C).</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Three places: (1) editing depth and template library (Canva); (2) commercial licensing and asset compliance (Adobe); (3) accurate in-image text and tight control (Ideogram-class, secondary).</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>Cross-promotion from the Microsoft 365 subscription page and Windows updates (C: the official product page is itself a subscription funnel)</li>
+        <li>The Copilot button inside Word/PowerPoint (C) — intercepting the need at the second it appears</li>
+        <li>App stores plus the official @msft365designer accounts and LinkedIn community (C: listed in the official FAQ)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Install-base entry</strong> — The Copilot button reachable from Word/PowerPoint/Windows intercepts the "I need an image" need where the writing happens (C).</li>
+        <li><strong>Credit-driven upgrade</strong> — Sixty credits, then a hard stop (C); the natural next step is Premium ($19.99/mo, secondary pricing) — uncomfortable when unused, expensive when used up.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>From one image to a full set: banners, invitations and multi-size social assets for one event generated together (resize and banner/social entries exist, C, but never as one set).</li><li>From design tool to the writing moment: in-document image generation already works (C); next is auto-matching the document's tone and brand.</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Go deeper on holidays and events: cards and invitations are already separate flows (C); could extend to weddings, graduations and local/religious occasions.</li><li>Small-business commercial use — currently blocked wholesale by the licence (C: personal non-commercial); opening a commercial tier is the most direct increment.</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Already embedded in Word/PowerPoint/Copilot (C); the platform endgame is "generate an image from any Microsoft input box".</li><li>Content credentials (C2PA, C) can become the enterprise compliance selling point, plugging into corporate content governance.</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **中间态**. 拔电测试：拿走 AI，产品残废（能看不能用）→ AI 中间态 (basis: 设计模板+AI，拔电后仍是设计工具)</p>
+  <p class="section-intro"><strong>Evidence grade B+</strong> · All six dimensions have B or C evidence: (1)(3)(5) are double-sourced from user quotes and official mechanics; (2)(4) rest on the official FAQ and credits page (C) plus community complaints (B); (6) leans on the PH similar-products block and the official licence wording (C), with no direct quote of where users went. Not A: no hands-on test, and the eight quotes cluster in Microsoft's own forums (survivorship bias). Not lower: this is not a pile of inference — (4) and (5) rest on mechanisms stated in official docs (no recycle bin, C2PA, per-action credit charges).</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>Before: putting out a usable image cost three things — software skill (layers and canvas), asset hunting, and layout. What it replaces is not "design" as a grand word but the two dullest parts: laying out from scratch and hunting images. Microsoft pins it to finished forms: cards, invitations, banners, collages, stickers, social posts, avatars (C). Users confirm: one sentence yields banner mockups (B), and posters, avatars, expressions and backgrounds come out in one go (B). What it does not replace is deciding what you want — prompts are still written by humans, which is exactly where complaints cluster (B: prompts not followed).</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>Dirty work it absorbs: generation (model on Microsoft's side; the specific model is undisclosed, C says only "generative AI"), templating (Explore ideas prefilled prompts plus templates), basic retouching (background removal and blur, generative erase, upscale to 4K, resize), brand assets (logo, palette, fonts, tone generated at once). What it hands back splits in two. Account level: a Microsoft account, regional age limits, the credit pool (60/month, shared with Copilot, not shareable), and storage counted against the OneDrive quota — exceed it and even mail stops (C). Decision level: whether you may use it commercially (personal non-commercial, C) and how many brands you can hold (one kit, C). In one line: it took the hands, it left you the bill and the responsibility.</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>Three tiers. Low-precision output (social posts, banners, cards, stickers): use directly — "the outputs look on par with the paid image editing tools I've been using" (B). Precision-dependent work (specified clothing, a second character, exact 16:9): redo from scratch — "the clothes do not come out as I specify", "the second character never appears", "3:2 not 16:9" (B). Text-bearing output: touch-ups to redo — Microsoft itself states in-image text may not be in the requested language or may be misspelled (C), and users report cards carrying text they did not ask for (B). It gives you an image you can send, not an asset you can sign off.</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>Three backstops, none of which covers content: (1) rules — prompts and images go through abuse monitoring and content safety (C); (2) provenance — every AI-generated or edited image carries C2PA content credentials, verifiable at contentcredentials.org (C); (3) disclaimer — official text says in-image text may be wrong, and "Designer doesn't have a recycle bin. When a project file is deleted, it can't be recovered" (C). Human backstop is close to zero: "They just said they'd escalate... a week later still waiting" (B). Net: after a failure the only available action is regenerate, and regenerating costs credits (C).</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>Three kinds of error, three prices. Wrong generation: affordable — one re-roll, one credit (C). Wrong deletion: unaffordable — no recycle bin, permanent (C). Wrong publication: affordable but permanent in a different sense — C2PA metadata writes "AI generated/edited" into the file (C), and it cannot be recalled. There is also an invisible cost: running out of credits — 60 shared with Copilot, stop-dead, no rollover (C), so "cut off mid-task" is more common than "wrong image" (B: after the end of the month Designer seemed to stop working).</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>It is replaceable, but no direct switch quote was captured at scale. Same jobs: Canva (PH 4.8/513, deeper templates and editing), Adobe Express ($9.99/mo, secondary), Fotor (PH 3.3/3), Dreamina (PH 4.1/70), Rustic AI (PH 4.8/9). Need a commercial licence and you must move (C: personal non-commercial); need accurate in-image text and you must move (C: Microsoft admits text may be misspelled). This issue found no "I switched from Designer to X" quote (G2 scrape failed, PH review scrape failed), only frustration quotes about a subscription upgrade not fixing anything (B) and secondary, conflicted-interest migration narratives (leads only). So the switching claim here is [inferred].</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">Microsoft does not publish product metrics; the north star and reasoning below are mine ([inferred]), with judgement flagged.</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>Monthly successful generations per active subscriber (credited generations, [inferred])</h5>
+      <p>Revenue comes from subscription credits, and credits only count when an image is genuinely used; raw credit consumption is polluted by re-rolls.</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>Credit consumption rate (share of monthly allowance used)</h5>
+      <p>Sixty credits is a hard ceiling; the rate drives both upgrade pressure and dissatisfaction (C).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Output take-away rate (downloads / sends to phone)</h5>
+      <p>Of the four exits, only download and send-to-phone mean real use; the rest may be browsing (C).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>Cross-surface penetration (in-Office generations)</h5>
+      <p>Distribution is its only moat, and in-Office generation is that moat's temperature ([inferred]).</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>Re-roll rate and share of quality complaints</h5>
+      <p>Users are already complaining about "1 vs 4" and prompts not being followed (B); when this rises, credit revenue rises first and collapses after.</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>Whether output is actually used (published, printed, sent)</h5>
+      <p>The platform only sees "generated successfully", never "sent anywhere". Without that, growth can be entirely made of dead images.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">Four images became one</span><span class="sev">高 · High</span></div>
+      <div class="body">Several users: "only makes 1 image not 4" (B). Half the value of generation is choosing; cutting choice cuts the hit rate. This is not saving money, it is cutting the draw from four tickets to one.</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">Quality dropped noticeably</span><span class="sev">高 · High</span></div>
+      <div class="body">"Unusable", "like children for a colouring book", "quality is horrible" (B). Users can feel a model swap, and they describe it concretely: detail, light, proportion.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Prompts are not followed</span><span class="sev">中 · Medium</span></div>
+      <div class="body">Ratio comes out 3:2 instead of 16:9, a second character never appears, clothes are not what was specified (B). Controllability is the core metric of a generation product, and it regressed.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Nobody answers when it breaks</span><span class="sev">中 · Medium</span></div>
+      <div class="body">"They just said they'd escalate... a week later still waiting" (B); and no per-image top-up when credits run out (C/secondary). Users are blocked in both directions: errors and wanting more.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Only risks that would change the conclusion; likelihood and severity are my judgement.</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Model quality volatility (swap or downgrade)</strong></td><td>Product</td><td class="sev-high">High</td><td>High</td><td>Freeze a rollback-capable model version and publish change notes; put quality complaints on the product board (B quotes are already plentiful).</td></tr>
+      <tr><td><strong>Personal-only licence caps growth</strong></td><td>Business</td><td class="sev-high">High</td><td>High (status quo)</td><td>Open a small-business commercial tier, or state commercial terms explicitly in the enterprise plan (C: commercial use requires a business plan, secondary).</td></tr>
+      <tr><td><strong>Credits that stop dead hurt the experience</strong></td><td>Business</td><td class="sev-mid">Medium</td><td>Medium</td><td>Threshold warnings, per-image top-ups, free drafts.</td></tr>
+      <tr><td><strong>Bundling attracts regulators</strong></td><td>Legal / regulatory</td><td class="sev-mid">Medium</td><td>Medium</td><td>Keep a standalone entry and a standalone price option — today there is no pricing page at all, which makes the bundling argument easier, not harder.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>Turn credits into certainty: free drafts, paid finals</h5>
+      <div class="desc">Every AI action costs credits today (C), so users hesitate to try. If low-resolution drafts were free and only final exports were charged, re-rolls would rise and complaints fall — because users are not angry about paying, but about paying and still not getting a usable image (B).</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>A commercial tier with multiple brand kits</h5>
+      <div class="desc">Personal-only plus one brand kit (C) hands the entire small-team segment to Canva and Adobe. A "small business: commercial licence + multiple kits + credit top-ups" tier is the cheapest increment available.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>One event, a whole set of assets</h5>
+      <div class="desc">The real job is "Saturday's party", which needs invitation + banner + social post + table cards, not one image. Today each requires a fresh prompt in a separate entry (C); turning one into a set lifts both credit value and retention.</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>Highest-leverage move: make Designer the subscription's "certain" image slot</h5>
+      <div class="desc">Do not chase model SOTA; chase reproducibility of the same prompt plus one-shot multi-size output; backstop model quality with "roll back to the previous model / choose your model" (users are literally complaining that the model was swapped, B); charge per finished asset. None of these need a new model, only product decisions.</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>Make "design" a verb inside Office</h5>
+      <div class="desc">If every Word file, deck and email could generate a compliant, commercially usable image in place, the "design tool" category gets absorbed into the office suite — the way typesetting was absorbed into Word. Designer is the only player on that path with an install base (C).</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>Distribution: zero-switch entries in Office/Windows/mobile, on top of a subscription already being paid (C).</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>Craft and stability: the model was swapped, one image instead of four, prompts ignored, in-image text errors, personal-only licence (B/C).</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>For anyone already on Microsoft 365 it is worth it: marginal cost near zero and good enough for cards, banners and social posts (B: banner ad designs in no time). For anyone whose living depends on the images, it is not: personal non-commercial (C), 60 shared credits (C), uncontrollable quality (B) — the saved subscription money does not cover one round of rework.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 Competitive Landscape</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Names come from the Product Hunt similar-products block and from the licence/credit documents that define where competitors can stand. Aside from Designer, pricing and licence terms were not verified line by line and are marked as such.</p><table class="risk-table"><thead><tr><th>Product</th><th>One-line position</th><th>Role of AI</th><th>What it means here</th></tr></thead><tbody><tr><td>Microsoft Designer</td><td>The AI image slot inside Office/Windows</td><td>Generation is the product; distribution is the moat</td><td>The subject of this issue</td></tr><tr><td>Canva (PH 4.8 / 513)</td><td>Templates + asset library + multi-size canvas</td><td>Helper wrapped around templates</td><td>Owns editing depth; the ceiling for craft</td></tr><tr><td>Adobe Express ($9.99/mo, secondary)</td><td>Light design inside Adobe's asset system</td><td>Firefly generation as an add-on</td><td>Owns commercial licensing and assets</td></tr><tr><td>Fotor (PH 3.3 / 3)</td><td>Veteran photo editor + templates</td><td>Editing first, generation second</td><td>The cheap substitute; its rating says users are not impressed</td></tr><tr><td>Dreamina (PH 4.1 / 70)</td><td>Pure image generation</td><td>Generation is the product</td><td>Stronger on output, weaker on layout</td></tr><tr><td>Ideogram / Kittl (secondary)</td><td>Accurate in-image text / vector prints</td><td>Generation is the product</td><td>Attacks Designer's sorest point: misspelled text (C)</td></tr></tbody></table><p>Where users actually go: no direct quote of a switch was captured (both G2 and the PH review scrape failed). Only two signals are checkable: the licence blocks commercial use outright (C), and users keep saying a subscription upgrade did not fix quality (B). The migration direction is therefore marked [inferred], not concluded.</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 Competitor Tech Stack</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Stacks are described only to the level that can be verified; guesses are labelled.</p><table class="risk-table"><thead><tr><th>Product</th><th>Model source</th><th>Provenance / compliance</th><th>The real base</th></tr></thead><tbody><tr><td>Microsoft Designer</td><td>"Generative AI"; the specific model is not disclosed (C)</td><td>C2PA content credentials + abuse monitoring (C)</td><td>Distribution: Word/PowerPoint/Windows/mobile (C)</td></tr><tr><td>Canva</td><td>Own templates and assets, plus third-party models ([inferred])</td><td>Commercial terms in paid tiers ([inferred])</td><td>Scale of templates and assets ([inferred])</td></tr><tr><td>Adobe Express</td><td>Firefly, in-house ([inferred])</td><td>Adobe co-founded C2PA; most complete provenance stack (direction C, details unverified)</td><td>Asset and font licensing ([inferred])</td></tr><tr><td>Fotor / Dreamina</td><td>Aggregated third-party models ([inferred])</td><td>Unverified</td><td>Speed and price ([inferred])</td></tr></tbody></table><p>Verdict: the moat here is not the model — models can be bought and swapped (users are literally saying the model was swapped for a worse one, B). It is legality of assets and licensing on one side, defaultness of entry point on the other. Designer's base is the latter; Canva's and Adobe's is the former.</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 Transferable Opportunities</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Everything below is my judgement, not evidence.</p><table class="risk-table"><thead><tr><th>Opportunity</th><th>How</th><th>Why it holds</th><th>Barrier</th></tr></thead><tbody><tr><td>(my call) Change the scene: high-emotion, low-frequency Chinese occasions</td><td>Red-envelope covers, invitations, wedding and graduation sets, family-reunion material — sold as finished template packs</td><td>Designer's "finished-object" entries are Western holidays and occasions; Chinese scenes are absent (C: official list)</td><td>Localisation and taste, not models</td></tr><tr><td>(my call) Change the deliverable: one image to one set</td><td>Describe the occasion once; get invitation + banner + social + table cards</td><td>The real job is "Saturday's party", not one file (B)</td><td>Consistency across sizes</td></tr><tr><td>(my call) Change the meter: free drafts, paid finals</td><td>Low-res drafts cost no credits; only final exports do</td><td>Users are not angry about paying, but about paying and still not getting a usable image (B)</td><td>Cost accounting and abuse control</td></tr><tr><td>(my call) The lightest one: commercial licence + multi-brand kits</td><td>A small-business tier: commercial licence + 5 brand kits + credit top-ups</td><td>Today it is personal-only with one brand kit (C) — a whole segment handed over</td><td>Legal terms, not technology</td></tr></tbody></table><p>Ordered lightest first: commercial licence > complete sets > metering reform > Chinese scenes.</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 Traffic and Monetisation</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Three questions: whose pocket does the money come from, how long does it keep coming, and why does it keep coming to this product.</p><table class="risk-table"><thead><tr><th>Question</th><th>Answer</th><th>Evidence</th></tr></thead><tbody><tr><td>Whose pocket</td><td>Already Microsoft 365 subscriptions; no new payment</td><td>C: Designer has no pricing page of its own; credits hang off the subscription</td></tr><tr><td>How long</td><td>As long as the Office/Windows entry exists; it opens no entry of its own</td><td>C: three surfaces plus the Office Copilot button</td></tr><tr><td>Why this product</td><td>Install base and convenience, not image quality</td><td>C: entry design; B: quality complaints do not remove the entry</td></tr></tbody></table><p>Traffic structure: long-tail occasion triggers (holidays, events, a missing image in a document), not viral content — 1.7K followers and 16 reviews on Product Hunt say it never went viral in the community. Three monetisation layers: subscription (base), credits (consumption), commercial licence (upgrade to a business plan; the personal licence is explicit, C). The weakest beam is model quality: entry present, credits present, images unusable — everything resets to zero (B).</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.producthunt.com/products/microsoft-designer" target="_blank" rel="noopener">Product Hunt · Microsoft Designer (4.6 / 16 reviews / 1.7K followers, relaunched 2024-07-18)</a></li>
+    <li><a href="https://www.producthunt.com/products/microsoft-designer/reviews" target="_blank" rel="noopener">Product Hunt · Microsoft Designer reviews (quotes from Jerry Tan, Dipanjan Dey, Akshiv Baluja)</a></li>
+    <li><a href="https://support.microsoft.com/en-us/designer/frequently-asked-questions-about-microsoft-designer" target="_blank" rel="noopener">Microsoft FAQ · Frequently asked questions about Microsoft Designer (personal-only licence, C2PA, no recycle bin, text may be misspelled)</a></li>
+    <li><a href="https://www.microsoft.com/zh-cn/microsoft-365/microsoft-designer" target="_blank" rel="noopener">Microsoft 365 product page · Microsoft Designer (free to use, finished-object list, editing features, brand kits)</a></li>
+    <li><a href="https://support.microsoft.com/zh-cn/microsoft-365-copilot/ai-credits-and-limits-for-microsoft-365-subscriptions" target="_blank" rel="noopener">Microsoft · AI credits and limits for Microsoft 365 subscriptions (60 credits per month on Personal/Family, AI benefits not shareable)</a></li>
+    <li><a href="https://support.microsoft.com/en-us/topic/987b275d-f6f2-4d5d-94c5-e927cffae705" target="_blank" rel="noopener">Microsoft Support · AI, Copilot and Microsoft Designer FAQ (free; frequent use may need a subscription)</a></li>
+    <li><a href="https://techcommunity.microsoft.com/discussions/windows11/designer-only-mkes-1-design-not-4/4497437" target="_blank" rel="noopener">Microsoft Tech Community · Designer only makes 1 design not 4 (B: one image, prompt ignored, ratio 3:2)</a></li>
+    <li><a href="https://techcommunity.microsoft.com/discussions/windows11/4498209" target="_blank" rel="noopener">Microsoft Tech Community · related replies (B: several users reproduce the same issue)</a></li>
+    <li><a href="https://learn.microsoft.com/en-ca/answers/questions/5840924/ms-designer-not-working-as-before-very-poor-qualit" target="_blank" rel="noopener">Microsoft Learn Q&A · MS Designer: Not working as before - very poor quality (B)</a></li>
+    <li><a href="https://learn.microsoft.com/en-za/answers/questions/5819432/designer-issues-quality-is-horrible" target="_blank" rel="noopener">Microsoft Learn Q&A · Designer issues. Quality is horrible! (B)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/answers/a/2324003" target="_blank" rel="noopener">Microsoft Learn Q&A · Microsoft Designer is not generating the images correctly (B: clothes and second character ignored)</a></li>
+    <li><a href="https://youmind.com/zh-TW/blog/best-microsoft-designer-alternatives" target="_blank" rel="noopener">YouMind · Microsoft Designer alternatives comparison (secondary, conflicted interest, used only as a lead)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
