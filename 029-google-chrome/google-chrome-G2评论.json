@@ -1,0 +1,76 @@
+{
+ "slug": "google-chrome",
+ "name": "Google Chrome",
+ "dist": [
+  "5 star60%",
+  "4 star40%"
+ ],
+ "overall": [
+  "4.6",
+  "5"
+ ],
+ "lowRated": [
+  {
+   "rating": "4",
+   "title": "",
+   "like": "I like the fact that the browser nearly effortlessly synchronizes my bookmarks bar, bookmarks, history, tabs, preferences, and customizations, as well as that it saves my login and password info without issues, or cumbersome steps to gain access, and that I can quickly and easily switch between different work profiles.",
+   "dislike": "I dislike that it is not as sleek and streamlined in its appearance as Microsoft Edge is even though both are built on Chromium, or that it does not even offer the option to change the look of it a little more to achieve that similar sleekness."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "Excellent management of RAM and tabs, with good ease of use. It is a tool needed for most jobs, both professional and non-professional.",
+   "dislike": "RAM management is sometimes extremely aggressive and, regardless of which computer is being used, the app crashes."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I use Google Chrome daily on my Android phone for content research, managing creator dashboards, and accessing web-based editing and productivity tools. Page loading is consistently fast, Tab Groups make it easy to keep multiple research pages organized, and Google account sync keeps my bookmarks and saved passwords ready whenever I log into different platforms. I also like how easily I can switch to desktop site mode for web apps that need full-screen controls and download media assets directly without extra steps.",
+   "dislike": "Keeping a large number of tabs open at once can consume noticeable battery and background memory on mobile devices. Also, Chrome on Android does not natively support desktop browser extensions, so certain lightweight workflow add-ons are missing compared to the desktop version."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Google Chrome has been the fastest browser I have ever used at my workplace. It has a very robust security system.",
+   "dislike": "For now, I don’t seem to have any complaints about Google Chrome because it has worked very well for me since I started using it."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Good UI/UX, integrations of all types, optimized performance, and low pricing. The support is very responsive and helpful, and it also has nice AI features.",
+   "dislike": "Sometimes the performance drops in low-gen Windows."
+  }
+ ],
+ "default": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Google Chrome has been the fastest browser I have ever used at my workplace. It has a very robust security system.",
+   "dislike": "For now, I don’t seem to have any complaints about Google Chrome because it has worked very well for me since I started using it."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "Excellent management of RAM and tabs, with good ease of use. It is a tool needed for most jobs, both professional and non-professional.",
+   "dislike": "RAM management is sometimes extremely aggressive and, regardless of which computer is being used, the app crashes."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I use Google Chrome daily on my Android phone for content research, managing creator dashboards, and accessing web-based editing and productivity tools. Page loading is consistently fast, Tab Groups make it easy to keep multiple research pages organized, and Google account sync keeps my bookmarks and saved passwords ready whenever I log into different platforms. I also like how easily I can switch to desktop site mode for web apps that need full-screen controls and download media assets directly without extra steps.",
+   "dislike": "Keeping a large number of tabs open at once can consume noticeable battery and background memory on mobile devices. Also, Chrome on Android does not natively support desktop browser extensions, so certain lightweight workflow add-ons are missing compared to the desktop version."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "I like the fact that the browser nearly effortlessly synchronizes my bookmarks bar, bookmarks, history, tabs, preferences, and customizations, as well as that it saves my login and password info without issues, or cumbersome steps to gain access, and that I can quickly and easily switch between different work profiles.",
+   "dislike": "I dislike that it is not as sleek and streamlined in its appearance as Microsoft Edge is even though both are built on Chromium, or that it does not even offer the option to change the look of it a little more to achieve that similar sleekness."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Good UI/UX, integrations of all types, optimized performance, and low pricing. The support is very responsive and helpful, and it also has nice AI features.",
+   "dislike": "Sometimes the performance drops in low-gen Windows."
+  }
+ ]
+}

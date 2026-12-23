@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Google Chrome — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-google-chrome.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-google-chrome.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-23</span>
+  <span class="dot"></span>
+  <span>产品：Google Chrome</span>
+</div>
+
+<h1>Google Chrome<span class="tag">浏览器免费、靠生态收钱：AI 是后装件，真正被卖的是默认入口与账号</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">浏览器 / 生产力工具（AI 属后加能力）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">PH 455 条评论；G2 4.6 / 5（5 星 60% · 4 星 40%）；官方未披露用户数与份额（C：官网无公开数据）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">个人版免费下载与部署（C）；企业侧 Chrome 企业核心版免费、Chrome 企业进阶版每位用户每月 6 美元（C）</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成熟期工具，GA 多年：官方口径是每四周一个版本、自动更新（C）；AI 能力仍在逐项加装——企业版页面已把 Gemini、「帮我写」、标签页整理工具、AI 模式写成能力项（C）</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 对标竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移的机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已核实（C）：个人下载与部署免费、企业核心版免费、进阶版每人每月 6 美元、每四周一版自动更新、密码管理与自动填充、增强型安全浏览、安全检查、省内存与节能模式、标签页分组、跨设备同步、企业侧含生成式 AI 政策与数据泄露防护。用户原话（B）：内存与崩溃、更新清空标签、隐身仍同步、迁往 Brave/Firefox、从 Arc/Dia 迁回。推断（[推断]）：个人侧广告变现结构、Edge/Brave/Firefox 各维度细节、北极星与输入指标、AI 输出缺引用机制。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>Chrome 不是 AI 产品，是基础设施：它把「打开网页」变成默认动作，再用账号、引擎与企业管控把这块地圈住——AI 只是后来贴上去的一层。</h2>
+    <div class="sub">官网卖点很朴素：更快、更安全、跨设备同步、密码管理、标签页分组、省内存与节能（C）。真正收钱的地方不在浏览器本身：个人下载免费（C），钱在 Google 的搜索与广告生态里（[推断]，依据是官网无任何定价页、且默认搜索引擎为 Google）；企业侧才有明码标价——进阶版每位用户每月 6 美元（C）。AI 是后加的：企业版页把「内置 Gemini、帮我写、标签页整理工具、AI 模式」写进能力清单（C），但它不是用户来的理由——用户原话里的理由始终是「快、稳、扩展多」（B）。所以判它：AI 这一层护城河为零，引擎、账号与默认位置这三层很深。</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">——（本篇未实测，不给星级） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>「省内存」写在卖点里，也写在抱怨里</strong> — 官网把「节能模式和省内存模式」列为核心功能（C）；PH 评论里抱怨最多的恰恰是内存——memory usage 24 条、resource-intensive 12 条（B），1 星原话：「A ram-hostile browser… it launches dozens of tasks in the system manager, even if you use a single tab!」（B）。同一个词既是卖点也是痛点，说明这是浏览器品类的物理天花板，不是文案问题。</li>
+    <li><strong>锁住的不是习惯，是书签、密码和扩展</strong> — Pros 计数里 extension support 35、cross-platform sync 17、developer tools 16（B）；官方原话是「登录 Chrome 即可访问书签、已保存的密码」（C）。换浏览器的真实成本不是学习，是搬书签、重登、重装扩展——有原话直接承认：「Chrome is convenient because I already use Google services」（B）。</li>
+    <li><strong>「我只用回 Chrome」的原因是别家先塌了</strong> — 一位前 Arc 用户原话：Arc 把重心转到 Dia 后，「all the performance and battery issues made me switch back to chrome」，并指出 Chrome 出的垂直标签栏让差距变小（B）。这条比任何评分都重要：Chrome 的留存里，有相当一部分是竞品自我放弃换来的，不是它自己进步换来的。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+<div class="num-card">
+    <div class="label">价值到达时间</div>
+    <div class="big">未测</div>
+    <div class="desc">本篇无一手实测，不打分。官方没有时间承诺；用户原话最快只是「feels fast and simple」（B）。免费下载即用，试用门槛在同类里最低（C）。</div>
+  </div>
+  <div class="num-card">
+    <div class="label">核心循环频次</div>
+    <div class="big">全天候 / 每天</div>
+    <div class="desc">触发不靠提醒，靠每一次点击链接（C：默认位置）。一个标签页就是一个循环，所以它的循环频次等于用户的整段工作时间。</div>
+  </div>
+  <div class="num-card">
+    <div class="label">护城河评分（我的判断）</div>
+    <div class="big">8<small>/10</small></div>
+    <div class="desc">四样在手：引擎份额、扩展生态、账号与同步数据、默认位置（C/B）。扣分在两笔老账：内存与崩溃（B：24+12 条抱怨）、隐私默认值偏宽松（B/C）。</div>
+  </div>
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Google Chrome 是 Google 的桌面与移动端网络浏览器：Windows 11/10 64-bit 可直接下载安装（C）；内置 Google 密码管理工具、增强型安全浏览、安全检查、隐私保护指南、标签页分组、节能与省内存模式、跨设备同步与自动填充（C）；企业侧另有集中管理与进阶安全档（C）。</div>
+      <h4>核心用户承诺</h4>
+      <p>官方原话两处：「Google Chrome - 快速安全的网络浏览器，专为您而打造」；「Chrome 每四周推出一个新版本，以便您轻松获取最新功能」（C：官网中文页）。</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>品类位置：Chrome 不是「AI 浏览器」赛道里的选手，是所有人脚下的地板。Arc/Dia 抢「想重新设计交互的人」，Brave 抢「在意隐私的人」，Edge 抢「Windows 里不想再装一个的人」，Chrome 抢的是「不想选的人」（[推断]，依据是默认位置与零决策路径，C）。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>个人侧的间接变现（默认搜索与广告）没有任何官方页面可引，本篇只作[推断]，请勿当作官方口径引用。</li>
+        <li>Edge / Brave / Firefox 的内存与隐私默认值细节未逐条核实，对比表中的一级结论均为[推断]。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="https://www.google.com/chrome/" alt="（本期未内置截图：官网产品页，抓取到的是文字卖点与下载按钮；此处为入口地址，不是截图。）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网产品页，抓取到的是文字卖点与下载按钮；此处为入口地址，不是截图。）</figcaption></figure>
+    <figure class="shot"><img src="https://chromeenterprise.google/pricing/" alt="（未内置截图：企业版定价页——核心版免费、进阶版 6 美元/用户/月、内置 Gemini 与「帮我写」均出自此页。）" loading="lazy"/><figcaption><span class="fig-num">图 02</span>（未内置截图：企业版定价页——核心版免费、进阶版 6 美元/用户/月、内置 Gemini 与「帮我写」均出自此页。）</figcaption></figure>
+    <figure class="shot"><img src="https://www.producthunt.com/products/google-chrome/reviews" alt="（未内置截图：PH 评论区，455 条；本文 Pros/Cons 计数与原话取自此处。）" loading="lazy"/><figcaption><span class="fig-num">图 03</span>（未内置截图：PH 评论区，455 条；本文 Pros/Cons 计数与原话取自此处。）</figcaption></figure>
+    <figure class="shot"><img src="https://www.g2.com/products/google-chrome/reviews" alt="（未内置截图：G2 榜单页，4.6 / 5，5 星 60%、4 星 40%。）" loading="lazy"/><figcaption><span class="fig-num">图 04</span>（未内置截图：G2 榜单页，4.6 / 5，5 星 60%、4 星 40%。）</figcaption></figure>
+    <figure class="shot"><img src="https://support.google.com/chrome/thread/434649284/chrome-just-updated-and-nuked-my-startup-page-and-the-tabs-i-had-open-how-do-i-recover-that" alt="（未内置截图：Google 帮助中心原帖「更新后启动页与标签被清空」。）" loading="lazy"/><figcaption><span class="fig-num">图 05</span>（未内置截图：Google 帮助中心原帖「更新后启动页与标签被清空」。）</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>日常通用上网的人</strong> — 不挑工具，只用默认。原话：「I use Chrome because it feels fast and simple for everyday browsing」（B）。默认浏览器位置一旦占住，就几乎不再被重新选择（C：官方 FAQ 首条就是「如何设为默认」）。</li>
+        <li><strong>开发者与扩展重度使用者</strong> — 留下是因为 DevTools 与 Web Store。原话：「As a maker of Chrome extensions, I appreciate how developer-friendly the ecosystem is — from DevTools to the Web Store」（B）。</li>
+        <li><strong>企业 IT 与受管设备</strong> — 要集中政策、扩展白名单、数据泄露防护与情境感知访问；这是全篇唯一明码标价的部分（C：进阶版每位用户每月 6 美元，含 DLP 与情境感知访问）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 换电脑或重装系统后的第一次开机；以及某个网页在别的浏览器里打不开的那一秒。</p>
+      <p><strong>使用频次：</strong> 每天 · 全天候（全品类里最高频）</p>
+      <p><strong>使用场景：</strong> 工作与生活的默认窗口；标签页常开十个以上，桌面与手机来回切（B：原话指 8GB 内存开十个以上标签就吃满）。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">打开网页、登进账号、把书签密码扩展随身带走；不需要先装一套环境。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">别卡、别丢数据、别在关键时候崩。原话的恐惧很具体：「RAM management is sometimes extremely aggressive and, regardless of which computer is being used, the app crashes」（B：G2）。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">用的是「最主流那个」，不需要解释，也不会被同事问「你怎么用这个」。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">别人发来一个链接</div>
+      <div class="why">触发器不是「我想浏览」，是「有人发了个 PDF/表格/文章」。它站在每个链接后面等着（C：官网把设为默认浏览器写进 FAQ 首条）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">开标签、自动登录、缺什么装扩展</div>
+      <div class="why">三个动作叠在一起：开标签页、靠自动填充登进去、需要什么就去 Web Store 装个扩展（C：密码管理、自动填充、扩展商店均为官网明列功能）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">页面直接能用</div>
+      <div class="why">加载快、登录不用输密码、下次还在。官方把它称作「跨设备无缝浏览」（C）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">账号把状态带走</div>
+      <div class="why">登录 Chrome 就能在新设备上接着用书签、密码与设置（C）；换机成本被压到「登一次账号」。</div>
+    </div>
+  </div>
+  <div class="loop-note">"这个循环不教用户任何事，只让用户越来越懒——而懒是最强的留存。AI 要加进来，面对的不是「学不学」，是「根本想不起来它还在那儿」。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>装机与默认位置：Windows / Mac / Android / iOS 下载页加「设为默认浏览器」引导（C）；企业侧靠管理控制台批量部署与政策下发（C）。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>新电脑登录账号，书签、密码、扩展一次性回来（C：跨设备同步的官方描述）。这是它最像魔法的一刻，而这一刻与 AI 无关。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>账号级数据：书签、密码、历史、设置（C）。</li>
+        <li>扩展生态：换浏览器等于把一套工具重装一遍（B：extension support 35、large extension library 7）。</li>
+        <li>默认位置：设为默认后所有链接自动进来，用户几乎不再做选择（C：官方 FAQ 首条）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>没有病毒式传播，也不需要：分发型产品。唯一带社交属性的动作是「把网页发给别人」（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">地址栏（输入网址或搜索）</span><div class="desc">一个输入框同时接住「我要去哪儿」和「我要什么」，并显示页面安全状态（C：官网把搜索与浏览、安全浏览写在一起）。</div></div>
+    <div class="surface"><span class="name">标签栏与标签分组</span><div class="desc">多任务现场，也是情绪最集中的地方：既被列为核心功能（C），也被抱怨「开十个标签就吃满内存」（B：8GB 原话）。</div></div>
+    <div class="surface"><span class="name">密码管理工具与自动填充</span><div class="desc">保存并自动填密码，安全检查顺带体检「密码是否泄露」（C）。这是用户真正离不开的一层。</div></div>
+    <div class="surface"><span class="name">扩展程序与 Chrome 应用商店</span><div class="desc">把浏览器改成工具箱；同时是权限风险的入口——官方明说「某些扩展可能需要额外的权限」（C）。</div></div>
+    <div class="surface"><span class="name">设置里的隐私与安全</span><div class="desc">增强型安全浏览、隐私保护指南、站点权限都在这里，且需要用户逐项判断（C）。选项越多，默认值越像决策。</div></div>
+    <div class="surface"><span class="name">企业控制台（管理员侧）</span><div class="desc">政策下发、扩展白名单、浏览器报告、数据泄露防护与情境感知访问（C：进阶版功能清单）。这是唯一出现在采购清单上的那一层。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">标签页（Tab）</span>
+    <span class="entity">书签（Bookmark）</span>
+    <span class="entity">已保存的密码（Password）</span>
+    <span class="entity">扩展程序（Extension）</span>
+    <span class="entity">Google 账号（同步的主体）</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>以「一个窗口」为容器，把网页、标签、扩展、账号四层叠在一起；导航不靠菜单树，靠地址栏一个输入框统摄输入。最关键的架构选择是「地址即搜索」：把「我要去哪」和「我要什么」合并成一个动作。后面所有 AI 的加法（帮我写、标签页整理、AI 模式）都挂在这套旧骨架上，所以它们看起来都像「多了一个按钮」，而不是「换了一种用法」。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>主路径三步：输入 → 打开 → 登录或保存。真正的弱点在设置层：安全与隐私选项越加越多，藏在三级菜单后面，用户不去点，等于默认值在替他决策（C：增强型安全浏览需要手动开启；B：隐身模式下登录状态仍同步的抱怨）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">把复杂性藏在默认值后面：用户不该为了「更安全、更快」去做配置，只该得到一个不用配置的浏览器。代价是——默认值替你做的那部分决定，事后很难被察觉。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">地址栏即搜索</span><div class="body">一个输入框同时接受网址与问题，用户不需要区分「这是网址还是搜索词」（C：官网把浏览与搜索、Google 智能镜头并列描述）。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">跨设备同步</span><div class="body">登录即带走书签、密码、设置（C）。这是它把「换设备」这件大事降级成「登一次账号」的那一刀。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">省内存模式与节能模式</span><div class="body">把资源问题做成开关交还用户（C）。这既是体贴，也是坦白：默认解决不了，只能给个开关。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">密码管理与安全检查</span><div class="body">密码管理加一键体检：密码是否泄露、扩展是否安全、版本是否最新（C）。把安全从「知识」降级成「点一下」。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">后台自动更新</span><div class="body">每四周推一版、后台自动安装，用户完全不参与（C）。它的安全网恰恰建立在这件用户看不见的事上——也意味着任何一次更新都可能带走用户的工作现场（B：更新后启动页与标签被清空的原帖）。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间（本篇未实测，不打分；官方也没有时间承诺）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负荷最低：一个输入框、一条标签栏，不需要学习（C）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点（全部来自用户原话，不是我评的）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任摩擦不在「能不能用」，在「默认值替你决定了什么」（B：隐身仍同步登录态；C：生成式 AI 的政策管控只出现在企业版功能清单里）</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点（全部来自用户原话）</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>「Good UI/UX, integrations of all types, optimized performance, and low pricing. The support is very responsive and helpful, and it also has nice AI features」（G2 原话）</li>
+        <li>「As a maker of Chrome extensions, I appreciate how developer-friendly the ecosystem is — from DevTools to the Web Store」（PH 原话）</li>
+        <li>「Tab Groups make it easy to keep multiple research pages organized」（G2 原话）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>「RAM management is sometimes extremely aggressive and, regardless of which computer is being used, the app crashes」（G2 原话）</li>
+        <li>「Chrome just updated and nuked my startup page and the tabs I had open」（Google 帮助中心原帖标题）</li>
+        <li>「A ram-hostile browser… it launches dozens of tasks in the system manager, even if you use a single tab!」（PH 一星原话）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>浏览器免费 + 企业订阅</h5><p>个人侧：官方原话「Chrome is available to download and deploy at no cost」，云管理注册也不收费（C：企业版定价页 FAQ）。企业侧：Chrome 企业核心版免费、Chrome 企业进阶版每位用户每月 6 美元（C）。个人侧的间接变现（搜索与广告）在 Chrome 官网上没有任何披露（C：无相关说明），本段只按[推断]处理，不当事实写。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>个人全功能免费，企业才分层</h5><p>个人版没有付费墙（C：官方 FAQ 明说下载与部署不收费）；企业侧分两档——核心版免费（含集中管理与基础报告），进阶版收费（实时安全浏览、数据泄露防护、情境感知访问、Evidence Locker 等，C）。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>钱从「默认搜索」和「企业采购」两头来</h5><p>个人侧：浏览器不收钱，默认搜索引擎指向 Google（C：免费原文 + 官网无定价页；[推断]：广告生态据此变现）。企业侧：在管理控制台里卖安全与合规，明码标价每位用户每月 6 美元（C）。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>用户不付钱，所以「贵」的感觉来自资源与隐私</h5><p>张力不在价格，在代价转移：它不收钱，收的是默认搜索位置、账号数据与设备内存（C/B）。企业侧才出现真正的「买少了不舒服」，但那是采购决策，不是日常体验（[推断]）。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">名单取自用户原话里真正点名的替代品（Brave、Firefox、Arc/Dia、Edge），不是我自己挑的。除 Chrome 外均未逐条核实，判断处已标[推断]。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Google Chrome</th>
+          <th>Microsoft Edge（用户原话点名：同为 Chromium）</th>
+          <th>Brave（用户原话点名迁移）</th>
+          <th>Firefox（用户原话「也会考虑」）</th>
+          <th>Arc / Dia（原话里迁出又迁回的对象）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>引擎与渲染性能</th><td class="own">最强之一：每四周一版、自动更新（C）；用户原话称它是最快的（B）</td><td>同内核，性能接近（B：原话「both are built on Chromium」）</td><td>同内核（[推断]：Chromium 系）</td><td>自有引擎（[推断]：非 Chromium）</td><td>同内核（[推断]）</td></tr>
+        <tr><th>内存与电池（资源效率）</th><td class="own">弱到中：内存是全篇最大抱怨（B：memory usage 24、resource-intensive 12）</td><td>中上（第三方评测普遍称更省内存，[推断]，未核实）</td><td>中（原话「i preferred brave browser」，B）</td><td>中（[推断]）</td><td>弱（原话：性能与续航问题让他换回 Chrome，B）</td></tr>
+        <tr><th>隐私默认值</th><td class="own">中：增强型安全浏览需手动开启，隐身模式登录态仍同步（C+B）</td><td>中（绑定微软账号体系，[推断]）</td><td>强（默认拦广告与追踪，[推断]）</td><td>中上（默认拦追踪，[推断]）</td><td>中（[推断]）</td></tr>
+        <tr><th>扩展生态与开发者工具</th><td class="own">最强：DevTools 与 Web Store（B/C）</td><td>弱（扩展商店规模远小，[推断]）</td><td>弱（可装 Chrome 商店扩展，[推断]）</td><td>中（[推断]）</td><td>弱（原话：扩展受限，B）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 三处：①扩展生态与 DevTools（B）；②账号级跨设备同步（C）；③默认位置带来的零决策（C）。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 三处：①内存与续航（B：G2 与 PH 原话）；②隐私默认值（B：隐身仍同步登录态）；③企业合规能力在别家是主打、在 Chrome 是 6 美元的加购（[推断]）。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>官网下载页：Windows 11/10 64-bit、Mac、Android、iOS（C）</li>
+        <li>「设为默认浏览器」的官方引导（C：官方 FAQ 首条）</li>
+        <li>企业批量部署与管理控制台（C：集中管理与政策下发）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>默认位置自我强化</strong> — 「设为默认浏览器」是官方 FAQ 的第一条（C）。用户每点一次链接，就把这个位置再确认一次——这不是增长循环，是位置加固：越用越没有理由换。</li>
+        <li><strong>账号跨设备带量</strong> — 手机端用 Chrome，桌面端就更容易也用 Chrome：一次登录把书签、密码、设置带过去（C）。真实的增量窗口在换机那一刻（[推断]）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>从「打开网页」到「直接给答案」：地址栏已经接入 AI 模式与 Google 智能镜头（C），下一步是把搜索与浏览合成同一个结果面。</li><li>从「浏览器」到「工作窗口」：Gmail、文档、表格、幻灯片、翻译、云端硬盘能离线打开（C），办公已经在浏览器里跑。</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>企业合规做深：数据泄露防护、情境感知访问、Evidence Locker 已商品化（C），可继续扩到「影子 AI」管控（C：官方功能表已提到影子 AI 活动）。</li><li>垂直人群：开发者（DevTools 是留下来的核心理由，B）、受管设备（C）、教育场景（[推断]）。</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>已经是平台：扩展市场 + 账号体系 + 企业控制台三层（C）。</li><li>标准制定者：竞品直接建在 Chromium 上（B：原话「both are built on Chromium」）——它定标准，别家跟。</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **嵌入**。拔电测试：拿走 AI，产品照常卖 → AI 嵌入。（依据：传统工具，AI 属后加能力）</p>
+  <p class="section-intro"><strong>证据等级 B</strong> · 六维全部有 B 或 C：①③⑤⑥ 有官方机制加用户原话；②靠官网功能清单（C）与内存抱怨（B）；④靠安全浏览、安全检查与帮助中心文档（C）加社区帖（B）。不给 A：无一手实测，PH 产品页撞上人机验证被拦，样本集中在 PH 与 G2 两个渠道，G2 只取到 60/40 两档星级分布。不给更低：推论占比小，多数维度有官方页面或用户原话直接支撑。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>原来：打开一个网页要三件事——知道地址、记得密码、装好能看它的软件。它替掉的是最枯燥的两件：输地址（地址即搜索，C）和输密码（自动填充，C）。用户原话印证「feels fast and simple for everyday browsing」（B）。它没替掉的是「这个网页值不值得读」——恰好是 AI 现在被要求接手的那部分（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>啃掉的：加载与渲染（自研内核，C：官网称更快）、密码记忆（密码管理 + 自动填充，C）、跨设备搬运（同步，C）、安全拦截（安全浏览，C）、更新（每四周后台完成，C）、内存回收（省内存模式，C）。甩回给人的：扩展权限判断（官方明说某些扩展需要额外权限，C）、隐私选项（增强型安全浏览要手动开，C）、账号（同步必须登录，C）、崩溃后的现场恢复（B：更新清空标签）。一句话：它把操作接走了，把判断留给了你。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>分三档。直接可用：看网页、登录、跨设备接着用（C）。改一两处：扩展要自己配、标签要自己分组、隐私要去设置里逐项翻（C/B）。基本重做：AI 产物（帮我写、总结）无法核对到原文段落，只能人工复核（[推断]，官网未给引用机制）。它给的是「能打开的网页」，不是「能引用的结论」。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>三层兜底，都不兜内容：①规则层——安全浏览在发现恶意软件或钓鱼时警告，增强型版本更强（C）；②检查层——安全检查一键体检密码泄露、扩展风险与版本（C）；③恢复层——Google 帮助中心的「使用标签页和快捷键」页给出 Ctrl+Shift+T 与标签页分组（C），社区里也有人给出「最近关闭」列表这条路径（B）。AI 层没有第四层：生成的文字不标出处（[推断]）。结论：网页层有硬兜底，AI 层基本裸奔。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>三种错三种价。关错标签：错得起，一键回来（B）。更新带走现场：要返工，用户愤怒到了帖子标题一级（B）。密码与账号层：错不起——泄露之后只能改密码，而同步会让问题扩散到所有已登录设备（C：同步机制；[推断]：扩散速度）。装错扩展：权限一旦授予，撤不回的是「它已经看过什么」（C：官方提示某些扩展需额外权限）。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉，而且有直接原话：「i preferred brave browser then this shit」（B）、「I would also consider Firefox and Brave but Chrome is convenient because I already use Google services」（B）、从 Arc 迁出后又迁回 Chrome（B）。同批活：Edge 与 Arc（同内核，B）、Brave（默认拦追踪，[推断]）、Firefox（自有引擎，[推断]）。迁移成本不在学习，在书签、密码、扩展三件套（C）。所以：能换，但要搬一整个家。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">官方不公开产品指标，以下是北极星的选择与理由（[推断]），判断与事实分开标注。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>默认浏览器为 Chrome 的日活用户数（[推断]）</h5>
+      <p>它不靠收费，靠「每个链接都落到自己这里」。DAU 里真正值钱的是「默认」那部分——因为默认不产生切换成本，只产生搜索与广告入口（[推断]）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>账号登录率（开启同步的比例）</h5>
+      <p>同步开着，换设备才搬得走；这是留存的前置条件（C：同步是官方核心能力）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>每用户扩展安装数</h5>
+      <p>扩展是转换成本的主要来源（B：extension support 35、large extension library 7）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>设为默认的比例</h5>
+      <p>默认位置既是分发的结果指标，也是后续所有商业价值的入口（C：官方 FAQ 首条）。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>崩溃率与内存类投诉占比</h5>
+      <p>用户已经在拿崩溃与内存投诉（B）。这两项一涨，默认位置就会被手动改掉——而改默认是它最怕的那个动作。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>页面内容实际被理解了多少</h5>
+      <p>它只看得到打开、停留与崩溃，看不到「这段内容有没有被读懂」。AI 加进来（帮我写、总结）若没有这一层，被优化的只会是打开率，不是理解率（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">内存与崩溃</span><span class="sev">高</span></div>
+      <div class="body">「RAM management is sometimes extremely aggressive… the app crashes」（B）。浏览器是常驻进程，内存问题不是性能问题，是「要不要关机」的问题——它把成本摊到每一分钟。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">更新会带走工作现场</span><span class="sev">高 · High</span></div>
+      <div class="body">「Chrome just updated and nuked my startup page and the tabs I had open」（B）。自动更新是它的安全网，也是唯一一个能一次性抹掉用户现场的机制（C：每四周后台更新）。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">隐私默认值与设置深度</span><span class="sev">中</span></div>
+      <div class="body">隐身模式下登录状态仍同步（B）；增强型安全浏览要手动开（C）。默认值偏向「能用」，不偏向「更安全」，而改默认值的入口藏在三级菜单里。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">AI 挂在旧骨架上，像多了一个按钮</span><span class="sev">中 · Medium</span></div>
+      <div class="body">生成式 AI 的政策管控只出现在企业版功能清单（C），个人侧没有同等级的官方说明（C：官网未列）。用户真正要判断的是「这些 AI 功能吃不吃我的数据」，而 Chrome 官网上这一页没有答案（[推断]）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">只列会改变结论的风险；概率与严重度是我的判断。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>内存与稳定性被竞品做成主打</strong></td><td>产品</td><td class="sev-high">高</td><td>高</td><td>内存可视化 + 默认自动休眠 + 公开崩溃率；用户原话已经足够多（B），不缺需求信号，缺的是优先级。</td></tr>
+      <tr><td><strong>隐私默认值被监管或舆论反推</strong></td><td>法律 / 监管</td><td class="sev-high">高</td><td>中</td><td>收紧隐私默认值；公开 AI 数据口径页（企业侧的生成式 AI 政策管控可直接复用到个人说明，C）。</td></tr>
+      <tr><td><strong>AI 功能被当成「又一个捆绑」</strong></td><td>商业</td><td class="sev-mid">中</td><td>中</td><td>AI 功能可关、可解释、可回退；企业侧已有政策开关（C），个人侧照抄一份即可。</td></tr>
+      <tr><td><strong>默认位置被系统层夺走（预装与默认协议变化）</strong></td><td>商业</td><td class="sev-high">高</td><td>中</td><td>把价值锚在账号与数据上，而不是只锚在默认位置：同步、密码、扩展都是账号级的（C），系统层拿不走。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>把「默认值」从能用改成更安全</h5>
+      <div class="desc">增强型安全浏览需要手动开启（C），隐身模式下登录状态仍会同步（B）。改一次默认值（默认开增强保护、隐身默认不继承登录态），投诉最集中的隐私维度会直接改善——不需要新模型，只需要一次产品决策。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>把内存做成可感知的账本</h5>
+      <div class="desc">内存是最大类抱怨（B：memory usage 24、resource-intensive 12），而官方只给了一个「省内存模式」开关（C）。把「哪个标签吃了多少内存、关掉能省多少」做成可视账本，能把「随时会崩」的体感变成「可管理」。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>给个人侧一页 AI 数据口径</h5>
+      <div class="desc">企业版已经有「生成式 AI 政策」管控（C），个人侧没有对应说明（C：官网未列）。一页写清「哪些 AI 功能、吃什么数据、能不能关」，是成本最低的信任修复。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>最高杠杆的一步：把 AI 装进默认值里，而不是装进按钮里</h5>
+      <div class="desc">不追「多一个 AI 面板」，追三件不需要新模型的事：①隐私默认值收紧（B 抱怨最集中）；②内存可视化与默认自动休眠（B）；③AI 输出能溯源到具体网页段落（[推断]）。三件都在增加「留着不动」的理由，而不是增加用户要学会的功能。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>让浏览器成为「读完之后」的那个地方</h5>
+      <div class="desc">现在浏览器管到「页面打开」为止。如果能管到「读懂了什么、下一步做什么」——对当前页面直接产出对比、摘要与动作，并且每句可回溯原文——浏览器就从通道变成工作台。这正是 AI 浏览器想抢的位置，而 Chrome 是唯一已经站在默认位置上的玩家（C）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>分发与锁定：默认位置 + 账号级同步 + 扩展生态（C/B）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>资源与稳定性：内存与崩溃是所有抱怨里唯一会让人真去改默认的那一类（B）。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>对「每天开几十个页面的人」，值到不可替代：免费、快、扩展齐、换机无痛（C/B）。对「在意内存与隐私的人」，不值到会去改默认：内存与默认值这两笔老账一直没还（B）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单取自用户原话里真正点名的替代品（Brave、Firefox、Arc/Dia、Edge），加上系统层默认位置的主要竞争者（Safari）。除 Chrome 外，各家的评分细节未逐条核实，已在表中标注。</p><table class="risk-table"><thead><tr><th>产品</th><th>一句话定位</th><th>AI 的角色</th><th>对本篇的意义</th></tr></thead><tbody><tr><td>Google Chrome</td><td>所有人脚下的地板（默认位置 + 账号 + 扩展）</td><td>后装件：搜索与翻译里集成，企业版才成商品（C）</td><td>本篇主体</td></tr><tr><td>Microsoft Edge</td><td>Windows 里不想再装一个的选择</td><td>Copilot 深度绑定，AI 是卖点（[推断]）</td><td>抢「系统预装位」，同内核所以性能打平（B）</td></tr><tr><td>Brave</td><td>默认拦广告与追踪</td><td>AI 助手为辅（[推断]）</td><td>抢「在意隐私的人」，本文有直接迁移原话（B）</td></tr><tr><td>Firefox</td><td>非 Chromium 阵营的最后一面旗</td><td>AI 侧边栏与摘要（[推断]）</td><td>抢「不想被一家公司托管浏览」的人（B：原话会考虑）</td></tr><tr><td>Arc / Dia</td><td>把浏览器交互重新设计一遍</td><td>AI 原生（[推断]）</td><td>抢「愿意重新学一遍交互」的人；原话里有迁出又迁回（B）</td></tr><tr><td>Safari</td><td>苹果设备上的默认位</td><td>设备端 AI 逐步接入（[推断]）</td><td>抢「同一个默认逻辑在苹果生态里」（[推断]）</td></tr></tbody></table><p>判断：真正抢走 Chrome 用户的不是功能更强的浏览器，而是「终于忍不了内存或隐私」的那一次点击（[推断]，依据是全部抱怨里只有这两类会触发改默认）。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>技术底座只写到能核的粒度，猜的一律标[推断]。</p><table class="risk-table"><thead><tr><th>产品</th><th>技术底座</th><th>依据等级</th><th>对本篇的意义</th></tr></thead><tbody><tr><td>Chrome</td><td>Chromium / Blink，自研并对外开源</td><td>B（用户原话：Edge 与 Chrome「both are built on Chromium」）</td><td>它定标准，别家跟</td></tr><tr><td>Edge</td><td>Chromium</td><td>B（同上原话）</td><td>同内核＝性能拉平，只能在预装与 Copilot 上打</td></tr><tr><td>Brave</td><td>Chromium，自带拦截层</td><td>[推断]</td><td>用同一底座打「隐私默认值」这一个人事</td></tr><tr><td>Arc / Dia</td><td>Chromium</td><td>[推断]</td><td>交互创新，但资源问题照抄了底座的老账（B）</td></tr><tr><td>Firefox</td><td>Gecko，自有引擎</td><td>[推断]</td><td>唯一能换内核的选项，也是唯一没被 Chromium 标准绑住的</td></tr><tr><td>Safari</td><td>WebKit</td><td>[推断]</td><td>iOS/macOS 的默认位靠系统层，不靠功能</td></tr></tbody></table><p>判断：底座已经彻底商品化——同一套 Chromium 喂出 Chrome、Edge、Brave、Arc 四家。护城河不在内核，在内核之上那三样：扩展生态、账号数据、默认位置（C/B）。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移的机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>以下全部是我的判断，不冒充证据。</p><table class="risk-table"><thead><tr><th>机会</th><th>具体做法</th><th>为什么可迁移</th></tr></thead><tbody><tr><td>把「默认值」当产品来设计</td><td>最该做的决策做成默认，而不是做成设置项</td><td>Chrome 恰好反过来：增强型安全浏览要手动开（C）。谁把默认做对，谁就赢在用户没去看的那一屏</td></tr><tr><td>把不可见的成本做成账本</td><td>内存、流量、电量各自可视化，并给出「关掉能省多少」</td><td>Chrome 只给了一个省内存开关（C），而内存是最大一类抱怨（B）。可见即可管理</td></tr><tr><td>给 AI 加「出处义务」</td><td>每段生成都要能跳回原文段落，否则不输出</td><td>Chrome 的 AI 产物不标出处（[推断]）。在浏览器这种「读别人的东西」的场景里，出处就是信任本身</td></tr></tbody></table>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>流量入口（C）：官网下载页覆盖 Windows 11/10 64-bit、Mac、Android、iOS；「设为默认浏览器」是官方 FAQ 的第一条；企业侧靠批量部署与管理控制台进场。</p><p>变现（C）：个人下载与部署免费，云管理注册也不收费；企业分两档——核心版免费，进阶版每位用户每月 6 美元，卖的是实时安全浏览、数据泄露防护、情境感知访问、Evidence Locker 与生成式 AI 政策这些「组织才需要」的东西。</p><p>间接变现（[推断]）：个人侧的收入不在浏览器里，在默认搜索与广告生态；Chrome 官网对此没有任何披露，所以这条只能当推断。</p><p>可迁移结论：消费级免费拿分发、默认位置拿流量、组织级加购拿收入——这是三层结构，不是一层。想抄 Chrome，抄的应该是这三层的分工，而不是它的界面。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://www.google.com/chrome/" target="_blank" rel="noopener">Google Chrome 官方面向个人的产品页（C：更快更简单、每四周一版并自动更新、跨设备同步、自动填充与密码管理、安全浏览、安全检查、节能与省内存模式、标签页分组、Google Pay、Workspace 离线、扩展权限提示）</a></li>
+    <li><a href="https://chromeenterprise.google/pricing/" target="_blank" rel="noopener">Google Chrome 企业版定价页（C：核心版免费、进阶版每位用户每月 6 美元；FAQ 原话「Chrome is available to download and deploy at no cost」）</a></li>
+    <li><a href="https://chromeenterprise.google/" target="_blank" rel="noopener">Chrome 企业版官网首页（C：Gemini 进入侧边栏、AI 驱动的企业搜索、集中式浏览器管理与策略控制「all at no additional cost」）</a></li>
+    <li><a href="https://www.producthunt.com/products/google-chrome/reviews" target="_blank" rel="noopener">Product Hunt · Google Chrome 评论区（B：455 条评论，Pros 计数 speed 44 / extension support 35 / reliable 33 / cross-platform sync 17 / developer tools 16，Cons 计数 memory usage 24 / resource-intensive 12 / privacy concerns 8 / battery drain 3，含本文所引全部原话）</a></li>
+    <li><a href="https://www.producthunt.com/products/google-chrome" target="_blank" rel="noopener">Product Hunt · Google Chrome 产品页（本次采集撞上人机验证被拦截，未引用其内容，仅记来源位与 tagline）</a></li>
+    <li><a href="https://www.g2.com/products/google-chrome/reviews" target="_blank" rel="noopener">G2 · Google Chrome 榜单页（B：总分 4.6 / 5，5 星 60%、4 星 40%；含「RAM management… the app crashes」「Tab Groups…」等原话）</a></li>
+    <li><a href="https://support.google.com/a/users/answer/13293027" target="_blank" rel="noopener">Google 帮助中心 · 在 Chrome 浏览器中使用标签页和快捷键的提示（C：标签页分组、重新打开已关闭的标签页 Ctrl+Shift+T）</a></li>
+    <li><a href="https://support.google.com/chrome/thread/434649284/chrome-just-updated-and-nuked-my-startup-page-and-the-tabs-i-had-open-how-do-i-recover-that" target="_blank" rel="noopener">Google 帮助中心社区原帖 · Chrome just updated and nuked my startup page and the tabs I had open（B：更新后启动页与标签被清空）</a></li>
+    <li><a href="https://support.google.com/chrome/thread/440845206/restoring-a-closed-tab-in-chrome-pc" target="_blank" rel="noopener">Google 帮助中心社区原帖 · Restoring a closed tab in chrome PC（B：找回关闭标签的实际路径）</a></li>
+    <li><a href="https://support.google.com/chrome/" target="_blank" rel="noopener">Google 帮助中心 · Chrome 帮助首页（用于检索恢复关闭标签、标签分组、默认浏览器等官方说明）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
