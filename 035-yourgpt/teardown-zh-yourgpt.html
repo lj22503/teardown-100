@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · YourGPT — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-yourgpt.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-yourgpt.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-27</span>
+  <span class="dot"></span>
+  <span>产品：YourGPT（无代码 AI Agent 平台）</span>
+</div>
+
+<h1>YourGPT<span class="tag">让不写代码的人用自家资料训一个客服 agent，挂到网站、WhatsApp、Instagram、Slack 与电话上——按档订阅，AI 用量折成 credits 计。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">无代码 AI Agent 平台（客服 / 销售 / 运营）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官网自述「Trusted by 10,000+ teams」（C）；PH 4.9 分 / 30 条评论、1.2K followers、8 次发布（C）；G2 4.7 分 / 29 条评论，5 星 75%、4 星 24%（C）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">按档订阅（Essential $59 / Professional $129 / Advanced $499 月付，年付约 $39 / $79 / $349）+ AI credits 分档 10M / 30M / 100M（C：定价页）</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成长期偏成熟：2023 年起连续 8 次 Product Hunt 发布，产品线从 chatbot 扩到 AI Studio、AI Copilot、AI Helpdesk、Phone AI Agent（C：官网产品结构与 PH launches）；四档订阅 + 企业版（C：定价页）</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 对标竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已核实（C）：四档定价与 credits 10M / 30M / 100M、chatbot 2 / 5 / 10、知识源类型、100+ 语言、SOC 2 Type II / GDPR / ISO 27001、模型可换、7 天试用、8 次 PH 发布。来自用户原话（B）：知识训不动与幻觉、setup 要时间、低价档功能少、缺 MFA、约 90% 查询自动解决、5 分钟建 bot。推断（D）：真实幻觉率、credits 月均花费、竞品当期定价与计费方式。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>它把「做一个客服 bot」从工程活变成配置活；争议全在知识训不训得进去、答案敢不敢放手。</h2>
+    <div class="sub">门槛被它从写代码挪到了接渠道与灌知识：一段 widget 代码贴上去就能上线，WhatsApp / Instagram / Telegram / Slack / 电话共用同一套知识（C）。但用户原话最集中的两类问题不是界面，而是「信息量大就训不进去、答案会编」（B）与「要它答得准，得先把全部知识喂进去，setup 是要花时间的」（B）。六维看下来：它省掉的是接入与工程，没省掉知识治理，兜底靠流程约束加人工复核——所以它是一个能撑门面的客服，不是一个能自己担责的客服。</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">4.7 / 5（G2 29 条评论：5 星 75%、4 星 24%、无 1–3 星，按 Lowest Rated 抓取；PH 4.9 / 30 条评论作为用户原话补充） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>省的是接入，不是知识治理</strong> — 渠道、widget、模型切换都是一次配置（C）；知识质量仍要人管，训不动就会被用户直接点名（B：试了近 10 个 chatbot，这个训练最差）。</li>
+    <li><strong>门槛在知识，不在模型</strong> — 模型可以从 OpenAI 换到 Anthropic、Google、xAI、DeepSeek（C），但换模型换不来准确率；差评指向的正是训练与检索这一层（B）。</li>
+    <li><strong>换得掉，但知识要重建</strong> — 官网 Compare 页自己列了 Intercom、Chatbase、Botpress、Zendesk、Voiceflow、Tidio 当对手（C）；换的成本是重灌知识、重搭流程、重接渠道（[推断]）。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+价值到达时间: 未测（官网称 live in minutes，用户原话 5 分钟内建好 bot，本篇无一手计时） | 核心循环频次: 每天多次（随客户咨询量） | 护城河(我的判断): 4/10
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">YourGPT 是一个无代码 AI Agent 平台：把网站、PDF、Notion、Google Drive、YouTube 等接成知识源，用 AI Studio 编流程、挂工具，再把同一个 agent 发到网站 widget、WhatsApp、Instagram、Telegram、Slack、邮件与电话上（C：官网与站内帮助文章）。</div>
+      <h4>核心用户承诺</h4>
+      <p>不写代码，用你自己的资料训一个客服 agent，今天就能挂到客户待着的每个渠道上。</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>它站在「无代码客服 agent 的中间层」：比 Chatbase 这类轻工具重（有 Studio 与工具调用），比 Botpress / Voiceflow 这类编排平台轻（不用开发）。这个位置的好处是买得起、上得快；坏处是两头都有人往下压价，而它自己的差评恰好指向最不该弱的一环——知识训练（B）。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>买家愿意为「省人力」付订阅，但会在第一次幻觉后重新评估；若幻觉率不降，$39 起的档位会被更便宜的工具替换（[推断]）。</li>
+        <li>上游客服平台把 agent 变成自带功能，是它两年内最大的定价压力（[推断]）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="本篇未实测，未取得可热链的界面截图（官网配图为宣传素材，不作界面证据）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>本篇未实测，未取得可热链的界面截图（官网配图为宣传素材，不作界面证据）</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>中小企业的客服与支持团队</strong> — 人少、重复问题多，想要 24 小时覆盖（B：PH 原话 24/7 availability、freed up my hands；C：官网 Customer Service 用例）</li>
+        <li><strong>SaaS 与电商的售前增长</strong> — 要 lead 收集、产品推荐、查订单，并把对话推进 CRM（C：官网 Sales / E-commerce 用例与 lead generation 功能）</li>
+        <li><strong>代理与外包服务商</strong> — 用一份知识给多个客户交 bot，按档可以开 2 / 5 / 10 个 chatbot（C：定价页 chatbot 数量矩阵；B：PH 评论多来自小团队）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 客服排队变长，或者老板发现自己又在回同一个问题。</p>
+      <p><strong>使用频次：</strong> 跟着客户咨询走，通常每天多次（[推断]：官网只披露 10,000+ teams 与 credits 计费，未披露对话量基准）</p>
+      <p><strong>使用场景：</strong> 网站 widget、WhatsApp / Instagram / Telegram / Slack、邮件、电话（C：官网 integrations）；管理侧在 dashboard 与 AI Studio（C）</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">客户反复问的那些问题不再落到人身上，答案还得跟官网和文档一致。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">半夜和周末也不担心没人回，不必一直刷消息。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">在同事和客户面前像个「已经把 AI 用起来了」的团队。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">客户在某个渠道发来的一句提问</div>
+      <div class="why">widget 或渠道消息进来，agent 先检索知识再作答（C：官网知识源区块与 Ask Agent）</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">用户只管灌知识、看会话</div>
+      <div class="why">日常动作是导资料、点 ReIndex、翻会话与没答上的问题（C：定价页 FAQ 写明重训需在 dashboard 手动点 ReIndex）</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">一条不用人接的对话</div>
+      <div class="why">用户可感的回报是「这条今天没来找我」（B：G2 原话约 90% 的客户问题已被解决，团队很少介入）</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">回来看报表、补知识</div>
+      <div class="why">没答上的问题回到知识库，形成「补一段 → 再上线」的循环（C：AI Studio 流程与执行日志可调试；[推断]：回流动作目前靠人）</div>
+    </div>
+  </div>
+  <div class="loop-note">"它教用户「先有知识，再有 bot」；反过来做的，最后都会在评论区被点名"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>每装一个 widget 就是一次对外曝光：访客看得到「Powered by YourGPT」，要 Advanced 档起才能去掉（C：定价页功能矩阵）。这既是获客，也是品牌感的代价。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>贴完 widget、问一句自家业务问题，它答对了（C：官网称 live in minutes；B：G2 原话 5 分钟内建好一个 chatbot）。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>知识越灌越厚，换掉等于重灌（C：网站 / 文档 / Notion / Google Drive / YouTube 多源接入）</li>
+        <li>渠道绑定：WhatsApp / Instagram / Telegram 的接入配置是资产（C：官网 integrations）</li>
+        <li>会话与未命中问题沉淀在报表里（C：Advanced 档 Advance Analytics；[推断]：用户靠它反哺知识）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>弱：bot 自己不带来传播，靠 8 次 PH 发布与对比页吃搜索流量（C）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Agent 与知识库（核心）</span><div class="desc">灌资料、看 chunk、测问答，一切价值的落点</div></div>
+    <div class="surface"><span class="name">AI Studio 流程编排</span><div class="desc">Scenarios / Blocks / Steps 的可视化流程，加条件与工具调用（C：站内帮助文章 Flow 说明）</div></div>
+    <div class="surface"><span class="name">渠道与集成</span><div class="desc">widget 代码、WhatsApp / Instagram / Telegram / Slack / 电话（C）</div></div>
+    <div class="surface"><span class="name">Agent 人设与工具</span><div class="desc">Persona、Restrictions、Guardrails，加 Stripe / Google Calendar / Zendesk / Salesforce / Slack 等工具（C：官网 Agent Tools 与 Persona 区块）</div></div>
+    <div class="surface"><span class="name">AI Helpdesk 与 Copilot</span><div class="desc">把同一套知识做成自助帮助中心与站内 copilot（C：官网产品结构）</div></div>
+    <div class="surface"><span class="name">计费与 credits 面板</span><div class="desc">AI credits 消耗、50% / 70% / 100% 三段提醒与加量包（C：定价页 FAQ）</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">Agent / Chatbot——按档 2 / 5 / 10 个（C：定价页）</span>
+    <span class="entity">Knowledge Source——网站、文档、Notion、Google Drive、YouTube、FAQ（C）</span>
+    <span class="entity">Chunk——检索的最小切片，官网演示区直接显示 12,847 chunks（C）</span>
+    <span class="entity">AI Credits——用量单位，按模型倍率折算（C：定价页 FAQ，GPT-4o-mini 0.5x 到 GPT-4 20x）</span>
+    <span class="entity">Channel——WhatsApp、Instagram、Telegram、Slack、邮件、电话（C）</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>结构是「一个 agent 为中心，一边灌知识、一边发渠道」：知识源与 chunk 数在首屏就被可视化，说明它把「训得好不好」当成第一信息（C：官网演示区块）。用户主路径是「接知识 → 试问答 → 贴 widget → 回来看没答上的」（[推断]，依据其 onboarding 文案与站内文章目录）。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>导航按「建（Agent / Studio）— 用（Helpdesk / Copilot / 渠道）— 管（credits、成员、分析）」三段切，企业能力挂在最高档（C：定价页功能矩阵）。风险是能力摊得太开：同一份知识要在 chatbot、helpdesk、copilot、phone 四个产品里各配一遍，多数用户只用一个（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">它的手艺集中在一句话上：把知识当成产品的一等公民，而不是 prompt 的附件。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">把知识源做成一次点击</span><div class="body">网站、PDF、Notion、Google Drive、YouTube 都是贴链接或拖文件（C）。可抄：onboarding 的第一格不是设置，是「先让它知道你」。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">把知识切成看得见的 chunk</span><div class="body">首屏直接显示 sources 与 chunks 数（C）。可抄：让不可见的检索过程变成可见的数字，用户才敢信。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">同一份知识，多个出口</span><div class="body">chatbot、helpdesk、copilot、phone 共用一套知识（C）。可抄：先做知识，再做出口；出口越多，知识的边际成本越低。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">用对比页吃搜索长尾</span><div class="body">官网页脚常挂 vs Intercom / Chatbase / Botpress / Zendesk / Voiceflow / Tidio（C）。可抄：替代型搜索是 B 端最便宜的需求流量。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">把合规写成清单</span><div class="body">SOC 2 Type II、GDPR、ISO 27001、数据隔离、不训练用户数据、SSO（C）。可抄：B 端采购先看这张清单，再看好不好用。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">上手成本</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任度</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>chunk 数摆在前台，知识有没有进去一眼就知道（C：官网演示区 12,847 chunks）</li>
+        <li>同一个 agent 能挂到 WhatsApp / Instagram / Telegram / Slack / 电话（C）</li>
+        <li>credits 按模型倍率折算，换便宜模型能省下一大截（C：GPT-4o-mini 0.5x 对 GPT-4 20x）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>信息量大就训不进去，答案会编（B）</li>
+        <li>要答得准得先把知识全灌进去，setup 要时间（B）</li>
+        <li>低价档功能太少，studio 与 Twilio 该下放（B）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>按档订阅 + AI credits 用量</h5><p>Essential $59 / Professional $129 / Advanced $499 月付，年付约 $39 / $79 / $349（C：定价页）；AI credits 10M / 30M / 100M，超额可买加量包（C）；Enterprise 年约、SSO、自定义 SLA（C）。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>试用 → 按档</h5><p>免费只到试用；AI Studio、Functions、API / Webhook、自定义域名、去掉 Powered by 这些能力随档位逐级放开（C：定价页功能矩阵）。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>入口是 7 天免费试用，没有永久免费档</h5><p>官网 FAQ 写的是 7 天免费试用（C）；G2 用户记得「first few days are free」（B）。要长期用就得进 Essential $39/月起（C）。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>大体对齐，卡在 credits 的可预期性</h5><p>产品逻辑是「对话越多、价值越大、credits 越多」，一致（C）。张力在两处：一是 credits 按模型倍率折算，用户很难预估一个月要花多少（C：定价页 0.5x–20x 倍率表）；二是低价档用户抱怨要用的功能被锁在上面（B）。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">只放拿得到公开证据的对手：官网 Compare 页自己点名的 Intercom、Chatbase、Botpress、Zendesk、Voiceflow、Tidio（C），以及 PH 相似产品列表里的 Fin 与 Moveo.AI（C）。其余能力对比未取得当期公开文档的，一律标 [推断]。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>YourGPT</th>
+          <th>Intercom Fin</th>
+          <th>Chatbase</th>
+          <th>Botpress</th>
+          <th>Voiceflow</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>知识训练与检索质量</th><td class="own">多源知识接入（网站 / PDF / DOCX / TXT / PPTX / MD / Notion / Google Drive / Dropbox / Confluence / YouTube / FAQ / 历史对话）+ chunk 可视化（C）</td><td>从真实客服会话里长出来的 agent，语料天然更长尾（[推断]，未取得其当期文档）</td><td>「喂文档出 bot」的最直接同类，官网自己列为对比（C）</td><td>偏开发者的编排平台，流程自由度更高（[推断]）</td><td>设计与协作型流程工具，团队协作体验突出（[推断]）</td></tr>
+        <tr><th>渠道覆盖与接入成本</th><td class="own">网站 widget、WhatsApp、Instagram、Telegram、Slack、邮件、电话全覆盖（C）</td><td>原生在 Intercom 里，渠道与工单一体（C：官网把自己与 Intercom 列为对比）</td><td>以网站 widget 为主，多渠道弱（[推断]）</td><td>渠道多但要自己配（C：官网对比页列为对手）</td><td>发布到多渠道（[推断]）</td></tr>
+        <tr><th>流程编排与工具调用</th><td class="own">AI Studio 流程 + 工具调用（Stripe、Google Calendar、Zendesk、Salesforce、Slack）+ API / Webhook（C）</td><td>流程编排弱于 Studio 型产品（[推断]）</td><td>编排能力弱（[推断]）</td><td>流程与状态机是它的强项（[推断]）</td><td>流程原型与设计能力强（[推断]）</td></tr>
+        <tr><th>价格与团队治理</th><td class="own">SOC 2 Type II、GDPR、ISO 27001、数据隔离、SSO、声明不训练用户数据；席位 3 / 5 / 20（C）</td><td>更贴客服预算的计价口径（[推断]）</td><td>价格更低（[推断]）</td><td>免费额度与自托管选项（[推断]）</td><td>按席位订阅（[推断]）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 赢在「一次知识、多个出口」：同一份知识同时挂网站、社交渠道、邮件、电话，还带 Studio 流程与工具调用（C）。轻量对手渠道少，重编排的对手要开发（[推断]）。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 输在两处软肋：一是知识训练与幻觉，用户原话是「信息量大训不进去、答案会编」（B）；二是低价档功能太少，用户明确说 studio 与 Twilio 该下放到 starter（B）。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>Product Hunt 8 次发布与工具站自然流量（C：PH 产品页与 30 条评论）</li>
+        <li>对比页与「X alternative」搜索（C：官网页脚 vs Intercom / Chatbase / Botpress / Zendesk / Voiceflow / Tidio）</li>
+        <li>渠道市场：WhatsApp、Slack、Zendesk、电商类应用的集成目录（C：官网 integrations）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>反复上 PH → 工具站流量</strong> — 2023 年至今 8 次发布，累计 1.2K followers，其中 Chatbot Studio 一次拿到 104 upvotes（C：PH 产品页）</li>
+        <li><strong>对比页 → 替代型搜索长尾</strong> — 官网页脚常年挂着 vs Intercom / Chatbase / Botpress / Zendesk / Voiceflow / Tidio 的对比入口（C），吃的是「X alternative」这类需求词</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>从客服扩到销售与运营（C：官网三类用例）</li><li>从 chat 扩到电话（Phone AI Agent）与站内 copilot（C）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>电商、医疗、银行、酒店、SaaS、教育、HR 等行业页（C：官网 usecases）</li><li>企业版：SSO、自定义 SLA、自定义数据保留与专属支持（C：定价页 Enterprise）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>API / Webhook 与扩展市场（如 Pabbly，C：官网 Extensions）</li><li>对外提供 MCP server（mcp.yourgpt.ai/sse，C：PH 产品页 Company Info）</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **原生**。拔电测试：拿走 AI，产品消失 → AI 原生。（依据：品类规则（AI 品类））</p>
+  <p class="section-intro"><strong>证据等级 B</strong> · 六维每条都有 B 或 C：①③④⑤ 有 G2 / PH 用户原话支撑（B），②⑥ 主要靠官网、定价页与站内文章（C）；样本偏小（G2 29 条、PH 30 条，且无 1–3 星差评），也没有一手实测，所以不给 B+ 或 A。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>替掉「人工回重复问题 + 手工搭 FAQ + 逐个渠道接 bot」这一串。C：官网称可解决最多 90% 的重复提问，知识可多源接入，上线是贴一段 widget；B：G2 用户原话「大约 90% 的客户问题已被解决，我们团队很少介入」，PH 用户原话「we have saved a lot of labor costs with it」「freed up my hands」。原来这些活是客服人力与 24 小时轮值，本篇没有一手计时，不写节省分钟数（A 缺位）。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>它啃掉三件：接渠道（widget / WhatsApp / Instagram / Telegram / Slack / 电话，C）、多源知识导入（网站、PDF、Notion、Google Drive、YouTube，C）、模型选择与切换（C）。甩回给你三件：知识治理（B：信息量大训不进去，「even it can't trained on their knowledge feature」）、重训的触发（C：默认要在面板手动点 ReIndex）、上线前的流程设计与测试（C：Studio 要自己搭 flow；B：「the set up does take some time」）。判断：甩回来的正是这个品类的真门槛——知识，不是模型（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>直接用：标准 FAQ 型问答与渠道接入（B：「easy to use interface and very quick to implement for Crisp」；B：5 分钟内建好 bot）。改一两处：人设、语气与限制（C：Persona / Restrictions / Guardrails）。基本重做：需要专业口径与精确答案的场景（B：「I cannot fully customize answers for specific professional needs」；B：「Sometimes replies were irrelevant or made up」）。导出能力未取得公开文档，本篇不评。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>以「规则约束 + 人工复核」为主：Studio 流程限定走向、Persona Restrictions 限定可说范围、可设 human-in-the-loop 转人工（C：官网 FAQ 与站内 flow / debug 文章）。内容层没有自动校验：答案编了，系统不拦（B：「Sometimes replies were irrelevant or made up」）。答案虽基于知识切片，但页面未见默认的来源引用展示（[推断]，依据官网演示区未展示 citation）。→ 兜法：规则校验 + 人工复核，缺「可核对来源」这一层。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>分两半。配置错便宜：知识可以重灌、流程可以改、可以再点 ReIndex（C）。答错给客户很贵：那句话已经发出去，收回只能靠人解释（B：用户抱怨回答不相关或凭空编造；C：官网无撤回已发消息的机制说明，不可逆部分属 [推断]）。结论：内部测试阶段错得起，对客场景错不起。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉：官网自己就把 Intercom、Chatbase、Botpress、Zendesk、Voiceflow、Tidio 列成对比对象（C），PH 相似产品里还有 Fin、Moveo.AI、CoPilot.Live（C）。换的成本不在钱（$39 起），在重灌知识、重搭 Studio 流程、重接渠道账号（[推断]，依据其知识源与渠道深度）。个人或小团队换一次一天，多客户代理换一次一个项目周期（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">指标按它是怎么长的推：知识进来才有答案，答案才留得住渠道。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>每周被 agent 独立解决、且未转人工的会话数（按 workspace 计）</h5>
+      <p>一条被解决的会话同时喂三件事：客户体验、省下的人力、credits 消耗与续费（[推断]）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>知识覆盖率（提问命中知识切片的比例）</h5>
+      <p>没命中就只能编（B：训不进去、答案会编）</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>未命中问题回流补知识的比例</h5>
+      <p>这是它唯一的自我改进回路（C：可重训；[推断]：回流目前靠人工）</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>有真实流量的渠道接入数</h5>
+      <p>渠道越多越难替换（C：多渠道集成）</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>转人工率 + 幻觉投诉数</h5>
+      <p>转人工多说明没解决问题，幻觉多说明它在制造风险（B）</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>没把「省了多少人力」做成用户能看的账</h5>
+      <p>官网卖的是 10X growth 与 90% 解决率（C），面板给的却是会话与 credits，不是「本月替你省了几个客服工时」（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">训不动的知识，和编出来的答案</span><span class="sev">高</span></div>
+      <div class="body">用户原话：试了将近 10 个 chatbot 应用，这个的知识训练最差，我的信息量很大它吃不进去，而且答案会幻觉（B）。为什么重要：这正好是它自己 90% 解决率叙事的反面。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">上线前得先把知识全灌进去</span><span class="sev">高 · High</span></div>
+      <div class="body">用户原话：不把所有知识和数据输进去，AI 助手做不了太多，所以 setup 确实要花时间（B）。为什么重要：这句话说明门槛从写代码变成了整理知识。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">低价档把关键能力锁住了</span><span class="sev">中</span></div>
+      <div class="body">用户原话：小企业用不到那么多 credits，studio 和 Twilio 应该放到 starter 档（B）。为什么重要：它把最需要编排能力的小客户推给了更便宜的对手。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">支持与文档跟不上</span><span class="sev">中 · Medium</span></div>
+      <div class="body">PH 2 星用户抱怨只能走邮件而且很慢（B）；G2 用户希望文档里有更多真实案例（B）。为什么重要：工具型产品一旦卡住，支持速度就是续费率。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">风险按「会不会让客户看到错答案」排：这类产品的死法几乎都是答错一次被截图。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>知识训不进去导致幻觉</strong></td><td>产品</td><td class="sev-high">高</td><td>高</td><td>把「没命中」做成默认回答（我不确定，转人工），并把命中率做成上线前的硬门槛。</td></tr>
+      <tr><td><strong>上游客服平台自带 agent 吞掉入口</strong></td><td>竞争</td><td class="sev-med">中</td><td>高</td><td>守住多渠道与 Studio 编排，别把自己做成某一个平台内的 bot（C 已有能力）。</td></tr>
+      <tr><td><strong>credits 计费不透明引发账单争议</strong></td><td>商业化</td><td class="sev-med">中</td><td>中</td><td>给预估额度与月度上限，把模型倍率换算成「一条对话大约多少钱」。</td></tr>
+      <tr><td><strong>安全能力缺口挡住企业单</strong></td><td>信任</td><td class="sev-med">中</td><td>中</td><td>补 MFA / SCIM，把已有 SOC 2 Type II、ISO 27001 与数据隔离整理成采购清单（C 已有部分）。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>（我的判断）把知识命中率做成产品主指标</h5>
+      <div class="desc">问题不是没有知识，是不知道哪一块没进去（B）。做法：上线前跑一批真实问题，给出命中率与未命中清单，再让用户决定是否发布。为什么：幻觉投诉的根因是知识没覆盖，不是模型不聪明。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>（我的判断）答案默认带出处</h5>
+      <div class="desc">每条回答后面挂上命中的知识切片（它已经有 chunk，C），让人一眼能核对。为什么：这是低置信场景最便宜的可信度，也是客服主管敢放开自动回复的前提（B：怕它编）。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>（我的判断）计费从 credits 换成「解决量」</h5>
+      <div class="desc">按被解决的会话收费，用户不用自己算倍率（C：现在 0.5x–20x 全靠估）。为什么：Fin 一类对手正用这个口径切客服预算，credits 对非技术买家不友好（[推断]）。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>从「做 bot 的工具」做成「知识进、动作出的运营台」</h5>
+      <div class="desc">把知识源、命中率、动作（下单、改约、开票）与渠道合成一个闭环，卖的是「一条被解决的请求」，不是「一个 chatbot」。素材已有：Studio 流程、Agent 工具（Stripe / Zendesk / Salesforce）、多渠道与 credits（C）。赌的是客服预算按结果付、不按座位付（[推断]）。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>电话 agent 接管第一线</h5>
+      <div class="desc">官网已有 Phone AI Agent（C）。若最贵的电话渠道被 agent 吃掉大半，它的价值就从「省客服时间」变成「替客服上班」，计价也会从订阅转向按通话（[推断]）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>赢在把三件麻烦事一次解决：接渠道、灌知识、编流程，而不用写代码（C）；用户好评集中在易用、接得快、Crisp 这类渠道接得顺（B）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>短板在知识层：信息量大训不动、答案会编、调优要人一直做（B）。这不是模型问题，是它把知识治理外包给了用户，却没给治理的工具（[推断]）。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>半个护城河：多源知识与多渠道绑定是真迁移成本（C）；但「喂文档出 bot」这一层正被平台自带 agent 慢慢免费化（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单只取本篇拿得到公开证据的对手：官网 Compare 页自己点名的 Intercom、Chatbase、Botpress、Zendesk、Voiceflow、Tidio（C），PH 相似产品里的 Fin、Moveo.AI、CoPilot.Live（C）。客服系统自带的 agent 也在图上——它不在对比页上，却是真正的上游威胁（[推断]）。</p><table class="risk-table"><thead><tr><th>对手</th><th>它守的阵地</th><th>YourGPT 怎么打</th></tr></thead><tbody><tr><td>Intercom Fin</td><td>真实客服会话里长出来的语料与工单一体（[推断]）</td><td>用多渠道 + Studio 编排打广度，用价格打小团队（C）</td></tr><tr><td>Chatbase</td><td>更便宜、更轻的「喂文档出 bot」（C：官网对比）</td><td>把 Studio 流程与工具调用当差异，但低价档功能锁得太紧（B）</td></tr><tr><td>Botpress</td><td>开发者向的流程自由度（[推断]）</td><td>以「不用写代码」争非技术买家，代价是流程上限低（[推断]）</td></tr><tr><td>Voiceflow</td><td>设计与团队协作的编排体验（[推断]）</td><td>比它更快上线，比它多一套知识管理（C）</td></tr><tr><td>Zendesk / 客服系统自带 AI</td><td>默认入口与工单数据（C：官网对比；[推断]）</td><td>做跨系统的 agent 层，别只做插件（C：多渠道、API、MCP）</td></tr></tbody></table>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>这一层的底座差别不在模型，在「知识从哪来、动作能落到哪」。YourGPT 的公开栈是：多源知识接入（网站 / PDF / Notion / Google Drive / YouTube，切成 chunk）+ 可换模型（OpenAI / Anthropic / Google / xAI / DeepSeek，C）+ Studio 流程编排 + 工具调用（Stripe、Calendar、Zendesk、Salesforce、Slack，C）+ 多渠道分发（C）。<br>Fin 类对手的底座是「自家客服系统的真实对话语料」，回答天然贴用户问法，迁移成本也高（[推断]）；Chatbase 类底座是「文档向量化 + widget」，薄而快（[推断]）；Botpress / Voiceflow 的底座是「流程编排 + 多渠道发布」，强在可控、弱在起量（[推断]）。<strong>护城河判断（我的判断，[推断]）</strong>：这一行真正难的是「知识治理的运营习惯 + 渠道绑定」，不是模型；而这两样都随客户规模增长，所以护城河属于「客户成功型」，谁先把命中率做成可见指标，谁就先拿到续费。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>三个能搬走的动作，按可执行度排。<strong>一、把「知识命中率」做成发布前的硬门槛</strong>：上线前跑一批真实问题，给出命中率与未命中清单，再让用户决定是否发布（B 支撑：信息量大训不进去、答案会编）。<strong>二、答案默认带出处</strong>：命中切片挂在回答后面，客服主管才敢放开自动回复（C：它已有 chunk；B：怕它编）。<strong>三、把计费口径从 credits 换成解决量</strong>：用户不用自己算 0.5x–20x 的倍率（C：倍率表；[推断]：Fin 类对手正用这个口径）。这三条对任何「喂文档出 agent」的产品都成立，跟行业无关。</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>流量侧：主入口是 Product Hunt 的反复发布（8 次，C）与工具站长尾，其次是官网自带的 six 组对比页吃「X alternative」搜索（C：vs Intercom / Chatbase / Botpress / Zendesk / Voiceflow / Tidio），再用合规清单进企业（C：SOC 2 Type II、ISO 27001、SSO）。变现侧：四档订阅 $39 / $79 / $349（年付）+ credits 10M / 30M / 100M，超额买加量包（C）。<strong>套利三问（我的判断，[推断]）</strong>：钱从客服人力预算里出，不是从 IT 预算里出，所以买家是业务负责人；这笔钱还能拿多久，取决于平台自带 agent 多快免费化；凭什么它拿到——凭多渠道 + 不用开发这一层，但这一层最容易被打穿。<strong>最脆的那根梁</strong>：credits 计价。它把「一条对话多少钱」藏进了倍率表，非技术买家估不出来，一旦账单超预期就会去比价，而比价时它面对的正是更便宜的 Chatbase 类工具（B 与 [推断] 混合）。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://yourgpt.ai/" target="_blank" rel="noopener">YourGPT 官网首页（C：定位 The AI Agent platform that takes real action；resolve up to 90% of your repeated queries；live in minutes；Trusted by 10,000+ teams；知识源 Website / Documents / Notion / Google Drive / YouTube / FAQs；100+ 语言；Agent Tools（Stripe、Google Calendar、Zendesk、Salesforce、Slack）；Persona / Restrictions / Guardrails；模型可换 OpenAI / Anthropic / Google / xAI / DeepSeek；SOC 2 Type II、GDPR、ISO 27001、No training on user data、Data Isolation、SSO；vs OTHERS 的 50% 对照）</a></li>
+    <li><a href="https://yourgpt.ai/pricing" target="_blank" rel="noopener">YourGPT 定价页（C：Essential $59 / Professional $129 / Advanced $499 月付，年付 $39 / $79 / $349；chatbots 2 / 5 / 10；webpages 200 / 500 / 2000；documents 20 / 100 / 500；AI credits 10M / 30M / 100M；members 3 / 5 / 20；credits 倍率 GPT-3.5 1x、GPT-4o-mini 0.5x、GPT-4o 5x、GPT-4 Turbo 10x、GPT-4 20x；重训需手动点 ReIndex；50% / 70% / 100% 提醒与加量包；页脚 Compare：Intercom / Chatbase / Botpress / Zendesk / Voiceflow / Tidio）</a></li>
+    <li><a href="https://www.producthunt.com/products/yourgpt" target="_blank" rel="noopener">Product Hunt 产品页（C：4.9 分 / 30 条评论 / 1.2K followers；8 次发布含 YourGPT 2.0（2025-11-17）、Copilot Builder（2025-08-04）、Phone Call（2024-12-03）、Chatbot Studio（2024-02-29）、LLM Spark（2023-11-21）；Runner Up · AI Infra Product of the Year；Similar Products：Fin、CoPilot.Live、Moveo.AI、Thunai、Duvi；MCP server mcp.yourgpt.ai/sse）</a></li>
+    <li><a href="https://www.producthunt.com/products/yourgpt/reviews" target="_blank" rel="noopener">Product Hunt 评论区（B：30 条评论，Pros 计数为 excellent customer support 13、24/7 availability 7、crisp integration 7、multilingual 4、customizable GPT models 4；2 星原话「one of the worse train knowledge feature… can't deliver precise information without hallucinate」；好评原话「saved a lot of labor costs」「build-out a pilot quickly and confidently」）</a></li>
+    <li><a href="https://www.g2.com/products/yourgpt/reviews" target="_blank" rel="noopener">G2 用户评论（B：4.7 分 / 29 条，5 星 75%、4 星 24%；原话含「Sometimes replies were irrelevant or made up」「doesn't have strong security features like MFA」「cannot fully customize answers for specific professional needs」「approximately 90% of our customer queries have been resolved」「the set up does take some time」「cost of premium is very high」「created a chat bot in just less then 5mins」「pricing is a little high… twilo or studio would be good on the starter plan」）</a></li>
+    <li><a href="https://yourgpt.ai/" target="_blank" rel="noopener">YourGPT 站内帮助文章（C：定价页与官网 AI 助手面板列出的条目——How to use Intents in Chatbot Studio、Flow: Scenarios / Blocks / Steps & Connections、How to capture and store a user's response、How to Debug Flows and View Execution Logs）</a></li>
+    <li><a href="https://www.intercom.com/fin" target="_blank" rel="noopener">Intercom Fin 官网（对照：官网 Compare 页点名的对手，客服系统自带 agent 的代表）</a></li>
+    <li><a href="https://www.chatbase.co/" target="_blank" rel="noopener">Chatbase 官网（对照：同类「喂文档出 bot」的轻量对手）</a></li>
+    <li><a href="https://botpress.com/" target="_blank" rel="noopener">Botpress 官网（对照：偏开发者的流程编排平台）</a></li>
+    <li><a href="https://www.voiceflow.com/" target="_blank" rel="noopener">Voiceflow 官网（对照：设计协作型流程工具）</a></li>
+    <li><a href="https://www.zendesk.com/" target="_blank" rel="noopener">Zendesk 官网（对照：官网 Compare 页点名的客服系统，自带 AI 是上游威胁）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

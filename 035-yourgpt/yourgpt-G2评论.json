@@ -1,0 +1,106 @@
+{
+ "slug": "yourgpt",
+ "name": "YourGPT",
+ "dist": [
+  "5 star75%",
+  "4 star24%"
+ ],
+ "overall": [
+  "4.7",
+  "29"
+ ],
+ "lowRated": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like that you can create your own bot, in a language that sounds like a real person.",
+   "dislike": "Sometimes the chatbot doesn't make sense when it answers a question due to a different language barrier of understanding."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "YourGPT Chatbot is my silent partner in seamless communication. The no-code builder is a real savior, making me into the chatbot master without any struggle with code. It is like bringing the power of ChatGPT’s brain on my website. I can apply my brand magic to the customization features, and for everyone’s comfort it offers multilingual support. But it is a breeze to connect with all my favorite platforms – Crisp, Messenger, Instagram WhatsApp Slack Discord Telegram and Line that makes it the best chat buddy.",
+   "dislike": "Sometimes the chatbot goes too far with its replies While increasing specific fields would be a cherry on that cake. But it is a minor melody against the banner of benefits that follows.\n\nIn conclusion, YourGPT Chatbot is my magic wand in turning ordinary banter into something unforgettably deep. It’s the perfect AI co-pilot every digital magician ought to have!"
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "Easy to use interface and very quick to implement for Crisp.",
+   "dislike": "Sometimes replies were irrelevant or made up."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "It is fast and easy to use. It also helps with tasks like writing emails and reports quickly. It is also simple to understand and works well for teamwork.",
+   "dislike": "It doesn't have strong security features like MFA, which is more important for safety. I also cannot fully customize answers for specific professional needs."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "the great features, but yet also very clean UI, studio and indentions work very well not many other provider has simular",
+   "dislike": "the pricing is a little high for some plans for small business who still need some pro features, since they dont use that many AI credits, twilo or studio would be good on the starter plan."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "YourGPT is a solid option if you're looking for an easy way to build AI agents. I've only been using it for a short time, but it's been straightforward to get started, and I like how flexible it is for different business use cases. It also seems more affordable than some of the larger customer support platforms.",
+   "dislike": "I've only been using YourGPT for a short time, so I haven't run into any major issues yet. I'd just like to see more real world examples in the documentation to make it easier to learn new use cases and features."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "We have been using YourGPT no-code platform in our team to handle customer support, and approximately 90% of our customer queries have been resolved so far with very little involvement from our team.",
+   "dislike": "Nothing as of now. Overall experience is good."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "YourGPT Chatbot provides accurate and human-like responses to our customer queries, and the Multi-Channel Support integration with various platforms like Messenger, WhatsApp, and Slack enhances accessibility and convenience for our customers and support agents.",
+   "dislike": "Despite the user-friendly interface, mastering the full potential of YourGPT Chatbot may require some initial learning and experimentation."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "The software has many integrations and features to help us with customer service and lead generation and it integrates with our Wordpress site very easily.",
+   "dislike": "There's only so much that an AI Chat assistant can do without inputting all of our knowledge and data so the set up does take some time."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "1.I like yourgpt interface. I created a chat bot in just less then 5mins.\n\n2.simple to use\n\n3.first few days are free\n\n4.you can create bot as per your convenience no need of coding skills.\n\n5.server is up.",
+   "dislike": "1.cost of premium is very high.\n\n2.server something going down."
+  }
+ ],
+ "default": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "This is One-stop-Shop for a developing a Highly Intelligent Agent - you can Develop Skills + Capabilities + Link Tools and make a Determionistic agent that and Can be integrated to Any Agentic System, Or operate as a user facing standaline bot. Simple to use - very iuntutive and Efficient to develop and deploy - have never faced lags or glitches. - Pricing is less than comparable platforms like Botpress, Wilo. etc. and Lastly the Team is extremly responsve and have develop 10+ new features on our request within a extremely fast turn around",
+   "dislike": "nothing to Dislike, this is still a growing platform and new features are being added - What I would expect in future is maybe a full handsfree agent building experince with a Co-pilot doing all the effort and brinign the knowledge of best is class efficient ways to develop the use cases just by knowling the expectations and limitations from user"
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "We use YourGPT Chatbot to build and manage different agents for different workflows, instead of trying to make one agent do everything. Each agent has its own role, knowledge, and actions, and we can deploy them across WhatsApp, Instagram, Telegram, and our website. Having the multi-agent and omnichannel setup all in one place makes it much easier for us to manage and scale our AI workflows.",
+   "dislike": "Nothing major so far. The platform keeps improving. I’d mainly like better controls for monitoring and managing more agents."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I use YourGPT Chatbot for my small business, and I really like how easy it is to set up. The no-code setup makes it simple to create and customize a chatbot without technical knowledge. and the omnichannel support is also very useful for managing customer conversations across different channels, while the multi-agent capabilities help with different tasks and workflows. Value for money!",
+   "dislike": "Some advanced features take a little time to explore, especially when getting started. More customization options would make it even more flexible for small businesses."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Building and deploying chatbot is very easy.\n\nIt can create support tickets and send email alerts automatically.\n\nIt understands images instead of treating them as simple attachments.",
+   "dislike": "I would like to see more video tutorials and step-by-step guides in the documentation."
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "We have been using YourGPT no-code platform in our team to handle customer support, and approximately 90% of our customer queries have been resolved so far with very little involvement from our team.",
+   "dislike": "Nothing as of now. Overall experience is good."
+  }
+ ]
+}
