@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Cortex — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-findr-5.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-findr-5.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-26</span>
+  <span class="dot"></span>
+  <span>产品：Cortex</span>
+</div>
+
+<h1>Cortex<span class="tag">它不生产内容，只把散在 Gmail、Slack、Notion 里的东西捞回一个框：按一下键，问一句话</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">AI 跨应用搜索 / 个人知识「第二大脑」（后期加入会议录音）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">PH 产品页 41 条评论、5.0 分（C，本次抓取口径）；官网存档整页未出现任何用户数或团队数（C）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">订阅制三档：Free $0、Pro $20/月（年付 $10/月）、$30/月档（年付 $18/月），另有 $495 一口价终身档（C：定价页存档）</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">已停运：原官网 usefindr.com 于 2026-12-26 探测返回 Hostinger「域名已过期」停放页（C）；PH 页外链的 usecortex.ai 现指向另一产品 HydraDB（C）。停产前最后一版官网自我定位为「AI Second Brain」（C：2026-01-25 存档）</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 对标竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已知（C）：PH 产品名 Cortex、上线 2024-01、41 条评论 5.0、PH 描述原文；官网存档的三层定价与额度、Free 档限制、Pro 档来源链接与五模型、$495 终身档、会议录音；usefindr.com 现为域名过期停放页；usecortex.ai 现为 HydraDB。已知（B）：PH 评论原文与 AI 汇总（productivity boost 22、cross-app search 20、AI integration 9、universal search 7、fast performance 6、reliable search 6、good UI 3）。推断（[推断]）：脏活的实际重量、错误成本、迁移成本、死因归属。缺失：G2 数据、任何负面用户原话、一手实测、停运公告。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>Cortex 卖的是「不用再切标签页」这口气——搜索框它真做出来了，但它的生与死都不在搜索框里。</h2>
+    <div class="sub">早期口径很克制：agents 帮你搜 Slack 里的链接、Notion 里的评论、Gmail 里的邮件（C：PH 产品页原文）。后期官网把自己升级成「个人知识第二大脑」，加进会议录音、不限量集成与多模型（C：2026-01 存档）。41 条 PH 评论、5.0 分，几乎全部在夸同一件事：一个框替代四个 app（B）。但今天它的域名已过期，官网只剩停放页（C），本篇未找到任何停运公告。所以判它：这个需求真、产品也真，死因不在需求侧，在「这件事最后被平台自己收走了」（[推断]）。</div>
+  </div>
+  <div class="stars">
+    <div class="row"></div>
+    <div class="label">——（本篇未实测，不给星级） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>它只替一件事：不用再切四个 app 找同一个链接</strong> — 官网原话是「Just press a key. Instantly ask AI what you want… No switching tabs, no guesswork.」（C）。用户原话更直白：「Gone are the days of toggling between Gmail, Slack, Drive… it's all available through one search bar」（B）。</li>
+    <li><strong>找得到还不够，它把出处一起给你</strong> — Pro 档写明「Search apps with links to sources」，并且能换模型跑：Claude 3.5、GPT 4.1、o4、DeepSeek R1、Gemini 2.5（C）。跨应用搜索最怕的不是搜不到，而是给个答案却说不出从哪来，这一条正好戳在痛点上。</li>
+    <li><strong>但「把内容接进来」这件脏活，它只做到一半</strong> — Free 档集成受限、每天 5 次上传、单次 200 页或 20 MB（C）。连接器与授权要用户自己一个个点通；41 条评论里没有一条抱怨这件事——因为全部是正面（B，零负面样本，也因此拿不到反证）。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+价值到达时间: 未测 | 核心循环频次: 每天·随手触发 | 护城河(我的判断): 3/10
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">一个把 Gmail、Slack、Notion、Drive 等应用内容统一到单一搜索框、按快捷键唤起并给出带出处答案的 AI 检索工具（C）。</div>
+      <h4>核心用户承诺</h4>
+      <p>想知道某个链接、某段讨论、某封邮件在哪，不用先想它在哪个 app 里——按一下键直接问（C）。</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>它的归类变过一次：上线时是「AI 跨应用搜索」（C：PH 描述讲 agents 搜 Slack/Notion/Gmail），后期改叫「AI Second Brain」（C：官网标题）。这个换名把对手从 Raycast/Klu 换成了 Copilot/Notion AI——一个更大的格，也是一个更打的格。归类换对了方向，但它没撑到那一格成熟（C：域名过期）。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>[推断] 停运与「平台自带搜索挤压」有关——依据是这一格的对手以套件级搜索为主（C：Copilot、Gemini Enterprise），但官方未发布任何说明，只能标推断。</li>
+        <li>[推断] 真实付费转化低于评论热度——依据是 41 条评价全为 5.0 且集中在 2024 上线期，之后没有第二批公开评价（C/B）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="https://web.archive.org/web/20260125024511/https://www.usefindr.com/" alt="（本期未内置截图：官网存档首页，标题「AI Second Brain for Personal Knowledge Management」，抓取到的是文字卖点。）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>（本期未内置截图：官网存档首页，标题「AI Second Brain for Personal Knowledge Management」，抓取到的是文字卖点。）</figcaption></figure>
+    <figure class="shot"><img src="https://web.archive.org/web/20260125024511/https://www.usefindr.com/" alt="（未内置截图：同页定价区，Free / Pro / $30 档与 $495 终身档的额度来源。）" loading="lazy"/><figcaption><span class="fig-num">图 02</span>（未内置截图：同页定价区，Free / Pro / $30 档与 $495 终身档的额度来源。）</figcaption></figure>
+    <figure class="shot"><img src="https://web.archive.org/web/20261221150355/https://www.producthunt.com/products/findr-5" alt="（未内置截图：PH 产品页存档，产品名 Cortex、上线日 2024-01-15、41 条 5.0 的来源。）" loading="lazy"/><figcaption><span class="fig-num">图 03</span>（未内置截图：PH 产品页存档，产品名 Cortex、上线日 2024-01-15、41 条 5.0 的来源。）</figcaption></figure>
+    <figure class="shot"><img src="https://www.producthunt.com/products/findr-5/reviews" alt="（未内置截图：PH 评论区，本文全部 B 级用户原话的来源。）" loading="lazy"/><figcaption><span class="fig-num">图 04</span>（未内置截图：PH 评论区，本文全部 B 级用户原话的来源。）</figcaption></figure>
+    <figure class="shot"><img src="http://usefindr.com/" alt="（未内置截图：2026-12-26 探测到的 Hostinger「Your domain is expired」停放页——本篇终局判断的凭据。）" loading="lazy"/><figcaption><span class="fig-num">图 05</span>（未内置截图：2026-12-26 探测到的 Hostinger「Your domain is expired」停放页——本篇终局判断的凭据。）</figcaption></figure>
+    <figure class="shot"><img src="https://usecortex.ai/" alt="（未内置截图：PH 页所挂外链，现返回「HydraDB: Knowledge graphs for AI agents」，与 Findr/Cortex 无任何交叉提及。）" loading="lazy"/><figcaption><span class="fig-num">图 06</span>（未内置截图：PH 页所挂外链，现返回「HydraDB: Knowledge graphs for AI agents」，与 Findr/Cortex 无任何交叉提及。）</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>多工具并用的团队个人</strong> — 同时泡在 Slack、Notion、Gmail、Drive 里的人（C：官网与 PH 描述都把「散落在多个 app」写成第一句痛点）。</li>
+        <li><strong>研究与写作型知识工作者</strong> — 官网后期把受众写成 knowledge work、capturing ideas、research（C：2026-01 存档首屏），并加了会议录音，明显往「研究者/顾问」靠。</li>
+        <li><strong>重度会议者</strong> — Pro 档才给「Unlimited audio & meeting recordings」（C），说明会议录音是后期加的高价值场景，也是它从搜索转向「第二大脑」的入口。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 同一个链接在三个 app 里都出现过，却四个搜索框都搜不出来的时候（[推断]；官方首屏正是从「information is scattered」这句切入，C）。</p>
+      <p><strong>使用频次：</strong> 按需、高频：搜索是随手动作，一天可能几十次；会议录音是低频高价值（[推断]，依据为快捷键常驻的产品形态，C）。</p>
+      <p><strong>使用场景：</strong> 写东西前找素材、开会中查旧结论、handover 时翻历史上下文（[推断]，依据官网把它写成 knowledge work 的工具，C）。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">当记得「有个人在某个群里发过一个链接」，能在一句话的工夫把它翻出来（C + [推断]）。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">不再有「我明明存过但找不到」的那种自我怀疑（[推断]，依据为官网把「Everything you know, always within reach」做成首屏标语，C）。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">开会时能当场把出处调出来，而不是说「我回头找找发你」（[推断]）。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">想起一句话，忘了在哪</div>
+      <div class="why">按快捷键唤起搜索框，用自然语言描述自己记得的那半句（C：官网「Just press a key」与「ask AI what you want」）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">问一句，它跨 app 找</div>
+      <div class="why">它同时在已连接的应用里检索，并给出带来源链接的答案（C：Pro 档「Search apps with links to sources」）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">一秒拿回原文</div>
+      <div class="why">答案直接落在原文链接上，不用再点进 app 里翻（C：来源链接这一条写在定价页，是明确的交付承诺）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">下次还会先按这个键</div>
+      <div class="why">因为「先想它在哪个 app」这个念头被省掉了；习惯一旦建立，搜索入口就固定了（[推断]，依据为快捷键常驻 + PH 评论里 productivity boost 出现 22 次，B）。</div>
+    </div>
+  </div>
+  <div class="loop-note">"它教会用户的是：知识不在「存」，在「能不能被一句话召回」——存得整齐和找得到是两件事。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>几乎只有一条腿：Product Hunt 目录站。41 条评论、5.0 分（C），是它全部的公开口碑资产；官网存档里没有任何投放、联盟或推荐机制的痕迹（C）。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>第一次真的把「某个只在 Slack 里出现过的链接」从搜索框里捞出来的那一刻（[推断]；评论里对应的原话是「Getting search results in one place instead of digging through separate services」，B）。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>习惯位：快捷键占住了「找东西」这个动作的入口（C：官网把快捷键写成第一交互）。</li>
+        <li>索引沉淀：连的 app 越多、上传的文档越多，换工具的迁移成本越高（C：Free 档上传与集成受限、Pro 档不限量，说明集成广度就是价值刻度）。</li>
+        <li>会议录音存档：录过的会议是难以迁走的资产（C：Pro 档「Unlimited audio & meeting recordings」）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>几乎没有内生传播：搜索是私人动作，结果页不可分享，也没有公开的知识卡片或榜单（[推断]，官网与定价页均未见分享/公开页功能，C）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">全局搜索框（快捷键唤起）</span><div class="desc">主入口：任意界面按一下，输入自然语言，跨 app 出结果（C）。</div></div>
+    <div class="surface"><span class="name">跨应用检索层</span><div class="desc">在已连接的 Gmail / Slack / Notion / Drive 等应用里同时搜（C：PH 描述与官网集成说明）。</div></div>
+    <div class="surface"><span class="name">带出处的答案</span><div class="desc">答案附来源链接，可回到原文核对（C：Pro 档明写）。</div></div>
+    <div class="surface"><span class="name">Collections（收藏/整理）</span><div class="desc">把搜到的东西归进集合（C：Free 档即含「Organise with collections」）。</div></div>
+    <div class="surface"><span class="name">文档与网页捕捉</span><div class="desc">存链接、博客、文章、书签、memories，并支持文件上传（C：Free 档列明，每天 5 次、单次 200 页或 20 MB）。</div></div>
+    <div class="surface"><span class="name">会议录音（后期新增）</span><div class="desc">录音与转写进入同一知识库（C：官网存档「Now, records your meetings too」；Pro 档不限量）。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">App（应用连接）：Gmail、Slack、Notion、Drive 等，一切内容的来源（C）。</span>
+    <span class="entity">Item（条目）：链接、文档、笔记、书签、memory、录音，检索的最小单位（C）。</span>
+    <span class="entity">Collection（集合）：用户自建的整理容器（C）。</span>
+    <span class="entity">Query（提问）：自然语言，不用记关键词（C）。</span>
+    <span class="entity">Source link（来源链接）：每条答案的凭据（C）。</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>信息架构极其收敛：一个输入框 + 一层应用连接 + 一堆条目。没有导航树，因为它的主张就是「你不需要知道东西在哪」（C：官网首屏只有「按一下键—问一句—拿到」三步）。这个架构的代价是：所有价值都压在「连接了多少 app」和「索引得多准」两件事上，没有第三个可以讲故事的地方（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>交互只有一个动作：唤起—输入—读答案。它把「找东西」的成本从「想 + 点 + 翻」压成「问」，这是它最漂亮的一手；但也意味着一旦某个 app 自己做了搜索，这个入口的可替代性立刻显现（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">一句话：它所有文案都在服务同一件事——把「我不知道东西在哪」这种日常小挫败，换成一个按键的动作。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">只讲三步，不讲架构</span><div class="body">官网首屏只给「按键—提问—拿到」三个动作，连功能清单都不放（C：存档首屏文案）。用户不需要知道它怎么连的 app，只需要知道按哪个键。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">把痛点写成场景，不写成名词</span><div class="body">PH 描述直接写「important links in Slack、comments in Notion、emails in Gmail」（C），三个具体场景代替「信息孤岛」这类术语。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">用「不切换标签页」当卖点</span><div class="body">「No switching tabs, no guesswork」（C）——它卖的不是搜索，是省下来的那几次切换。这是一个用户自己能立刻估价的单位。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">把取舍摆在定价页上</span><div class="body">Free 档明写集成受限、5 次上传/天、200 页或 20 MB（C）。把限制写清楚，反而让 Pro 的不限量显得有分量。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">从搜索悄悄长成第二大脑</span><div class="body">后期首屏加了「Now, records your meetings too」（C）——一个卖「找得到」的产品，开始卖「记得住」。这是叙事升级，也是它最后的赌注。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间（未测）</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负担（我的评分，不是测量）</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜度（我的评分，不是测量）</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任度（我的评分，不是测量）</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦（我的评分，不是测量）</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>一个快捷键解决，不用学界面（C：官网首屏只讲按键与提问）</li>
+        <li>答案带来源，不用怀疑是不是编的（C）</li>
+        <li>能换模型跑同一句问题（C：五个模型可选）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>接线在用户这边：集成数量是分档项，Free 还限着（C）</li>
+        <li>灌内容有硬额度：每天 5 次上传、单次 200 页或 20 MB（C）</li>
+        <li>最贵的摩擦是外部给的：官网今天已过期，产品不可访问（C），且用户侧没有可引用的原话（B 侧缺）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>订阅制，按集成广度与录音额度分层</h5><p>Free $0（集成受限、5 次上传/天、单次 200 页或 20 MB、无限收藏链接与 memories、智能筛选、Collections、专用 Findr 模型）；Pro $20/月或年付 $10/月（不限量录音、不限量集成、答案带来源链接、五个前沿模型）；$30/月或年付 $18/月档（团队口径：协作编辑与聊天、SOC 2 Type II、CSM、SLA 与 API 加购）；另有 $495 一口价终身（C：定价页存档）。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>分界线是「接多少、录多久」，不是「能不能搜」</h5><p>搜索与收藏在 Free 档就能跑（C）；但「Limited app integrations」与「5 file uploads/day」把「一个框搜全部」这个核心承诺打了折——最想被验证的那件事，恰好卡在免费档的边界上。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>永久免费档起步</h5><p>Free 不是试用，是「free forever」（C）；付费墙挡的是集成数量、上传量与录音，不是搜索这个核心动作。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>变现口径与体验基本对齐，但免费档卡在了承诺上</h5><p>对齐的部分：付费买「接更多 app、录更多会、用更强模型」，每一项都是使用深度（C）。张力在免费档：它允许你把「集成受限」当成常态用下去，于是最核心的跨应用搜索体验在免费期就是残缺的——用户很难在付费前确认它到底有多好用（[推断]）。这也解释了为什么 41 条评论全在夸、却没有留下一条关于付费转化的公开痕迹（B/C）。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">这一格的对手分三类：把连接器做到几百个的企业级搜索（Glean、GoSearch）、把搜索顺手塞进办公套件的巨头（Copilot、Gemini Enterprise）、以及同价位个人向的入口型工具（Raycast、Klu、Ayraa）。Cortex 站的位置最窄：既不够企业，也不够免费。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Cortex</th>
+          <th>Glean</th>
+          <th>GoSearch</th>
+          <th>Microsoft 365 Copilot / Google Gemini Enterprise</th>
+          <th>Notion AI / Raycast / Klu / Ayraa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>覆盖的应用与连接器数量</th><td class="own">官网与 PH 只点名 Gmail、Slack、Notion、Drive 等主流应用，未给连接器数量（C）——这一层它比企业级工具薄得多</td><td>企业级跨应用搜索，公开口径称 275+ 连接器（C：行业横评页面口径，本篇未逐条核对官网）</td><td>多应用企业搜索，公开定价（C：横评页面口径）</td><td>套件内搜索深度最好，跨外部应用靠连接器（C：横评页面口径）</td><td>Notion AI 只覆盖自家库，Raycast 做本地与扩展入口，Klu/Ayraa 做跨应用检索（C：PH 相似产品栏与横评名单；功能细节未逐个核到官网，标[推断]）</td></tr>
+        <tr><th>答案是否带可核对的出处</th><td class="own">把「带来源链接」写进付费档（C），是同价位个人向工具里少见的明确承诺</td><td>企业搜索 + 助手，强调权限继承（C：同上）</td><td>企业搜索 + 管理端配置（C）</td><td>答案 + 权限，天然嵌在办公套件里（C）</td><td>多数停在「找到」，出处与整理能力参差（[推断]）</td></tr>
+        <tr><th>价格与门槛</th><td class="own">Free 可用、Pro $20/月（年付 $10/月）、$495 终身（C），对个人是同类里最低的试错门槛</td><td>企业报价、需销售对接（C：横评页面写明 quote-only）</td><td>公开报价、admin 主导部署（C）</td><td>随套件订阅摊薄，用户边际成本近零（[推断]，依据为横评页面把它归为 suite vendors，C）</td><td>从免费到 $8–20/月不等（[推断]，本篇未逐家核价，不写具体数字）</td></tr>
+        <tr><th>数据在哪、可信到什么程度</th><td class="own">个人知识全量上传到第三方云端，SOC 2 Type II 只在团队档宣称（C：定价页团队段）——信任成本由个人承担</td><td>面向大组织，权限与合规是它的护城河（C）</td><td>团队级部署，客户是公司而不是个人（C）</td><td>数据本来就在它家里，这是最硬的一层（C）</td><td>个人向工具，数据信任靠单点承诺（[推断]）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 赢在「个人也能用」和「出处写进付费档」：企业级工具要销售对接、按公司卖（C）；它 $20 一个月、装上就用，且明确承诺每条答案带来源（C）。对一个想立刻少切几次标签页的人来说，这是最短路径。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 被追上的地方在「连接器广度」与「数据归属」：Glean 口径是 275+ 连接器（C），Copilot 的内容本来就在它自己家里（C），而它连连接器数量都没公开（C）。更狠的一层是：Slack、Notion、Google 自己只要把搜索做好一点，这个入口就会被吃掉一半（[推断]）——它后来的停运，正是这一层的现实版本（C：域名过期）。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>Product Hunt 上线期口碑（C：41 条、5.0 分，是它唯一可查的公开评价面）</li>
+        <li>「跨应用搜索 / second brain」这类关键词的内容位（[推断]，官网后期把 AI Second Brain for Personal Knowledge Management 做成标题，C）</li>
+        <li>会议录音功能带来的新场景曝光（C：官网存档写 Now, records your meetings too）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>目录站口碑</strong> — 靠 PH 上线期的 41 条 5.0 评论做冷启动（C）；没有看到第二批公开评论（G2 未取得数据，C 侧缺失）。</li>
+        <li><strong>从搜索扩到录音</strong> — 把「找得到」升级成「记得住」：会议录音与不限量集成一起放进 Pro（C），试图把单点工具做成每天必开的工作台。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>横扩到更多应用与浏览器端（C：集成数量就是它的价值刻度，Free 档还设了上限）</li><li>横扩到会议与语音（C：已加录音，是它唯一一次真正的场景扩张）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>纵切研究/咨询/内容创作的知识工作流（C：官网受众写 research、knowledge work）</li><li>纵切团队协作与共享知识库（C：定价页团队段写 collaborative editing and chat、SOC 2 Type II、CSM、SLA 与 API 加购）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>若把检索能力开放成 API/MCP，可做「个人知识检索层」（C：团队档已把 API 列为加购）</li><li>若把会议录音做成结构化纪要再反哺搜索，可做「可回溯的会议记忆」（[推断]，它已具备录音与检索两块料，缺的是把两者接起来）</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **原生**。拔电测试：拿走 AI，产品消失 → AI 原生。（依据：品类规则（AI 品类））</p>
+  <p class="section-intro"><strong>证据等级 C</strong> · 六维每一条都有 C 级（PH 产品页存档、官网与定价页存档），其中 ①③⑥ 另有 B 级用户原话；不给 B：41 条 PH 评论是 5.0 分、全正面、零负面样本，②④⑤ 拿不到任何反面原话，B 级证据只覆盖「好用」这一侧；G2 未取得有效数据；无一手实测；且官网已过期，涉及「现在的产品」的所有判断只能基于存档，故整体降为 C。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>原来：想找一个只在 Slack 出现过的链接，得先想它在哪个 app，再进那个 app 搜，搜不到再换一个（B：用户原话「Gone are the days of toggling between Gmail, Slack, Drive…」，说明这就是他原来的动作）。它替掉的是「先判断在哪个 app」和「逐个 app 搜」这两步——按一下键、问一句，跨 app 一起搜（C：官网「No switching tabs, no guesswork」）。它没替掉的是「把内容接进来」：连接哪些 app、授权哪些权限、传哪些文件，仍然要人一个个点（C：Free 档集成受限、上传 5 次/天）。这一维 B、C 齐。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>它啃掉的三件：跨应用同时检索（C）、把答案落到来源链接上（C：Pro 档明写）、顺手整理成 collection（C：Free 档即含）。甩回给人的：①连接与授权——集成数量是分档项，Free 档还限着（C），意味着「接哪几个 app」是用户自己做的取舍；②内容灌入——每天 5 次上传、单次 200 页或 20 MB（C），大批量迁移文档得自己排队；③录音之后的整理——录是自动的，但会议里的结论要变成可搜的条目，还得有人过一遍（[推断]，官网只承诺录制与检索，未提自动纪要）。这一维只有 C，没有 B：41 条评论全部正面，没有一条抱怨授权或上传（B，但为零负面样本，无法反证脏活有多脏）。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>直接可用：搜到原文 + 来源链接（C：Pro 档承诺），评论里对应的原话是「Getting search results in one place instead of digging through separate services… reduces the friction of accessing fragmented information」（B）。改一两处：搜出来的东西要变成能用的素材，得自己建 collection、自己贴进文档（C：Collections 是用户自建容器）。基本重做：它不产出交付物——不写稿、不做简报、不出结论（C：官网与定价页未承诺任何生成式交付，只有检索与录音）。结论：检索层可用，产出层完全靠人。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>兜底方式只有一层，但这一层给得实在：每条答案带来源链接，能回到原文对账（C：Pro 档「Search apps with links to sources」）。另有两条软兜底：可换模型（Claude 3.5 / GPT 4.1 / o4 / DeepSeek R1 / Gemini 2.5，C），以及 Free 档可以先不付钱验证（C）。缺的三层：无置信度标注、无答案与原文的差异提示、无团队审批流（[推断]，C 侧页面均未见；SOC 2 Type II 只在团队档作为宣称出现，C）。这一维只有 C，没有 B 级错例——41 条评论零负面，拿不到「它答错过」的原话，所以这一段置信度有限。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>价格层面错得起：Free $0 先试，Pro $20/月、年付折到 $10/月，甚至 $495 买终身（C：定价页存档）。改错内容也不贵——搜索工具不改你的原始数据，最坏是搜不到（[推断]，C 侧未见任何写回应用的承诺）。真正贵的一次「错」不在订阅费，在托付：把全部个人知识接进一个第三方索引，公司一停，这个「第二大脑」就断电——今天 usefindr.com 已过期、官网只剩停放页（C），用户的索引与录音去哪了，本篇查不到任何说明（C 侧缺失）。这一维主要是 C，用户侧的实际损失无一手证据，标「无一手证据，置信度低」。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉，而且现在必须换——原站已不可访问（C）。同批活的可选：企业级搜索 Glean（275+ 连接器口径，C）、GoSearch（公开定价，C）、办公套件自带 Copilot / Gemini Enterprise（C）、个人向入口 Raycast / Klu / Ayraa / Notion AI（C：PH 相似产品栏与横评名单；功能细节标[推断]）。用户实际迁移的原话本篇没有（41 条评论里无人提到换工具，B，零负面也零迁移叙事），但用户自己描述的旧动作本身就是替代方案：「toggling between Gmail, Slack, Drive… each app individually」（B）。所以判：能换，迁移成本主要是重新授权连接器与重建 collection 与录音归档（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">它自己没公开任何指标（C：官网与定价页均无用户数、检索量、留存口径）；下面这些是我按「该拿什么衡量这门生意」推的（[推断]）。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>每周被搜到并打开的来源条目数</h5>
+      <p>它的价值只发生在「搜到 → 回到原文」这一刻（C：来源链接是付费承诺）；只搜不点，等于把它当搜索建议用，续费理由会消失（[推断]）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>已连接应用数（每账号）</h5>
+      <p>集成数量是它的分档项（C：Free 受限、Pro 不限），这个数直接决定搜索的覆盖面，也直接决定它值不值 $20。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>索引新鲜度（新内容多久可被搜到）</h5>
+      <p>跨应用搜索最容易死在「刚发的消息搜不到」；官网存档未给任何同步频率口径（C 侧缺失），这本身就是信号。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>录音时长 / 会议场次</h5>
+      <p>Pro 把它写成不限量（C），说明这是后期最重要的付费理由；录音量涨，说明它从「搜索工具」变成了「记忆工具」。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>授权失败率与索引缺口</h5>
+      <p>它的体验完全建立在第三方 OAuth 与索引之上；一个连接器断掉，用户看到的不是错误提示，而是「搜不到」，且会误以为是自己的问题（[推断]）。这类静默失败是最伤信任的一类。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>「搜到了」与「事情办成了」之间的距离</h5>
+      <p>面板（如果有）能量到检索与打开，量不到它替用户省下的时间是否真的变成了产出（[推断]，C 侧无任何任务完成类指标）。所以它最容易被质疑的一句是：省了几次切换，值不值一个月二十美元。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">接线是用户的活，而且免费档还限着</span><span class="sev">高</span></div>
+      <div class="body">集成数量是分档项（C：Free 档 Limited app integrations）。用户想验证「一个框搜全部」，第一步就得先决定接哪几个——最想被验证的价值，被放在了付费墙后面（[推断]）。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">内容灌入有硬额度</span><span class="sev">高 · High</span></div>
+      <div class="body">每天 5 次上传、单次 200 页或 20 MB（C）。想让它真成为第二大脑，得连续搬好几天——这类「搬砖期」是个人工具最常见的流失点（[推断]）。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">口碑只有正面，查不到真话</span><span class="sev">中</span></div>
+      <div class="body">41 条评论 5.0 分、AI 汇总里全是 productivity boost（22 次）、cross-app search（20 次）这类正面标签，1 星与 2 星为 0（B）。G2 未取得有效数据（C 侧缺失）。对新用户来说，这反而更像一个信号：没有人抱怨的产品，往往也没多少人在用。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">最贵的摩擦来自产品外部</span><span class="sev">中 · Medium</span></div>
+      <div class="body">今天打开 usefindr.com 得到的是 Hostinger 的「Your domain is expired」（C）。对一个把全部知识托付进去的用户，这不是摩擦，是断电——而且产品页还在（PH 页仍挂着），点进去才知道没了（C）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四类风险，按可能性与严重度排（评级是我给的，不是测量）。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>平台自己把搜索做好</strong></td><td>竞争/平台</td><td class="sev-high">高</td><td>高</td><td>往「跨公司、跨账号的私有知识」与「会议记忆」走，别停在单点搜索；或者干脆做进别人做不了的那一层（企业权限继承、合规）。</td></tr>
+      <tr><td><strong>单一入口型产品的留存天花板</strong></td><td>留存</td><td class="sev-med">中</td><td>高</td><td>把「搜到」推进到「用上」：搜到的素材要能一键变成文档、纪要、周报，否则用户只会把它当快捷键。</td></tr>
+      <tr><td><strong>个人知识全量托付给第三方的信任风险</strong></td><td>信任/合规</td><td class="sev-high">高</td><td>中</td><td>公开数据留存与导出政策；SOC 2 Type II 不该只出现在团队档的宣称里（C）。</td></tr>
+      <tr><td><strong>商业化未闭环（免费档太能用，付费理由太窄）</strong></td><td>变现</td><td class="sev-high">高</td><td>中</td><td>把付费点从「接更多 app」换成「结果更好」：例如按答案质量、按自动纪要、按团队共享分层。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>（我的判断）把「搜到」变成「用上」：一键把结果变成可交付物</h5>
+      <div class="desc">它已经能给带出处的答案与 collection（C），但交付物要人自己做（C 侧无生成承诺）。补上「拼成纪要/周报/方案初稿」这一步，才配得上第二大脑这个名字。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>（我的判断）先做「会议记忆」而不是「全应用搜索」</h5>
+      <div class="desc">录音是它后期才加的功能，却最可能撑住付费（C：Pro 不限量录音）。会议内容天然闭环、天然带权限、天然要回溯——比抢四个 app 的搜索框更守得住。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>（我的判断）卖「可导出的个人知识层」，把信任做成卖点</h5>
+      <div class="desc">这个品类所有产品都要求用户把知识交出去（C）。谁敢承诺「随时全量导出、停服也带走」，谁就把最大的心理障碍变成卖点——它自己恰恰没做到（C：域名过期，数据去向无说明）。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>一个高影响赌注：把检索层做成「可回溯的事实层」</h5>
+      <div class="desc">它已有来源链接与多模型（C）。若再往前一步——每条结论都能追到具体消息、具体时间、具体发言人，并把冲突信息并列呈现——就从「搜索」变成「举证」。企业级工具卖的是权限（C），个人向工具没人卖举证，这是空位（[推断]）。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>月球镜头：把「个人知识」做成可携带的格式</h5>
+      <div class="desc">这个品类最大的隐性成本是锁定：内容一旦进了某家的索引，就带不走（[推断]，它自己停运时正是这种局面，C）。若把索引做成开放格式（可导出、可换引擎、可本地跑），用户就敢把全部知识放进来——信任一旦解决，这一格的市场规模会比现在大一个量级（[推断]）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>赢在把一件极具体的事做到位：一个快捷键、一句话，把散在四个 app 里的东西捞出来，而且答案带出处（C）。价格从免费到 $20/月，是同类里最容易被个人试着用的一档（C）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>断在两处：一是证据链——41 条评论 5.0 分、全正面、零负面，G2 无数据，拿不到反证，也无一手实测（B/C）；二是终局——原官网 usefindr.com 今日已过期，PH 页外链的 usecortex.ai 现指向另一产品 HydraDB（C），产品事实上已不可用，且没有停运说明。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>护城河很薄：连接器是第三方给的，索引可复制，模型可替换（C：它明写用 Claude/GPT/o4/DeepSeek/Gemini）。唯一可能积起来的是「用户的个人知识存量」与「会议录音档案」，但这两样恰好也是最容易被信任问题打断的（[推断]）——现实结果是它没能守住（C：域名过期）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单只取本篇拿得到证据的对手：企业级跨应用搜索（Glean 称 275+ 连接器、GoSearch 公开定价，均为横评页口径 C）、把搜索塞进办公套件的巨头（Copilot、Gemini Enterprise，C）、以及同价位个人向入口工具（Raycast、Klu、Ayraa、Notion AI，来自 PH 相似产品栏 C，功能细节待核，标[推断]）。没有证据的一律不点名。</p><table class="risk-table"><thead><tr><th>产品</th><th>一句话定位</th><th>AI 的角色</th><th>对本篇的意义</th></tr></thead><tbody><tr><td>Cortex（本篇）</td><td>一个快捷键搜遍你的 app，答案带出处</td><td>检索与理解，不生成交付物</td><td>主体；已于 2026-12 停运（C）</td></tr><tr><td>Glean</td><td>企业级跨应用搜索</td><td>检索 + 助手，权限继承</td><td>抢「公司买单」；275+ 连接器口径（C）</td></tr><tr><td>GoSearch</td><td>多应用企业搜索，公开定价</td><td>检索 + 管理端</td><td>抢「要 admin 管理的团队」（C）</td></tr><tr><td>Microsoft 365 Copilot / Gemini Enterprise</td><td>套件自带搜索</td><td>检索 + 权限，原生嵌入</td><td>最危险的一类：数据本在它家里，用户边际成本近零（C）</td></tr><tr><td>Notion AI</td><td>自家库内搜索与生成</td><td>检索 + 写作</td><td>抢「内容已经全在 Notion」的用户（C）</td></tr><tr><td>Raycast / Klu / Ayraa</td><td>个人向入口型工具</td><td>检索（部分含扩展生态）</td><td>抢同一批「想少切标签页」的个人（C，细节[推断]）</td></tr><tr><td>各 app 自带搜索</td><td>Gmail / Slack / Drive 原生搜索</td><td>关键词检索</td><td>真正的底价：$20 卖的就是「别一个个搜」（B：用户原话 toggling between… each app individually）</td></tr></tbody></table><p>判断：这一格的胜负不在功能表，在「谁守着内容的源头」。Cortex 站的位置两头都不靠——连接器比不过企业级，数据不在自己手里，也没有套件可以让搜索顺手摊薄（[推断]）。它的停运，是这一格局的实证（C）。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>同样卖「一句话找到东西」，底座差在四层：连接器、索引、模型、权限。底座决定两件事——能接多深，和被质疑时能不能自证。</p><table class="risk-table"><thead><tr><th>技术底座</th><th>依据等级</th><th>意义</th></tr></thead><tbody><tr><td>第三方应用连接（OAuth）</td><td>C（官网只点名 Gmail/Slack/Notion/Drive，未给数量；Free 档集成受限）</td><td>它最靠前也最薄的一层：连接器数量与稳定度都不在自己手里，一个 app 改权限就断一条腿（[推断]）</td></tr><tr><td>统一索引与语义检索</td><td>C（官网「One place to organise, search, and utilise everything across apps, docs, links, notes, and bookmarks」）</td><td>唯一自建的部分；但索引更新频率未公开（C 侧缺失），「刚发的内容搜不到」是最常见的信任裂缝（[推断]）</td></tr><tr><td>多模型路由</td><td>C（Claude 3.5 / GPT 4.1 / o4 / DeepSeek R1 / Gemini 2.5）</td><td>把理解能力外包，成本可随价格战下调，但也意味着「模型的差异」不构成它的差异</td></tr><tr><td>来源链接与引用</td><td>C（Pro 档「Search apps with links to sources」）</td><td>它最像护城河的一层，其实是一层产品纪律，不是技术壁垒（[推断]）</td></tr><tr><td>语音与会议录音</td><td>C（Now, records your meetings too；Pro 不限量）</td><td>后期最有价值的一层：录音档案难迁移，可惜它没撑到这一层变成主业（C：域名过期）</td></tr><tr><td>企业级权限与企业存量</td><td>无（Glean 有：C）</td><td>缺这一层，就只能在个人市场里拼价格，而个人市场的替代品是免费的各 app 自带搜索（[推断]）</td></tr></tbody></table>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>这一篇对做产品的人最有用的一条：把「省下的动作」当成计价单位，比把功能列出来更有说服力。</p><p><strong>可迁移 1：用「少了几个动作」做定位。</strong>它不说「跨应用语义检索」，说「No switching tabs, no guesswork」（C）。用户能立刻在心里算出这句话值多少钱——这是定价前最重要的一步。</p><p><strong>可迁移 2：把出处做成产品纪律，而不是功能点。</strong>答案带来源链接写在付费档里（C），评论区夸的也是「一处出结果」（B）。任何带 AI 答案的产品，出处都是最低成本的信任建设。</p><p><strong>可迁移 3：先把「接线」省掉，再谈价值。</strong>它的免费档卡在集成数量与上传额度上（C），而用户要付的最大成本恰恰是把内容一个个接进来。谁把这半小时自动化（例如按用过的 app 推荐连接、批量导入），谁就跳过了这一格最常见的流失点（[推断]）。</p><p><strong>可迁移 4：停服也要留出口。</strong>它的终局是域名过期、官网只剩停放页（C），用户的知识与录音去向无任何公开说明。这一格所有产品都该默认配一个「随时全量导出 + 停服公告」的机制——它既是合规，也是最好的信任广告（[推断]）。</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p><strong>流量从哪来。</strong>几乎全靠 Product Hunt：41 条评论、5.0 分（C），这是它唯一的公开入口；官网存档里没有任何投放、联盟、SEO 内容矩阵的痕迹（C）。这类「目录站单点起飞」的生意，曲线通常是上线一波、随后靠自然搜索长尾——而它连长尾都没接住：今天域名已经过期（C）。</p><p><strong>钱怎么收。</strong>三档订阅：Free $0、Pro $20/月（年付 $10/月）、$30/月档（年付 $18/月），外加 $495 终身（C）。付费轴同时抬三个维度：集成数量、录音额度、模型档次（C）。这套设计对个人够友好，但也埋了一个问题——免费档够用，付费点都在「用得更多」而不是「用得更好」（[推断]）。</p><p><strong>哪里漏钱。</strong>三处：①免费档把「一个框搜全部」这个核心承诺打了折（C：集成受限），用户最想验证的事验证不了；②41 条评价全正面、零负面（B），意味着它没有从差评里学到任何东西，也没有让后来者看到「真有人天天用」的证据；③$495 终身档会提前透支未来收入，对一个还在找付费理由的产品，这是短期现金流换长期天花板（[推断]）。</p><p><strong>我的判断。</strong>这门生意的天花板不在搜索本身，而在「内容归谁管」。它的变现只到订阅，而它真正的资产（用户的索引与录音）从未被产品化、也从未被承诺可带走（C 侧无任何导出说明）——于是产品一停，资产归零，生意也就没有第二幕（[推断]）。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://web.archive.org/web/20261221150355/https://www.producthunt.com/products/findr-5" target="_blank" rel="noopener">Product Hunt · Cortex 产品页存档（C：产品名 Cortex；发布日期 2024-01-15；结构化评分 ratingCount 41 / ratingValue 5.0；产品描述原文「From important links in slack to comments in notion to emails in Gmail, information is scattered across multiple places… your agents can now search links, documents, and scattered information across all your apps workplace knowledge」；makers 含 Pratham Garg、Prakhar Tripathi、Nishkarsh Srivastava；外链 usefindr.com 与 usecortex.ai）</a></li>
+    <li><a href="https://www.producthunt.com/products/findr-5/reviews" target="_blank" rel="noopener">Product Hunt · Cortex 评论区（B：本次抓到 41 条总评论中的最新 8 条，全部正面；AI 汇总 Pros 计数 productivity boost 22、cross-app search 20、AI integration 9、universal search 7、fast performance 6、reliable search 6、good UI 3；1 星与 2 星为 0 条——本文所引全部用户原话出自此处）</a></li>
+    <li><a href="https://web.archive.org/web/20260125024511/https://www.usefindr.com/" target="_blank" rel="noopener">Findr 官网首页存档（C：标题「AI Second Brain for Personal Knowledge Management」；首屏「AI workspace built for knowledge work, capturing ideas, and research」「One place to organise, search, and utilise everything across apps, docs, links, notes, and bookmarks. Now, records your meetings too.」「Everything you know, always within reach」「Just press a key. Instantly ask AI what you want and it responds with exactly what you need. No switching tabs, no guesswork.」）</a></li>
+    <li><a href="https://web.archive.org/web/20260125024511/https://www.usefindr.com/" target="_blank" rel="noopener">Findr 官网定价区存档（C：Free $0 free forever，含 Limited app integrations、5 file uploads/day、200 pages or 20 MB per upload、capture unlimited links/blogs/articles/bookmarks/memories、smart search filters、collections、optimised Findr AI model；Pro $20/月或年付 $10/月，含 unlimited audio & meeting recordings、unlimited app integrations、search apps with links to sources、Claude 3.5 / GPT 4.1 / o4 / DeepSeek R1 / Gemini 2.5；$30/月或年付 $18/月档含 collaborative editing and chat、SOC 2 Type II、CSM、SLAs and API add-ons；另有 $495 pay once, use forever）</a></li>
+    <li><a href="http://usefindr.com/" target="_blank" rel="noopener">usefindr.com 现状探测（C：2026-12-26 探测，HTTP 200 返回 Hostinger 停放页「Your domain is expired… Website content is unavailable due to the fact that domain has expired」；HTTPS 握手失败 ERR_SSL_PROTOCOL_ERROR；A 记录 2.57.91.92——本篇终局判断的凭据）</a></li>
+    <li><a href="https://usecortex.ai/" target="_blank" rel="noopener">usecortex.ai 现状探测（C：2026-12-26 探测，页面标题与正文均为「HydraDB: Knowledge graphs for AI agents」，全页 0 次提及 Findr / Cortex / 其三位 maker——PH 页外链今天指向的是另一个产品）</a></li>
+    <li><a href="https://www.g2.com/products/findr-5/reviews" target="_blank" rel="noopener">G2 · Findr / Cortex 评论页（未取得有效数据：抓取返回为空，本篇不据 G2 下任何结论，也未引用其任何评分或评论原文）</a></li>
+    <li><a href="https://www.gosearch.ai/faqs?p=167" target="_blank" rel="noopener">AI 企业搜索横评（GoSearch 官方 FAQ 页，C→用于竞品地图口径：2026 年该格分三类——专职搜索 GoSearch / Glean（Glean 称 275+ 连接器、quote-only）、套件自带 Microsoft 365 Copilot / Google Gemini Enterprise / Atlassian Rovo / Notion AI、知识管理平台 Guru / Coveo）</a></li>
+    <li><a href="https://web.archive.org/web/20261221150355/https://www.producthunt.com/products/findr-5" target="_blank" rel="noopener">Product Hunt 相似产品栏（C：与 Cortex 同页出现的同类产品含 klu-2、gosearch、ayraa、sense-11、ocular-ai、raycast、granola——用于竞品名单，功能细节未逐个核到官网，标[推断]）</a></li>
+    <li><a href="——（本地 _raw.md）" target="_blank" rel="noopener">本目录采集记录（C：_raw.md 记载 PH 页面初次抓取撞 Cloudflare 安全验证、usefindr.com 与 /pricing 直连因 SSL 协议错误失败，故本篇官网证据全部取自 Wayback 存档；采集失败点如实登记，不作为结论来源）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
