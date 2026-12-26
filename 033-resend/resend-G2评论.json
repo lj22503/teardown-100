@@ -1,0 +1,106 @@
+{
+ "slug": "resend",
+ "name": "Resend",
+ "dist": [
+  "5 star90%",
+  "4 star10%"
+ ],
+ "overall": [
+  "4.8",
+  "10"
+ ],
+ "lowRated": [
+  {
+   "rating": "4",
+   "title": "",
+   "like": "- Simple documentation\n\n- Clear API\n\n- Good analytics and power-user functionality",
+   "dislike": "Sometimes emails take a few minutes to reach the intended recipient, but this is very common."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "The customer support provided by Resend is truly exceptional. Whenever I've had any inquiries or required assistance their team has consistently shown responsiveness and willingness to help promptly addressing any concerns that may arise.I often find myself using Resend a lot because it is reliable and efficient.",
+   "dislike": "Depending on how emails you send and how often you use it some users might feel that Resends pricing is not as competitive as other similar services available, in the market."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "The free plan of 3000 emails per month. The ease of use. The reliability of the tool.",
+   "dislike": "The user guide regarding DNS configuration is slightly lacking in information for novices."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like the free email contingent and the easy integration.",
+   "dislike": "The free contingent isn’t very generous, and it could be a bit larger."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I love how Resend simplifies my workflow by replacing multiple tools like Mailgun and Mailtrap, while offering a much better user experience. The quick onboarding process is particularly beneficial, allowing me to get started with minimal delay. I appreciate the intuitive interface that ensures my interaction with the software is seamless and straightforward, escaping any unnecessary complexity or bloat. Additionally, the responsive and quick customer support provides me with confidence that any issues will be resolved efficiently. Resend eliminates the friction experienced with other alternatives like Sendgrid, where logging in can take several minutes due to unnecessary hurdles. The ease of the initial setup, supported by good SDKs, further emphasizes Resend's user-friendly design. Overa",
+   "dislike": "I find the TypeScript npm package to have some inconsistencies, particularly with incorrect types, which can be problematic. This is hopefully something that will be addressed in future updates."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "✅ What I really like:\n\n• API-first approach: The platform is designed for developers, offering a clean RESTful API and official SDKs for Node.js, Python, Go, Ruby, PHP, Java, and more. This makes integration into modern stacks and frameworks straightforward, whether using serverless functions or traditional backends.\n\n• React Email integration: Building and maintaining email templates is simplified with React Email support. I can use React components to create responsive, maintainable templates, avoiding the usual headaches of HTML table layouts.\n\n• Robust deliverability features: Domain authentication (DKIM, SPF, DMARC), suppression list management, and dedicated IP options help ensure messages reach inboxes, not spam folders. There are also tools for monitoring DNS configuration and doma",
+   "dislike": "🟨 Pricing at scale: For high-volume scenarios, pricing may not always be the most competitive option compared to older providers with bulk discounts."
+  },
+  {
+   "rating": "5",
+   "title": "just works",
+   "like": "I like that Resend is super easy to set up and start sending emails without having to actually touch the Resend website; I just used command line interfaces for it. The setup for new properties is almost friction-free, literally taking less than one second. This saves me time and does exactly what I want it to do. The transition from using traditional big email services to Resend has been seamless, and I find it great overall.",
+   "dislike": "Could be cheaper."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Resend is developer friendly and was easy enough to setup. Mail delivery has been reliable and I like that I can see every message I sent on the dashboard. I especially like the template designer and have a dozen templates setup that I call from my app. Templates include embedded variables for personalization. Resend keeps coming up with new improvements and features so they're actively developing the product and service and they are responsive to feedback.",
+   "dislike": "The templates designer takes some getting used to and is not quite a WYSIWYG interface and adding links could be easier."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Simple, fast, and developer-friendly, it just wroks without fighting the tool.",
+   "dislike": "Limited advanced features compared to more mature email platforms."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like that Resend was relatively easy to set up, which made the process smoother for me. The low cost is a big plus for small apps like mine. Resend also handles the connections well, and all I need to do is verify my domain, tackling the challenging task of integrating email effectively. It helps with the big challenge of sending emails for marketers and app developers.",
+   "dislike": "I think clearer instructions and onboarding would be helpful. Onboarding on how to monitor deliverability would be nice. Anytime DNS is involved, it's a little tricky."
+  }
+ ],
+ "default": [
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like the free email contingent and the easy integration.",
+   "dislike": "The free contingent isn’t very generous, and it could be a bit larger."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Resend is developer friendly and was easy enough to setup. Mail delivery has been reliable and I like that I can see every message I sent on the dashboard. I especially like the template designer and have a dozen templates setup that I call from my app. Templates include embedded variables for personalization. Resend keeps coming up with new improvements and features so they're actively developing the product and service and they are responsive to feedback.",
+   "dislike": "The templates designer takes some getting used to and is not quite a WYSIWYG interface and adding links could be easier."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like that Resend is super easy to set up and start sending emails without having to actually touch the Resend website; I just used command line interfaces for it. The setup for new properties is almost friction-free, literally taking less than one second. This saves me time and does exactly what I want it to do. The transition from using traditional big email services to Resend has been seamless, and I find it great overall.",
+   "dislike": "Could be cheaper."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I like that Resend was relatively easy to set up, which made the process smoother for me. The low cost is a big plus for small apps like mine. Resend also handles the connections well, and all I need to do is verify my domain, tackling the challenging task of integrating email effectively. It helps with the big challenge of sending emails for marketers and app developers.",
+   "dislike": "I think clearer instructions and onboarding would be helpful. Onboarding on how to monitor deliverability would be nice. Anytime DNS is involved, it's a little tricky."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "I love how Resend simplifies my workflow by replacing multiple tools like Mailgun and Mailtrap, while offering a much better user experience. The quick onboarding process is particularly beneficial, allowing me to get started with minimal delay. I appreciate the intuitive interface that ensures my interaction with the software is seamless and straightforward, escaping any unnecessary complexity or bloat. Additionally, the responsive and quick customer support provides me with confidence that any issues will be resolved efficiently. Resend eliminates the friction experienced with other alternatives like Sendgrid, where logging in can take several minutes due to unnecessary hurdles. The ease of the initial setup, supported by good SDKs, further emphasizes Resend's user-friendly design. Overa",
+   "dislike": "I find the TypeScript npm package to have some inconsistencies, particularly with incorrect types, which can be problematic. This is hopefully something that will be addressed in future updates."
+  }
+ ]
+}

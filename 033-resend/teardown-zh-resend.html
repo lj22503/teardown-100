@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Resend — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-resend.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-resend.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-26</span>
+  <span class="dot"></span>
+  <span>产品：Resend（开发者邮件基础设施）</span>
+</div>
+
+<h1>Resend<span class="tag">把「让邮件进收件箱而不是垃圾箱」做成一行 SDK 调用——按发信量订阅，AI 与 agent 走 credits 和 MCP。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">事务性邮件 API → 开发者邮件基础设施（新增 agent 控制面）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">公司自述 6,000,000 用户（2026-11-25，第三方档案转述，C）；官网客户墙含 Vercel、Raycast、Gumroad、Replit、Turso、MrBeast（C）；Product Hunt 287 条评论（C）</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">按发信量分档订阅 + 超量每千封计费 + 加购（域名 / 独享 IP / SSO）+ 自动化按次（C）</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成长期偏成熟：2023 年成立，Series A $18M（2024-12，a16z 领投），自称 2025 年起盈利，团队 57 人（第三方档案 C）；三层订阅 + 企业版 + 加购（C）</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 16 对标竞品地图</a></li>
+    <li><a href="#s17">17. 17 竞品技术底座</a></li>
+    <li><a href="#s18">18. 18 可迁移机会</a></li>
+    <li><a href="#s19">19. 19 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 如实交代证据面。已知（C）：定价与加购规则、SDK 与功能清单、事件与 webhook、Test mode、MCP 与 Global Agent、域名与送达工具、迁移页点名的五家对手、SOC 2 / GDPR、公司规模与融资（第三方档案）。原话（B）：PH 287 条评论与 G2 差评侧共 20+ 条可用于归类的描述。没有的：一手实测（A）、真实账单（未测 credits 消耗曲线）、真实送达率统计（未取得公开数据）。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>它把「邮件能不能进收件箱」这件运维脏活做成了 API，也把「谁在替我们发信」的信任成本收到自己手里——护城河是信誉池与迁移摩擦，枷锁是规模化之后的价格。</h2>
+    <div class="sub"><p>Resend 不在「营销工具」这一格：官网自我定义是 Email for developers，卖的是 SDK + SMTP + 送达率工程（C）。2026 年下半年它把控制面交给 agent：远程 MCP、Global Agent、Cursor 插件与 Agent Plugins 标准（C：changelog 2026-08-13 / 08-26 / 12-16）。</p><p>钱收在三处：封数（Free 3,000 / Pro 50,000 / Scale 100,000）、加购（额外域名 $20/mo、独享 IP $30/mo、SSO $150/mo）、按次（automation run $0.0015、inbox $1/个）（C：定价页）。</p></div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">4.8 / 5（G2 抓取页显示 5 星 90%、4 星 10%，可读 10 条；PH 287 条评论仅作背景，不用于结论） / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>先看它替掉了什么</strong> — 替掉「接 SMTP、配 DNS、写模板、盯退信」这一串（C：文档说只要自带域名 + API key 就能发信）。数字来自用户原话：transactional email 从「一周的恐惧」变成一个下午（B：PH 评论）；Raycast 从 SendGrid 迁过来 30 分钟完成（C：官网客户引用）。没替掉：域名与 DNS 还是要自己配一个上午（B）。</li>
+    <li><strong>再看钱怎么收</strong> — Free 3,000 封/月但每天只给 100 封；Pro $20/mo 给 50,000 封并放开日限；Scale $90/mo 给 100,000 封、可加购独享 IP；超出 $0.90/1,000（C）。真正难预估的是另两本账：AI credits（5 / 100 / 500）与 automation run（$0.0015/次）（C）。</li>
+    <li><strong>最后看裂缝在哪</strong> — 三处：大批量时被 SES 与老牌 ESP 用价格反超（B：G2 多条「定价不够竞争性」）；送达率偶发塌方一次就是灾难（B：1 星「20 分钟一封」）；内容层完全不兜错——发出去就收不回（C：只有发送前取消）。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+价值到达时间: 未测 | 核心循环频次: 发信每天·看日志每周几次·换供应商几乎不 | 护城河(我的判断): 6/10
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Resend 是一层给开发者的发信设施：一个 REST / SMTP 接口把事务邮件与群发邮件送出去，自带域名认证、退信与投诉处理、webhook 事件、模板与 React 组件渲染，再把整套操作暴露给 MCP 与 agent（C）。</div>
+      <h4>核心用户承诺</h4>
+      <p>官方原话：The best way to reach humans instead of spam folders.（C：首页首屏）</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>它把自己放在「开发者邮件基础设施」：一边是 SMTP / API 这类底层（SES、Mailgun、Postmark、SendGrid），一边是营销自动化（Customer.io、Mailchimp），它用「DX + 送达工具链 + MCP」卡在中间（C + [推断]）。这一格的残酷在于：向上要靠信誉，向下要靠价格，两边都不是它能单方面定规矩的地方。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>客户会把「省下的工程师时间」当钱算，而不只是比每千封单价——如果反过来，它在大批量场景会被 SES 一路压价（[推断]）。</li>
+        <li>agent 发信会成为常态，且客户要求「有人批准」——如果 agent 被允许无审批直发，它的控制台价值会被进一步抽空（[推断]）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="本篇未实测，未取得可热链的界面截图（PH 与 G2 页面均被拦截；官网配图为宣传图，不作界面证据）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>本篇未实测，未取得可热链的界面截图（PH 与 G2 页面均被拦截；官网配图为宣传图，不作界面证据）</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">图 06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>独立开发者与小团队工程师</strong> — 要的是「一个下午接完」：SDK 覆盖 Node / Python / Go / Rust / Java / Elixir / .NET / PHP / Ruby（C）；B 原话 fast integration（PH 计数 16 次）。</li>
+        <li><strong>成长期 SaaS 的后端 / 平台团队</strong> — 要送达率与可诊断：IP 与域名监控、DNSBL 追踪、DMARC、BIMI + VMC 指引（C）；B 原话 logs tell specific message（能定位到那一封）。</li>
+        <li><strong>增长 / 生命周期营销（Broadcasts 侧）</strong> — 用同一套联系人做群发与自动化：Audiences、Automations（10,000 次免费）、Broadcast 分析（C）；B 原话 per-template analytics would make debugging faster（说明这块还偏薄）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 产品要上线验证邮件与密码重置；营销要发第一封 newsletter；现有供应商进垃圾箱或涨价（B + C）。</p>
+      <p><strong>使用频次：</strong> 事务性发信每天连续发生（C：按封计费）；人主动打开控制台是每周几次；agent 调用是每次事件触发（C：MCP）。</p>
+      <p><strong>使用场景：</strong> 主要在代码里用（SDK / SMTP / REST），控制台看日志与事件，IDE 与对话里通过远程 MCP 操作（C：mcp.resend.com/mcp、Cursor 插件）。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">在十几分钟内让一封验证邮件到达真实收件箱，并且知道它到底送到了没有（C：Test mode + 事件日志 + HTTP 200 / id）。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">不再担心「这次上线会不会全进垃圾箱」，也不用为了改一行文案去求运维（B：week of dread → afternoon）。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">在团队里当那个「发信这件事我接得住」的人：DNS、DMARC、退信、投诉都有据可查（C：Verify DNS records / IP and domain monitoring）。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">有事件要发信</div>
+      <div class="why">注册、找回密码、付款成功、周报——业务事件直接调 API（C：RESTful API / SDK / SMTP relay）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">一次调用，一个 id</div>
+      <div class="why">resend.emails.send 返回 HTTP 200 与 message id，失败返回 error 对象（C：首页代码示例）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">看到投递状态</div>
+      <div class="why">delivered / opened / clicked / bounced / complained 全套事件进 webhook 与日志（C：modular webhooks）。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">信誉越用越稳</div>
+      <div class="why">共享 IP 池、抑制列表与域名监控把「送达率」做成一个持续状态，越用越知道该怎么发（C）。</div>
+    </div>
+  </div>
+  <div class="loop-note">"这个循环真正教用户的是：邮件不是一次性的代码调用，而是一份要长期维护的信誉资产——所以一旦接进来，人就不想再动它（[推断]）。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>获客是三件套：迁移指南页（Mailgun / SendGrid / Postmark / Customer.io / Mailchimp 五个对手逐页，C）+ 开源 React Email 带来的开发者搜索流量（C）+ 免费额度直接可跑（C）。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>第一次在控制台看到自己那封信从 delivered 变成 opened，还带客户端与地区（C：Test mode 与事件流展示）。本篇未实测，不编时间。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>信誉沉淀：域名认证、IP 池、抑制列表都在它这侧（C），换供应商等于重新养一遍。</li>
+        <li>代码嵌入：SDK 调用点散在全站（C），替换成本落在工程排期上。</li>
+        <li>生态嵌入：Vercel v0、Stripe Projects、Laravel Cloud 直接内置（C：changelog 2026-09），接得越多越难拔。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>没有产品内 viral 回路。扩散靠两处：开发者向的代码示例与模板被复制（C：首页代码块、react-email），以及 agent 目录里的露出（C：Cursor Marketplace、MCP Server Card）。属慢速口碑型（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Emails（单封事务邮件）</span><div class="desc">一次调用、一个 id、一条完整事件链（C）。</div></div>
+    <div class="surface"><span class="name">Broadcasts（群发）</span><div class="desc">联系人、分段、排期、分析，含重复、取消、链接点击 API（C：changelog 2026-08 至 09）。</div></div>
+    <div class="surface"><span class="name">Audiences（联系人）</span><div class="desc">导入、属性、分段，喂给 Broadcasts 与 Automations（C）。</div></div>
+    <div class="surface"><span class="name">Automations（自动化）</span><div class="desc">触发式序列，10,000 run 免费，超出 $0.0015 / 次（C：定价页）。</div></div>
+    <div class="surface"><span class="name">Domains 与送达工具</span><div class="desc">DNS 验证、DNSBL 追踪、DMARC、BIMI / VMC 指引、IP 与域名监控（C）。</div></div>
+    <div class="surface"><span class="name">Agent 控制面</span><div class="desc">远程 MCP、Global Agent、Cursor 插件、Agent Plugins 标准（C：changelog 2026-08 / 10 / 12）。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">Team / Workspace——计费、权限、MFA、SSO 的边界（C）</span>
+    <span class="entity">Domain——发信身份的载体，验证过才算数（C）</span>
+    <span class="entity">Email——计费与事件的最小单位（C）</span>
+    <span class="entity">Audience / Contact / Segment——群发侧的资产（C）</span>
+    <span class="entity">Event / Webhook / API key——被程序消费的接口（C）</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>它按「发信生命周期」组织：Domain（身份）→ Email / Broadcast（内容）→ Event / Webhook（结果）→ Analytics（改进）（C）。导航是功能清单式而不是任务流式，这符合「主要用代码、偶尔进来看」的使用形态（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>日常入口被刻意移出控制台：代码里发（SDK）、IDE 里改（Cursor 插件与 MCP）、控制台里任意页面直接问（Global Agent，C：2026-12-16）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">它的手艺一句话：把「邮件能不能到」拆成可验证的零件——状态、事件、认证、告警，一件件做成默认（C）。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">把「配置」做成最短路径</span><div class="body">DNS 记录的生成、验证、复验都在控制台一步完成（C）。可抄：把最容易劝退的那一步压成最短路径，而不是写一篇长文档。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">事件先于界面</span><div class="body">delivered / opened / clicked / bounced / complained 全套 webhook 加 Test mode 模拟（C）。可抄：先定义状态机，再设计界面。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">用开源库获客</span><div class="body">react-email 开源、模板即代码（C）。可抄：把最常被搜索的那部分能力开源出去，流量自然回到产品。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">把「替代谁」写成 HOWTO</span><div class="body">迁移页下五个对手各一页（C）。可抄：迁移文档就是获客页，比对比表更好用。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">把安全做成默认动作</span><div class="body">MFA 强制、身份确认、自动安全检查、泄露 key 自动吊销（C：changelog）。可抄：安全不写在营销页，写在默认行为里。</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">上手成本</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任度</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>Test mode 能模拟 delivered / opened / clicked / bounced，不真发给真人（C）</li>
+        <li>事件日志能定位到「那一封」，带客户端与地区（B：logs tell specific message）</li>
+        <li>在控制台任意页面直接问 Global Agent 并让它改（C：2026-12-16）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>域名与 DNS 还是要自己配一个上午（B）</li>
+        <li>模板设计器不是所见即所得，TypeScript 包类型也出过不一致（B：G2）</li>
+        <li>大批量价格不占优、免费额度偏小（B：G2 多条 + PH Cons）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>分档订阅 + 超量按千封 + 加购 + 按次</h5><p>Free $0（3,000 封/月、100 封/天）；Pro $20/mo（50,000 封）；Scale $90/mo（100,000 封）；Enterprise 谈价（99.99% SLA）；超量 $0.90 / 1,000；加购：额外域名 $20/mo、独享 IP $30/mo（需 Scale 且日发 3,000 封以上）、SSO $150/mo；automation $0.0015/run；inbox $1/个（C：定价页）。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费 → 按量</h5><p>边界在三点：量（3,000 → 50,000 → 100,000 封）、日限（100 封 → 无限制）、治理（webhook 1 → 5 → 10、域名 3 → 10 → 1,000、SSO 从加购到企业版含）（C）。差别不在「能不能发」，在「能发多稳、能管多细」。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>入口是免费 3,000 封，但日限 100 封</h5><p>免费版给 3,000 封/月、3 个域名、3 个 inbox、10,000 次自动化、5 个 AI credits（C：定价页；域名数 2026-08-25 从 1 提到 3，C：changelog）。日限 100 封刚好够联调、不够上线——这是它最聪明的付费理由（[推断]）。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>大体对齐，账单处有张力</h5><p>对齐：按封计费与「别发垃圾邮件」的产品主张同向，用户越省越省（C）。张力：AI credits（按月发）、automation run（按次 $0.0015）、inbox（按月 $1）、加购四套计价并存（C），账单很难提前算清——这也是 G2 里「定价」反复被点名的原因（B）。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">四列都是（我的判断），不是评分：送达率工程质量、接入成本、规模化价格、群发完整度。只列有公开依据的对手——SendGrid / Mailgun / Postmark / Customer.io / Mailchimp 是它迁移页自己点名的（C）。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Resend</th>
+          <th>Amazon SES</th>
+          <th>SendGrid / Mailgun / Postmark（它自己迁移页点名的三家，C）</th>
+          <th>Customer.io / Mailchimp（营销自动化侧，C：迁移页）</th>
+          <th>自建 MTA（Postfix / 自养 IP）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>送达率工程质量（认证 / 监控 / IP）</th><td class="own">域名认证 + DNSBL 追踪 + DMARC + BIMI / VMC 指引 + 多区域发信（C）</td><td>底层最强、最便宜，但认证与退信处理要自己接（[推断]，未取得其当期定价页）</td><td>各有成熟信誉池（C：被列为迁移来源，说明体量）</td><td>营销侧强、事务侧弱（[推断]）</td><td>完全可控，信誉全靠自己（[推断]）</td></tr>
+        <tr><th>开发者接入成本</th><td class="own">SDK 覆盖 10+ 语言，一行调用（C）</td><td>高：要自己写 SMTP 与事件处理（[推断]）</td><td>中：API 老、文档多（[推断]）</td><td>中低：偏运营而非工程（[推断]）</td><td>零新依赖，但要写全套运维</td></tr>
+        <tr><th>规模化后的每千封价格</th><td class="own">Pro $20 / 50,000 封，超量 $0.90 / 1,000（C）</td><td>每千封显著更低（[推断]，未核价）</td><td>大批量更便宜（B：G2 多条「定价不够竞争性」）</td><td>按联系人计费，规模化更贵（[推断]）</td><td>边际成本最低、人力最高（[推断]）</td></tr>
+        <tr><th>群发与自动化完整度</th><td class="own">Broadcasts + Automations + Audiences（C），但缺 unsubscribe API（B）</td><td>没有广播与自动化层（[推断]）</td><td>SendGrid / Mailgun 的营销层更完整（[推断]）</td><td>自动化与旅程是它们的主场（C：被列为迁移来源）</td><td>无（[推断]）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 赢在「开发者体验 + 送达工具链 + agent 接口」三件同时成立：同一家既有 React 组件模板、又有 DMARC / BIMI 指引，还有远程 MCP（C）。对手里没看到三件齐的（[推断]）。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 被两头夹：向下被 SES 与自建用价格压（[推断]），向上被老牌 ESP 的存量合同与营销层挡（B：G2「大批量定价不够竞争性」）。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>迁移指南页：五个对手各一页 HOWTO（C：/migrate）</li>
+        <li>开发者内容与开源：react-email 组件库、代码示例、llms.txt 文档（C）</li>
+        <li>生态内置：Vercel v0、Stripe Projects、Laravel Cloud、Cursor 插件（C：changelog 2026-08 至 09）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>迁移替代回路</strong> — 五个对手各一页迁移指南（C：/migrate 下 Mailgun、SendGrid、Postmark、Customer.io、Mailchimp），把「换供应商」从工程决策降级为按文档照做。</li>
+        <li><strong>开源模板回路</strong> — react-email 是开源组件库，模板用 React 写（C：首页），开发者搜「React 邮件模板」就会落到它家门口。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>从事务邮件扩到群发与自动化（Broadcasts / Audiences / Automations，C）</li><li>从「人用控制台」扩到「agent 用控制面」（MCP / Global Agent / Agent Plugins，C）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>AI 产品与开发者工具为主战场（Vercel、Raycast、Replit、Cursor 生态，C）</li><li>内容与电商的群发侧（Broadcasts + 分段 + 分析，C）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>远程 MCP（mcp.resend.com/mcp）+ MCP Server Card，任何 agent 客户端都能发现并配置（C：changelog 2026-10-26）</li><li>Agent Plugins 标准 + Cursor Marketplace 插件（C：2026-08-13 / 08-26）</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **嵌入**。拔电测试：拿走 AI，产品照常卖 → AI 嵌入。（依据：传统工具，AI 属后加能力）</p>
+  <p class="section-intro"><strong>证据等级 B+</strong> · 六维每条都有 B 或 C：①③⑤ 有 PH 与 G2 的用户原话（B），②④⑥ 有文档、changelog、迁移页（C）；没有一手实测（A），所以不给 A，也不给最高档。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>替掉「接 SMTP + 配 DNS + 写模板 + 盯退信」这一串。原来：一个工程师几天到一周；现在：一个下午（B：week of dread → afternoon；C：Raycast 30 分钟从 SendGrid 迁完）。没替掉：域名与 DNS 仍要自己配（B：still a morning of work），送达率策略仍要人判断（B：想要更多 deliverability 指引）。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>它啃掉三件：DNS 记录生成与校验、退信 / 投诉 / 抑制列表、模板渲染与图片压缩（C）。甩回给你两件：域名在注册商的配置（B：DNS tricky）、发信策略与内容合规（B：缺 unsubscribe API）。判断：甩回的正是这个品类的真门槛——域名信誉；它把「门槛的判定」做成了产品，没把「门槛本身」接走（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>直接用：一封能送达的邮件、一个 HTTP 200 + id、完整事件回执（C）。改一两处：品牌样式与模板（B：设计器不是所见即所得）。基本重做：真要跑营销旅程时，缺 unsubscribe API 与高级分层（B），得自己拼。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>以规则校验为主：Email Compatibility Checker、Link Checker（C：changelog 2026-08-12 / 09-03）、Test mode 模拟事件不真发（C）、抑制列表防重复发送（C）、身份确认与自动安全检查（C：2026-12-04 / 12-22）。内容层没有复核：文案与受众选错，系统不拦（C：未见审批流）。→ 兜法：规则校验 + 可核对日志。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>分两半：发错对象不可逆——邮件出网关就收不回（C：只有「发送前取消 Broadcast」）；调错了很便宜——测试环境与错误码立刻告诉你（C）。所以贵不在「错一次」，在「错一万人」：一次群发事故等于一次品牌事故（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>换得掉：迁移指南把 Mailgun / SendGrid / Postmark / Customer.io / Mailchimp 都写成了步骤（C），Raycast 30 分钟换完（C）。成本在信誉重养：域名重新验证、IP 预热（C：独享 IP 自动预热）、全站 SDK 调用点（C）。小团队随时换，成规模后换一次是一个工程排期（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">官方没有披露任何指标（C：官网、定价页、安全页均无 DAU / ARR / 留存）。下面是「我会怎么管这门生意」，标 [推断]。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>周净投递量（delivered 且未被 bounce / 投诉扣减的邮件数）</h5>
+      <p>它按封收钱、靠信誉活着；净投递既是收入，也是信誉健康度（[推断]）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>已验证域名数（新增发信身份）</h5>
+      <p>域名是它的计费与信任单位，验证通过即一个可长期发信的主体进来了（C：域名数按档位给）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>注册到首封 delivered 的时长</h5>
+      <p>整套卖点就是「一个下午接完」，这个时长就是产品的核心承诺（B：week of dread → afternoon）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>非人类调用占比（SDK / CLI / MCP / Agent）</h5>
+      <p>agent 化之后，谁在调用决定它是「开发者工具」还是「agent 基础设施」（C：MCP、Global Agent、Agent Plugins）。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>投诉率与退信率 + 误发事故数（一次群发错发）</h5>
+      <p>邮件生意的死法是信誉塌方而不是功能落后；1 星评论「20 分钟一封」这类事故一条就够（B）。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>没有把「省下来的工程师时间」变成可展示的指标</h5>
+      <p>它卖的是省时间与省焦虑（B），公开面却只有封数与事件数；客户一旦拿它和 SES 比价，缺的正是这张「省了多少人天」的账（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">群发之后没有后悔药</span><span class="sev">高</span></div>
+      <div class="body">邮件出了网关不可逆，系统只能「发送前取消」（C：Cancel Broadcast API）；退订链路还要自己接（B：缺 unsubscribe API）。为什么重要：这是它唯一一处「错了全靠人」的地方。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">模板设计器不是所见即所得</span><span class="sev">高 · High</span></div>
+      <div class="body">用户原话：template designer not WYSIWYG，links 也可以更容易（B：G2）。为什么重要：它把「工程师爽」做满了，却给「运营自己改」留了口子。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">域名与 DNS 仍要一个上午</span><span class="sev">中</span></div>
+      <div class="body">PH 原话：Domain and DNS setup still morning of work（B）；G2 也提到 DNS tricky、上线引导需要更多 deliverability 指引（B）。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">送达率偶发塌方</span><span class="sev">中 · Medium</span></div>
+      <div class="body">1 星原话：Currently taking me over 20 minutes per email（B）。为什么重要：邮件是「一次事故等于一次品牌事故」的品类，长尾差评的杀伤力比功能缺失大。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四条风险按「概率 × 严重度」排，缓解措施写可执行动作，不写「加强沟通」。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>大批量场景被 SES 与老牌 ESP 用价格反超</strong></td><td>商业化</td><td class="sev-med">中</td><td>高</td><td>把「省下的人天」折算进 TCO 对比页，而不是只比每千封单价；同时用独享 IP 与多区域守住高端（C 已有能力）。</td></tr>
+      <tr><td><strong>发信被云平台与 agent 直接内嵌，控制台价值被抽走</strong></td><td>竞争</td><td class="sev-high">高</td><td>中</td><td>既然自己做 MCP 与 Agent Plugins（C），就把「agent 发信的审计与配额」做成产品：谁批准、发了多少、错在谁。</td></tr>
+      <tr><td><strong>送达率事故一次即信任塌方</strong></td><td>信任</td><td class="sev-high">高</td><td>低</td><td>对外保持状态页与投递延迟分位可见（C：状态页存在），对内把 DNSBL 追踪与域名监控做成默认告警（C 已有）。</td></tr>
+      <tr><td><strong>计费结构复杂化，客户账单不可预估</strong></td><td>商业化</td><td class="sev-med">中</td><td>中</td><td>把 AI credits、automation run、inbox 合成一个统一预算上限（现在只有各自的 pay-as-you-go 开关，C）。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>（我的判断）把「送达率体检」做成可外发的公开报告</h5>
+      <div class="desc">它已能追踪 DNSBL、DMARC、BIMI / VMC（C），但结论只在控制台里。做成一张可分享的「域名健康卡」，每张卡都是获客入口，也是销售手里的弹药。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>（我的判断）给 1-3 人团队做「AI 邮件工程师」档位</h5>
+      <div class="desc">AI 能力现在用 credits 计量（5 / 100 / 500，C），本质是按次卖脑子。把「帮我写邮件 + 查为什么进垃圾箱 + 自动改配置」包成固定月费，比 credits 更贴近小团队心智。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>（我的判断）把合规件做成一键模块</h5>
+      <div class="desc">用户明确点名缺 unsubscribe API endpoint（B），而 GDPR 与 CAN-SPAM 是它自己在讲的（C：安全页、抑制列表）。补齐退订、偏好中心与同意记录，等于把「合规」从文案变成勾选项。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>（我的判断）最该下的一注：把 agent 的「批准层」做成产品</h5>
+      <div class="desc">Global Agent 现在能直接改账号（C：2026-12-16），MCP 能让任意 agent 动你的域名与发信（C）。真正的赌注不是让它更能干，而是让「agent 动手前必须有人一键批准、事后可追责」成为标准件——谁定义这一层，谁就拿走 agent 时代的邮件控制权。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>（我的判断）如果它敢做：邮件信誉的结算层</h5>
+      <div class="desc">任何程序发信前先问一句「今天这个域名还能发多少、会不会进垃圾箱」，按这个决策收费。做到这一步，它卖的不是封数而是「发信许可」，定价从用量转向风险。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>赢在把「邮件能不能进收件箱」这件脏活做成了可调用接口：SDK 覆盖 10+ 语言、送达工具链齐（DMARC / BIMI / DNSBL / 多区域）、群发与自动化也在（C）；用户原话统一落在「从一周恐惧到一个下午」（B）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>断在两处：一是规模化后的价格（B：G2 反复点名定价，PH 的 Cons 里也是定价）；二是内容层完全不兜错（C：无撤回、无审批，只有发送前取消），一次群发错发就是品牌事故。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>护城河是真的但不厚：信誉池、域名认证、抑制列表、生态内置与迁移摩擦（C）都不好搬；但接口层本身可复制，向下被 SES 的价格压、向旁被云平台内嵌（[推断]）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单只取本篇拿得到公开证据的对手：底层发信（Amazon SES，[推断]）、被它自己迁移页点名的老牌 ESP（SendGrid、Mailgun、Postmark，C）、营销自动化侧（Customer.io、Mailchimp，C：同为迁移页来源）、以及自建 MTA（Postfix + 自养 IP，[推断]）。</p><table class="risk-table"><thead><tr><th>对手</th><th>它守的阵地</th><th>Resend 怎么打</th></tr></thead><tbody><tr><td>Amazon SES</td><td>价格与云原生集成（[推断]）</td><td>不拼单价，拼「接完就走」的 DX 与送达工具链（C）</td></tr><tr><td>SendGrid / Mailgun</td><td>存量合同与批量价格（B：G2 多条点名批量定价）</td><td>迁移页逐页拆解，把切换成本压到「照文档做」（C）</td></tr><tr><td>Postmark</td><td>「只做事务邮件」的纯净信誉（[推断]）</td><td>同样的事务侧，但补上群发、自动化与 agent 接口（C）</td></tr><tr><td>Customer.io / Mailchimp</td><td>旅程与运营侧（C：迁移来源）</td><td>用 Broadcasts + Audiences 从工程侧往上吃（C）</td></tr><tr><td>自建 MTA</td><td>完全可控（[推断]）</td><td>卖「不用自己养 IP 与退信」（C：抑制列表、独享 IP 预热）</td></tr></tbody></table>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>这一行的底座差别不在模型，在「谁持有 IP 与信誉」。Resend 的公开叙事是：共享 IP 池按区域投放（北美 / 南美 / 欧洲 / 亚洲）+ 域名级认证（DKIM / SPF / DMARC）+ 主动 DNSBL 追踪与移除申诉 + 抑制列表 + 独享 IP 自动预热与扩缩（C：首页与定价页）。SES 的底座是 AWS 自有的 ISP 关系与全球网络，用户自己写认证与退信处理（[推断]）。SendGrid / Mailgun 是自建 MTA 加多年信誉池（[推断]）。Postmark 走「事务与营销分池」策略换取纯净度（[推断]）。Customer.io / Mailchimp 的重心在联系人图谱与旅程编排，发信底层可外挂（[推断]）。<strong>护城河判断（我的判断，[推断]）</strong>：真正难复制的是「IP 信誉 + 申诉关系 + 抑制数据」这三件需要时间与事故积累的东西，不是 API；Resend 已经把它做成了产品零件（C），这是它比纯 API 包装层更硬的地方。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 可迁移机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>三段可直接搬走的做法，不涉及抄代码，只涉及结构与定价思路（我的判断）：</p><table class="risk-table"><thead><tr><th>可迁移点</th><th>它现在怎么做</th><th>怎么搬到小团队产品</th></tr></thead><tbody><tr><td>（我的判断）迁移文档即获客页</td><td>五个对手各一页 HOWTO（C：/migrate）</td><td>把「从 X 换过来」写成可执行步骤，比对比表更能截流搜索意图</td></tr><tr><td>（我的判断）状态机先于界面</td><td>delivered / opened / bounced / complained 全套事件 + Test mode 模拟（C）</td><td>任何异步产品先定事件与状态，再用界面呈现，AI 才能接进去</td></tr><tr><td>（我的判断）免费额度按「日限」切</td><td>3,000 封/月但 100 封/天（C）</td><td>免费给够联调、卡住生产，是最自然的付费理由，且不伤体验</td></tr></tbody></table>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p><strong>流量侧（C 为主，节奏为[推断]）</strong>：①迁移与替代词——官网 /migrate 下五个对手逐页，直接吃「X alternative / migrate from X」；②开发者搜索——开源 React Email 组件库与文档 llms.txt（C），吃「React 邮件模板」这类高意图词；③生态分发——Vercel v0、Stripe Projects、Laravel Cloud、Cursor Marketplace 内置（C：changelog 2026-08 至 09），用户在新项目里第一眼就遇到它；④口碑——PH 287 条评论与 G2 4.8/5（C），但 PH 页面被 Cloudflare 拦截，本篇只引用抓到的评论原文。</p><p><strong>变现侧（C：定价页）</strong>：四条腿——封数订阅（3,000 / 50,000 / 100,000）、超量每千封、加购（域名 / 独享 IP / SSO）、按次（automation run、inbox）。AI 另开一本账：AI credits 5 / 100 / 500（C）。<strong>（我的判断）</strong>这套结构的好处是随用量自然升级、坏处是账单难预估，G2 上「定价」被反复点名（B）正是它的外部回声；真正的杠杆在把「省下的人天」卖进企业合同，而不是继续加计价器。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://resend.com/" target="_blank" rel="noopener">Resend 官网首页（C：定位 Email for developers；10+ 语言 SDK；Test mode 模拟投递事件；modular webhooks；MCP 入口；Deliverability 含 DNSBL 追踪、多区域、BIMI、独享 IP 预热、抑制列表；Raycast 等客户证言）</a></li>
+    <li><a href="https://resend.com/pricing" target="_blank" rel="noopener">Resend 定价页（C：Free 3,000 封/月 100 封/天；Pro $20 50,000 封；Scale $90 100,000 封；Enterprise 99.99% SLA；超量 $0.90/1,000；加购域名 $20/mo、独享 IP $30/mo、SSO $150/mo；Automations $0.0015/run；Inboxes $1/个；AI credits 5/100/500；功能矩阵）</a></li>
+    <li><a href="https://resend.com/changelog" target="_blank" rel="noopener">Resend 更新日志（C：Global Agent 2026-12-16；Automated Security Checks 2026-12-22；Identity Check Protection 2026-12-04；Product Feedback API 2026-12-14；MCP Server Card 2026-10-26；Agent Plugins 标准 2026-08-13；Cursor 插件 2026-08-26；Link Checker 2026-09-03；Email Compatibility Checker 2026-08-12；免费版 3 域名 2026-08-25；Vercel v0 与 Stripe Projects 集成）</a></li>
+    <li><a href="https://resend.com/docs" target="_blank" rel="noopener">Resend 文档（C：开始只需自带域名 + API key；事务邮件与 Broadcasts 两类；文档索引 llms.txt）</a></li>
+    <li><a href="https://resend.com/migrate" target="_blank" rel="noopener">Resend 迁移指南（C：逐页点名 Mailgun、SendGrid、Postmark、Customer.io、Mailchimp 五个替代对象）</a></li>
+    <li><a href="https://resend.com/security" target="_blank" rel="noopener">Resend 安全页（C：GDPR 合规、SOC 2 第三方审计、数据保护措施）</a></li>
+    <li><a href="https://mcp.resend.com/mcp" target="_blank" rel="noopener">Resend 远程 MCP 服务（C：mcp.resend.com/mcp，agent 客户端可直接发现并操作）</a></li>
+    <li><a href="https://www.producthunt.com/products/resend/reviews" target="_blank" rel="noopener">Product Hunt 评论区（B：287 条评论；Pros 计数 developer-friendly API 22 / easy setup 24 / reliable delivery 19；Cons 含定价、送达慢、缺 unsubscribe API；保留逐条原文引用）</a></li>
+    <li><a href="https://www.g2.com/products/resend/reviews" target="_blank" rel="noopener">G2 评论区（B：4.8/5，5 星 90%；差评侧原文含定价不够竞争性、TypeScript 包类型不一致、模板设计器非所见即所得、DNS 与上手引导、送达慢）</a></li>
+    <li><a href="https://getleadwave.io/dossier/resend" target="_blank" rel="noopener">第三方公司档案（C：2023 年成立、Zeno Rocha 等创立、YC 与 a16z、Series A $18M 2024-12、自称 2025 起盈利、57 人、2026-11-25 自述 6,000,000 用户；收入与估值未公开）</a></li>
+    <li><a href="https://resend-status.com/" target="_blank" rel="noopener">Resend 状态页（C：作为投递延迟与可用性对外披露的通道存在）</a></li>
+    <li><a href="https://react.email/" target="_blank" rel="noopener">React Email 开源组件库（C：模板用 React 组件生成，官网首页与文档均指向该库）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

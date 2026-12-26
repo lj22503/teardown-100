@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · Resend — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-resend.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-resend.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-26</span>
+  <span class="dot"></span>
+  <span>Product: Resend（开发者邮件基础设施）</span>
+</div>
+
+<h1>Resend<span class="tag">Turns "get the email into the inbox, not the spam folder" into one SDK call — subscription by send volume, with AI and agents metered through credits and MCP.</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">Transactional email API → developer email infrastructure (now with an agent control plane)</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">Company says 6,000,000 users (Nov 25, 2026, per a third-party dossier, C); customer wall includes Vercel, Raycast, Gumroad, Replit, Turso and MrBeast (C); 287 Product Hunt reviews (C)</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Tiered subscription by send volume + per-thousand overage + add-ons (domains / dedicated IPs / SSO) + per-run automations (C)</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Growth edging into maturity: founded 2023, $18M Series A (Dec 2024, led by a16z), says it has been profitable since 2025, 57 people (third-party dossier, C); three subscription tiers + enterprise + add-ons (C)</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. 16 Competitive map</a></li>
+    <li><a href="#s17">17. 17 Competitive technical base</a></li>
+    <li><a href="#s18">18. 18 Transferable opportunities</a></li>
+    <li><a href="#s19">19. 19 Traffic and monetisation breakdown</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Full disclosure. Known (C): pricing and add-on rules, SDK and feature inventory, events and webhooks, Test mode, MCP and Global Agent, domain and deliverability tooling, the five rivals named on its migration pages, SOC 2 / GDPR, company size and funding (third-party dossier). Quotes (B): 20+ usable descriptions from 287 PH reviews and the G2 critical side. Missing: a first-hand test (A), a real bill (no measured credit curve) and real deliverability statistics (no public data).
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>It turned the dirty work of "will this email land" into an API, and it absorbed the trust cost of "who sends on our behalf" — the moat is the reputation pool and migration friction, the shackle is price once you scale.</h2>
+    <div class="sub"><p>Resend is not in the marketing-tool box: it calls itself Email for developers and sells SDKs, SMTP and deliverability engineering (C). In H2 2026 it handed the control plane to agents: remote MCP, Global Agent, a Cursor plugin and the Agent Plugins standard (C: changelog 2026-08-13 / 08-26 / 12-16).</p><p>The money comes from three places: volume (Free 3,000 / Pro 50,000 / Scale 100,000), add-ons (extra domains $20/mo, dedicated IPs $30/mo, SSO $150/mo) and per-unit charges (automation runs at $0.0015, inboxes at $1 each) (C: pricing page).</p></div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">4.8 / 5 (G2 capture shows 90% five-star and 10% four-star across 10 readable reviews; 287 PH reviews used as background only, not for conclusions) / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>First, what step it replaces</strong> — It replaces the whole chain of "wire up SMTP, configure DNS, write templates, watch bounces" (C: docs say you only need your own domain and an API key). The numbers come from users: transactional email went from "a week of dread" to an afternoon (B: PH review); Raycast finished its SendGrid switch in 30 minutes (C: customer quote on the site). What it does not replace: you still spend a morning on domain and DNS setup (B).</li>
+    <li><strong>Then, how the money is made</strong> — Free gives 3,000 emails a month but only 100 a day; Pro at $20/mo gives 50,000 with no daily cap; Scale at $90/mo gives 100,000 plus a dedicated-IP add-on; overage is $0.90 per 1,000 (C). The two books that are hard to forecast are AI credits (5 / 100 / 500) and automation runs ($0.0015 each) (C).</li>
+    <li><strong>Finally, where it cracks</strong> — Three places: at volume it gets undercut on price by SES and the established ESPs (B: repeated G2 complaints about pricing); an occasional deliverability collapse is a disaster (B: the 1-star "20 minutes per email"); and the content layer has no safety net at all — once it is sent, it is gone (C: cancellation only before sending).</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+Time to value: not tested | Core loop frequency: sending daily, log checks a few times a week, provider switch almost never | Moat (my judgement): 6/10
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Resend is a sending layer for developers: one REST / SMTP interface pushes transactional and bulk mail out, with domain authentication, bounce and complaint handling, webhook events, template and React component rendering built in, and the whole surface exposed to MCP and agents (C).</div>
+      <h4>Core user promise</h4>
+      <p>Official line: "The best way to reach humans instead of spam folders." (C: homepage hero)</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>It positions itself as developer email infrastructure: on one side the SMTP / API base layer (SES, Mailgun, Postmark, SendGrid), on the other marketing automation (Customer.io, Mailchimp), with DX, deliverability tooling and MCP wedged in between (C + [inferred]). The harshness of that slot: reputation pulls it up, price pulls it down, and neither side is a place where it alone sets the rules.</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>Buyers account for saved engineer time as money rather than comparing list price per thousand — if not, SES undercuts it all the way at volume ([inferred]).</li>
+        <li>Agent sending becomes normal and buyers demand a human approval — if agents are allowed to send unapproved, the console's value hollows out further ([inferred]).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="Not tested here and no hot-linkable UI screenshot was obtained (PH and G2 pages were blocked; site imagery is marketing material, not interface evidence)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>Not tested here and no hot-linkable UI screenshot was obtained (PH and G2 pages were blocked; site imagery is marketing material, not interface evidence)</figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span></figcaption></figure>
+    <figure class="shot"><img src="" alt="" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>Solo developers and small engineering teams</strong> — They want "done in an afternoon": SDKs cover Node / Python / Go / Rust / Java / Elixir / .NET / PHP / Ruby (C); B: "fast integration" (counted 16 times on PH).</li>
+        <li><strong>Backend and platform teams at growing SaaS companies</strong> — They want deliverability plus diagnosability: IP and domain monitoring, DNSBL tracking, DMARC, BIMI + VMC guidance (C); B: "logs tell specific message".</li>
+        <li><strong>Growth and lifecycle marketing (the Broadcasts side)</strong> — Same contact base for bulk and automation: Audiences, Automations (10,000 runs free), broadcast analytics (C); B: "per-template analytics would make debugging faster" — this side is still thin.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> Launching verification and password-reset email; sending the first newsletter; the incumbent provider starts landing in spam or raises prices (B + C).</p>
+      <p><strong>Frequency:</strong> Transactional sending happens continuously every day (C: billed per email); a human opens the dashboard a few times a week; agents call on every event (C: MCP).</p>
+      <p><strong>Context:</strong> Mostly inside code (SDK / SMTP / REST), dashboard for logs and events, IDE and chat via the remote MCP server (C: mcp.resend.com/mcp, Cursor plugin).</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Get a verification email into a real inbox in fifteen minutes, and know whether it actually arrived (C: Test mode, event log, HTTP 200 with an id). <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Stop worrying that this launch will land entirely in spam, and stop begging ops to change one line of copy (B: week of dread to afternoon). <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Be the person on the team who "has sending handled": DNS, DMARC, bounces and complaints all traceable (C: Verify DNS records, IP and domain monitoring). <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">An event needs an email</div>
+      <div class="why">Sign-up, password reset, payment succeeded, weekly digest — the business event calls the API directly (C: RESTful API, SDKs, SMTP relay).</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">One call, one id</div>
+      <div class="why">resend.emails.send returns HTTP 200 with a message id, or an error object on failure (C: homepage code sample).</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">See the delivery state</div>
+      <div class="why">delivered / opened / clicked / bounced / complained all flow into webhooks and logs (C: modular webhooks).</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">Reputation compounds</div>
+      <div class="why">A shared IP pool, suppression list and domain monitoring make deliverability a maintained state, so every send teaches you how to send (C).</div>
+    </div>
+  </div>
+  <div class="loop-note">"What the loop really teaches: email is not a one-off API call but a reputation asset you keep maintaining — which is exactly why nobody wants to touch it again once it is wired in ([inferred])."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Acquisition is a three-part motion: migration guides (one page each for Mailgun, SendGrid, Postmark, Customer.io and Mailchimp, C), search traffic from the open-source React Email library (C), and a free tier you can actually run (C).</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>The first time that email flips from delivered to opened in the dashboard, with the client and region attached (C: Test mode and the event stream). Not tested here, so no timing is claimed.</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>Reputation accumulates on their side: domain authentication, IP pool, suppression list (C) — switching means raising all of it again.</li>
+        <li>Code embedding: SDK call sites are spread across the codebase (C), so replacement lands in an engineering sprint.</li>
+        <li>Ecosystem embedding: Vercel v0, Stripe Projects and Laravel Cloud provision it directly (C: changelog 2026-09); the more of those you use, the harder it is to pull out.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>No in-product viral loop. Spread comes from developer code samples and templates being copied (C: homepage snippets, react-email) and from listings inside agent ecosystems (C: Cursor Marketplace, MCP Server Card). Slow word-of-mouth ([inferred]).</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Emails (single transactional message)</span><div class="desc">One call, one id, one complete event chain (C).</div></div>
+    <div class="surface"><span class="name">Broadcasts (bulk)</span><div class="desc">Contacts, segments, scheduling, analytics, plus duplicate, cancel and clicked-links APIs (C: changelog 2026-08 to 09).</div></div>
+    <div class="surface"><span class="name">Audiences (contacts)</span><div class="desc">Import, properties and segments feeding Broadcasts and Automations (C).</div></div>
+    <div class="surface"><span class="name">Automations</span><div class="desc">Triggered sequences; 10,000 runs included, then $0.0015 per run (C: pricing page).</div></div>
+    <div class="surface"><span class="name">Domains and deliverability tools</span><div class="desc">DNS verification, DNSBL tracking, DMARC, BIMI / VMC guidance, IP and domain monitoring (C).</div></div>
+    <div class="surface"><span class="name">Agent control plane</span><div class="desc">Remote MCP, Global Agent, Cursor plugin, Agent Plugins standard (C: changelog 2026-08 / 10 / 12).</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">Team / workspace — the boundary for billing, permissions, MFA and SSO (C)</span>
+    <span class="entity">Domain — the sending identity; only counts once verified (C)</span>
+    <span class="entity">Email — the smallest unit of billing and events (C)</span>
+    <span class="entity">Audience / contact / segment — the bulk-side assets (C)</span>
+    <span class="entity">Event / webhook / API key — the interfaces programs consume (C)</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>The product is organised around the send lifecycle: Domain (identity) → Email / Broadcast (content) → Event / webhook (result) → Analytics (improvement) (C). Navigation is a feature list rather than a task flow, which matches "mostly used from code, occasionally opened" ([inferred]).</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>The daily entry point is deliberately moved outside the dashboard: send from code (SDK), edit from the IDE (Cursor plugin and MCP), and ask from any dashboard page (Global Agent, C: 2026-12-16).</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">The craft in one line: it decomposes "will the email arrive" into verifiable parts — state, events, authentication, alerts — and ships each as a default (C).</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Compress configuration into the shortest path</span><div class="body">DNS records are generated, verified and re-checked in one place in the console (C). Copy this: shrink the step that makes people quit, instead of writing a longer document about it.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">Events before interface</span><div class="body">The full set of delivered / opened / clicked / bounced / complained webhooks plus Test mode simulation (C). Copy this: define the state machine, then design the screen.</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">Acquire with an open-source library</span><div class="body">react-email is open source and templates are code (C). Copy this: open-source the part people search for, and the traffic returns to the product.</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">Write "who we replace" as a HOWTO</span><div class="body">Five rivals, five migration pages (C). Copy this: migration docs are acquisition pages, better than a comparison table.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name">Make security a default action</span><div class="body">MFA enforcement, identity confirmation, automated security checks, automatic revocation of leaked API keys (C: changelog). Copy this: put security in default behaviour, not on a marketing page.</div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Onboarding cost</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>Test mode simulates delivered / opened / clicked / bounced without emailing real people (C)</li>
+        <li>The event log points at that specific message, with client and region (B: logs tell specific message)</li>
+        <li>Ask Global Agent on any dashboard page and have it make the change (C: 2026-12-16)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>Domain and DNS still cost you a morning (B)</li>
+        <li>The template designer is not WYSIWYG, and the TypeScript package types have been inconsistent (B: G2)</li>
+        <li>Pricing at volume is not competitive and the free tier is small (B: multiple G2 and PH negatives)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Tiered subscription + per-thousand overage + add-ons + per-unit</h5><p>Free $0 (3,000 emails a month, 100 a day); Pro $20/mo (50,000); Scale $90/mo (100,000); Enterprise by sales (99.99% SLA); overage $0.90 per 1,000; add-ons: extra domains $20/mo, dedicated IPs $30/mo (Scale, above 3,000 sends a day), SSO $150/mo; automations $0.0015 per run; inboxes $1 each (C: pricing page).</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Free → metered</h5><p>The boundary is threefold: volume (3,000 → 50,000 → 100,000), the daily cap (100 → unlimited), and governance (webhooks 1 → 5 → 10, domains 3 → 10 → 1,000, SSO moving from an add-on into Enterprise) (C). The difference is not whether you can send, but how reliably and how finely you can govern.</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>The entry point is 3,000 free emails, but only 100 a day</h5><p>Free includes 3,000 emails a month, 3 domains, 3 inboxes, 10,000 automation runs and 5 AI credits (C: pricing page; domains went from 1 to 3 on 2026-08-25, C: changelog). A 100-a-day cap is exactly enough for integration and not enough for production — the smartest upgrade trigger in the product ([inferred]).</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Broadly aligned, with tension on the bill</h5><p>Aligned: per-email billing pulls in the same direction as "don't send spam", since users save by sending less (C). Tension: four meters run at once — AI credits (monthly), automation runs (per run at $0.0015), inboxes ($1 each per month) and add-ons (C) — so the bill is hard to forecast, which is why pricing keeps coming up on G2 (B).</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">All four columns are my judgement, not a score: deliverability engineering, integration cost, price at scale, bulk completeness. Only competitors with public evidence are listed — SendGrid, Mailgun, Postmark, Customer.io and Mailchimp are named by Resend's own migration pages (C).</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Resend</th>
+          <th>Amazon SES</th>
+          <th>SendGrid / Mailgun / Postmark (the three its own migration page names, C)</th>
+          <th>Customer.io / Mailchimp (the marketing-automation side, C: migration page)</th>
+          <th>Self-hosted MTA (Postfix / your own IPs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Deliverability engineering (authentication / monitoring / IPs)</th><td class="own">Domain authentication + DNSBL tracking + DMARC + BIMI / VMC guidance + multi-region sending (C)</td><td>Strongest and cheapest at the base layer, but authentication and bounce handling are yours ([inferred]; its current pricing page was not retrieved)</td><td>Each has a mature reputation pool (C: listed as migration sources, which implies scale)</td><td>Strong on marketing, weak on transactional ([inferred])</td><td>Fully controllable, reputation entirely on you ([inferred])</td></tr>
+        <tr><th>Cost to integrate</th><td class="own">SDKs for 10+ languages, one call (C)</td><td>High: you write the SMTP and event handling yourself ([inferred])</td><td>Medium: older APIs, plenty of docs ([inferred])</td><td>Medium-low: built for operators, not engineers ([inferred])</td><td>No new dependency, but you own the whole operations manual</td></tr>
+        <tr><th>Price per thousand at scale</th><td class="own">Pro $20 for 50,000 emails, $0.90 per extra 1,000 (C)</td><td>Significantly lower per thousand ([inferred], price not verified)</td><td>Cheaper at high volume (B: repeated G2 complaints that pricing is not competitive)</td><td>Priced per contact, so it gets expensive at scale ([inferred])</td><td>Lowest marginal cost, highest labour ([inferred])</td></tr>
+        <tr><th>Bulk and automation completeness</th><td class="own">Broadcasts + Automations + Audiences (C), but no unsubscribe API (B)</td><td>No broadcast or automation layer ([inferred])</td><td>SendGrid and Mailgun have deeper marketing layers ([inferred])</td><td>Journeys and automation are their home turf (C: listed as migration sources)</td><td>None ([inferred])</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> It wins where developer experience, deliverability tooling and an agent interface hold at once: the same vendor ships React templates, DMARC / BIMI guidance and a remote MCP server (C). No rival was found with all three ([inferred]).</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> Squeezed from both sides: SES and self-hosting undercut it on price ([inferred]), while established ESPs block it upward with existing contracts and deeper marketing layers (B: G2 on pricing at volume).</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>Migration guide pages: one HOWTO per rival (C: /migrate)</li>
+        <li>Developer content and open source: the react-email library, code samples, llms.txt docs (C)</li>
+        <li>Built into other ecosystems: Vercel v0, Stripe Projects, Laravel Cloud, Cursor plugin (C: changelog 2026-08 to 09)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Switch-and-migrate loop</strong> — One migration guide per rival (C: Mailgun, SendGrid, Postmark, Customer.io, Mailchimp under /migrate), turning "change provider" from an engineering decision into following a document.</li>
+        <li><strong>Open-source template loop</strong> — react-email is an open-source component library and templates are React (C: homepage), so anyone searching "React email template" lands at their door.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>From transactional into bulk and automation (Broadcasts / Audiences / Automations, C)</li><li>From a console for humans to a control plane for agents (MCP / Global Agent / Agent Plugins, C)</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>AI products and developer tools as the beachhead (Vercel, Raycast, Replit, the Cursor ecosystem, C)</li><li>The bulk side for content and commerce (Broadcasts + segments + analytics, C)</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Remote MCP (mcp.resend.com/mcp) plus an MCP Server Card, so any agent client can discover and configure it (C: changelog 2026-10-26)</li><li>Agent Plugins standard plus a Cursor Marketplace plugin (C: 2026-08-13 / 08-26)</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **嵌入**. 拔电测试：拿走 AI，产品照常卖 → AI 嵌入 (basis: 传统工具，AI 属后加能力)</p>
+  <p class="section-intro"><strong>Evidence grade B+</strong> · Every dimension carries a B or C: 1, 3 and 5 rest on Product Hunt and G2 quotes (B); 2, 4 and 6 rest on docs, changelog and migration pages (C). There is no first-hand test (A), hence no A and no top grade.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>It replaces "wire up SMTP + configure DNS + write templates + watch bounces". Before: an engineer, days to a week. Now: an afternoon (B: week of dread to afternoon; C: Raycast switched from SendGrid in 30 minutes). Not replaced: domain and DNS setup is still your morning (B: "still morning of work"), and deliverability strategy is still a human call (B: wants more built-in guidance).</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>It eats three jobs: DNS record generation and verification, bounce / complaint / suppression handling, template rendering and image compression (C). It hands back two: configuring the domain at your registrar (B: DNS is tricky) and sending strategy plus content compliance (B: no unsubscribe API). My read: what comes back is the real barrier in this category — domain reputation. It productised the assessment of that barrier, not the barrier itself ([inferred]).</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>Usable as-is: a delivered email, an HTTP 200 with an id, a complete event receipt (C). Small edits: brand styling and templates (B: the designer is not WYSIWYG). Real rebuild: running actual marketing journeys — missing unsubscribe API and advanced layering (B), so you assemble it yourself.</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>Mostly rule-based checks: Email Compatibility Checker and Link Checker (C: changelog 2026-08-12 / 09-03), Test mode simulating events without real sends (C), suppression lists against repeat sends (C), identity confirmation and automated security checks (C: 2026-12-04 / 12-22). No content-level review: pick the wrong copy or the wrong audience and nothing stops you (C: no approval flow described). So: rule checks plus auditable logs.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>It splits in two: sending to the wrong people is irreversible — once the mail leaves the gateway it cannot be recalled (C: only "cancel a scheduled broadcast"); breaking the integration is cheap — test mode and error codes tell you immediately (C). So the cost is not one error, it is ten thousand at once: one bad broadcast equals one brand incident ([inferred]).</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>Switchable: the migration guides walk through Mailgun, SendGrid, Postmark, Customer.io and Mailchimp (C), and Raycast finished in 30 minutes (C). The cost is re-raising reputation: reverify domains, warm IPs (C: automatic dedicated-IP warming) and touch every SDK call site (C). Small teams switch anytime; at scale it is a sprint ([inferred]).</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">No metrics are public (C: neither site, pricing page nor security page discloses DAU, ARR or retention). What follows is how I would run the business, tagged [inferred].</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>Weekly net delivered volume (delivered emails, minus bounces and complaints)</h5>
+      <p>It bills per email and lives on reputation; net delivery is simultaneously revenue and reputation health ([inferred]).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>Verified domains (new sending identities)</h5>
+      <p>The domain is its unit of billing and trust; verification means a durable sender has arrived (C: domains are allocated per tier).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Time from signup to first delivered email</h5>
+      <p>The whole pitch is "done in an afternoon", so this span is the product's core promise (B: week of dread to afternoon).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>Share of non-human calls (SDK / CLI / MCP / agent)</h5>
+      <p>After the agent shift, who calls decides whether it is a developer tool or agent infrastructure (C: MCP, Global Agent, Agent Plugins).</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>Complaint and bounce rates + mis-send incidents (one bad broadcast)</h5>
+      <p>Email businesses die of reputation collapse, not feature gaps; one 1-star "20 minutes per email" incident is enough (B).</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>The engineer-hours saved are never turned into a visible metric</h5>
+      <p>It sells saved time and saved anxiety (B), yet publishes only volume and events; the moment a buyer compares it with SES, the missing number is exactly "how many person-days did this save" ([inferred]).</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">No undo after a broadcast</span><span class="sev">高 · High</span></div>
+      <div class="body">Once mail leaves the gateway it cannot be recalled; the system only offers pre-send cancellation (C: Cancel Broadcast API), and the unsubscribe path is yours to build (B: no unsubscribe API). Why it matters: this is the one place where a mistake is entirely on the human.</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">The template designer is not WYSIWYG</span><span class="sev">高 · High</span></div>
+      <div class="body">User quote: template designer not WYSIWYG, and links could be easier (B: G2). Why it matters: it maximises engineer delight but leaves a gap for marketers editing their own content.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Domain and DNS still cost a morning</span><span class="sev">中 · Medium</span></div>
+      <div class="body">PH quote: "Domain and DNS setup still morning of work" (B); G2 adds that DNS is tricky and onboarding needs more deliverability guidance (B).</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Deliverability occasionally collapses</span><span class="sev">中 · Medium</span></div>
+      <div class="body">1-star quote: "Currently taking me over 20 minutes per email" (B). Why it matters: in email, one incident is one brand incident, so long-tail negatives hurt more than missing features.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Four risks ranked by likelihood × severity; mitigations are concrete actions, not "improve communication".</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Undercut on price at high volume by SES and established ESPs</strong></td><td>Monetisation</td><td class="sev-med">Medium</td><td>High</td><td>Put saved person-days into a TCO comparison instead of comparing list price per thousand; keep the high end locked with dedicated IPs and multi-region (C: already available).</td></tr>
+      <tr><td><strong>Sending gets embedded into clouds and agents, hollowing out the console</strong></td><td>Competition</td><td class="sev-high">High</td><td>Medium</td><td>Since it ships MCP and Agent Plugins itself (C), productise the audit and quota layer for agent sending: who approved, how much went out, who is accountable.</td></tr>
+      <tr><td><strong>One deliverability incident collapses trust</strong></td><td>Trust</td><td class="sev-high">High</td><td>Low</td><td>Keep the status page and delivery-latency percentiles public (C: a status page exists), and make DNSBL tracking plus domain monitoring default alerts (C: already available).</td></tr>
+      <tr><td><strong>Billing complexity makes customer bills unpredictable</strong></td><td>Monetisation</td><td class="sev-med">Medium</td><td>Medium</td><td>Merge AI credits, automation runs and inboxes behind one budget cap (today each has only its own pay-as-you-go toggle, C).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>(My take) Turn the deliverability check-up into a shareable public report</h5>
+      <div class="desc">It already tracks DNSBL, DMARC, BIMI / VMC (C), but the verdict lives inside the console. A shareable "domain health card" would be both an acquisition surface and sales ammunition.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>(My take) Build an "AI email engineer" tier for 1-3 person teams</h5>
+      <div class="desc">AI capability is metered in credits (5 / 100 / 500, C) — essentially selling thinking by the unit. Bundling "write the email + explain why it hit spam + fix the config" into a flat monthly fee matches how small teams think better than credits do.</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>(My take) Ship compliance as a one-click module</h5>
+      <div class="desc">Users explicitly call out the missing unsubscribe API endpoint (B), while GDPR and CAN-SPAM are things Resend itself talks about (C: security page, suppression lists). Adding unsubscribe, a preference centre and consent records turns compliance from copy into a checkbox.</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>(My take) The bet worth making: productise the approval layer for agents</h5>
+      <div class="desc">Global Agent can already change the account (C: 2026-12-16), and MCP lets any agent touch your domains and sending (C). The bet is not making it more capable but making "an agent may act only after a human approves, with a trail afterwards" a standard part — whoever defines that layer takes email control in the agent era.</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>(My take) If it dares: the settlement layer for email reputation</h5>
+      <div class="desc">Every program asks first: how much can this domain send today, and will it land? Charge for that decision rather than the message. At that point it sells permission to send, and pricing moves from volume to risk.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>It wins by turning "will this email land" into a callable interface: SDKs for 10+ languages, a complete deliverability toolchain (DMARC / BIMI / DNSBL / multi-region) and bulk plus automation (C); user quotes all land on "from a week of dread to an afternoon" (B).</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>It breaks in two places: price at scale (B: pricing keeps coming up on G2 and in PH negatives), and a content layer with no safety net at all (C: no recall, no approval, only pre-send cancellation), so one bad broadcast becomes a brand incident.</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>The moat is real but shallow: the reputation pool, domain authentication, suppression lists, ecosystem embedding and migration friction (C) are hard to move; but the interface layer itself is copyable, undercut from below by SES and absorbed sideways by cloud platforms ([inferred]).</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>16 Competitive map</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Only competitors with public evidence are listed: the base sending layer (Amazon SES, [inferred]), the established ESPs its own migration pages name (SendGrid, Mailgun, Postmark, C), the marketing-automation side (Customer.io, Mailchimp, C: also migration sources), and self-hosted MTAs (Postfix with your own IPs, [inferred]).</p><table class="risk-table"><thead><tr><th>Rival</th><th>Ground it holds</th><th>How Resend attacks it</th></tr></thead><tbody><tr><td>Amazon SES</td><td>Price and cloud-native integration ([inferred])</td><td>Does not fight on unit price; fights on "integrate and move on" DX plus deliverability tooling (C)</td></tr><tr><td>SendGrid / Mailgun</td><td>Existing contracts and bulk pricing (B: repeated G2 pricing complaints)</td><td>One migration page per rival, cutting switching cost to "follow the doc" (C)</td></tr><tr><td>Postmark</td><td>Pristine reputation from transactional-only ([inferred])</td><td>Same transactional focus, plus bulk, automation and an agent interface (C)</td></tr><tr><td>Customer.io / Mailchimp</td><td>Journeys and operations (C: migration sources)</td><td>Eats upward from engineering with Broadcasts + Audiences (C)</td></tr><tr><td>Self-hosted MTA</td><td>Total control ([inferred])</td><td>Sells "you do not raise IPs or handle bounces yourself" (C: suppression lists, dedicated-IP warming)</td></tr></tbody></table>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>17 Competitive technical base</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>The difference in this category is not the model but who holds the IPs and the reputation. Resend's public story: a shared IP pool sent per region (North America / South America / Europe / Asia), domain-level authentication (DKIM / SPF / DMARC), proactive DNSBL tracking with removal requests, suppression lists, and dedicated IPs that warm and scale automatically (C: homepage and pricing page). SES's base is AWS's own ISP relationships and global network, with authentication and bounce handling left to you ([inferred]). SendGrid and Mailgun run their own MTAs over years of reputation ([inferred]). Postmark separates transactional from marketing pools to buy purity ([inferred]). Customer.io and Mailchimp centre on the contact graph and journey orchestration, with sending potentially external ([inferred]). <strong>Moat judgement (my take, [inferred])</strong>: what is genuinely hard to copy is IP reputation, ISP appeal relationships and suppression data — things that accumulate through time and incidents — not the API. Resend has already turned those into product parts (C), which is what makes it harder than a pure API wrapper.</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>18 Transferable opportunities</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Three structures worth copying — not code, just architecture and pricing logic (my take):</p><table class="risk-table"><thead><tr><th>Transferable</th><th>How it does it</th><th>How to move it into a small product</th></tr></thead><tbody><tr><td>(My take) Migration docs as acquisition pages</td><td>One HOWTO per rival (C: /migrate)</td><td>Write "switch from X" as executable steps; it captures search intent better than a comparison table</td></tr><tr><td>(My take) State machine before interface</td><td>The full delivered / opened / bounced / complained event set plus Test mode simulation (C)</td><td>In any async product, define events and states first, then render them — that is also what lets AI plug in</td></tr><tr><td>(My take) Cut the free tier by daily cap</td><td>3,000 a month but 100 a day (C)</td><td>A free tier that covers integration and blocks production is the most natural upgrade reason, without hurting the experience</td></tr></tbody></table>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>19 Traffic and monetisation breakdown</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p><strong>Traffic side (mostly C; rhythm [inferred])</strong>: (1) migration and alternative terms — five rival pages under /migrate, eating "X alternative / migrate from X"; (2) developer search — the open-source React Email library and an llms.txt doc index (C), targeting high-intent queries like "React email template"; (3) ecosystem distribution — built into Vercel v0, Stripe Projects, Laravel Cloud and the Cursor Marketplace (C: changelog 2026-08 to 09), so new projects meet it first; (4) word of mouth — 287 PH reviews and 4.8/5 on G2 (C), though the PH page was blocked by Cloudflare, so only captured review text is quoted here.</p><p><strong>Monetisation side (C: pricing page)</strong>: four legs — volume subscription (3,000 / 50,000 / 100,000), per-thousand overage, add-ons (domains / dedicated IPs / SSO), and per-unit charges (automation runs, inboxes). AI keeps its own book: AI credits at 5 / 100 / 500 (C). <strong>(My take)</strong> The upside of this structure is natural expansion with usage; the downside is a bill nobody can forecast, echoed externally by G2's repeated pricing notes (B). The real lever is selling saved person-days into enterprise contracts rather than adding more meters.</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://resend.com/" target="_blank" rel="noopener">Resend homepage (C: 'Email for developers'; SDKs for 10+ languages; Test mode simulating delivery events; modular webhooks; MCP entry; deliverability including DNSBL tracking, multi-region, BIMI, dedicated-IP warming, suppression lists; customer quotes incl. Raycast)</a></li>
+    <li><a href="https://resend.com/pricing" target="_blank" rel="noopener">Resend pricing page (C: Free 3,000/mo at 100/day; Pro $20 for 50,000; Scale $90 for 100,000; Enterprise 99.99% SLA; overage $0.90 per 1,000; add-ons domains $20/mo, dedicated IPs $30/mo, SSO $150/mo; automations $0.0015/run; inboxes $1 each; AI credits 5/100/500; feature matrix)</a></li>
+    <li><a href="https://resend.com/changelog" target="_blank" rel="noopener">Resend changelog (C: Global Agent 2026-12-16; Automated Security Checks 2026-12-22; Identity Check Protection 2026-12-04; Product Feedback API 2026-12-14; MCP Server Card 2026-10-26; Agent Plugins standard 2026-08-13; Cursor plugin 2026-08-26; Link Checker 2026-09-03; Email Compatibility Checker 2026-08-12; 3 free domains 2026-08-25; Vercel v0 and Stripe Projects integrations)</a></li>
+    <li><a href="https://resend.com/docs" target="_blank" rel="noopener">Resend docs (C: start with just your own domain and an API key; transactional email and Broadcasts; llms.txt index)</a></li>
+    <li><a href="https://resend.com/migrate" target="_blank" rel="noopener">Resend migration guides (C: one page each naming Mailgun, SendGrid, Postmark, Customer.io, Mailchimp as replacement targets)</a></li>
+    <li><a href="https://resend.com/security" target="_blank" rel="noopener">Resend security page (C: GDPR compliance, SOC 2 third-party audits, data protection measures)</a></li>
+    <li><a href="https://mcp.resend.com/mcp" target="_blank" rel="noopener">Resend remote MCP server (C: mcp.resend.com/mcp, discoverable and operable by agent clients)</a></li>
+    <li><a href="https://www.producthunt.com/products/resend/reviews" target="_blank" rel="noopener">Product Hunt reviews (B: 287 reviews; pros counted developer-friendly API 22 / easy setup 24 / reliable delivery 19; cons on pricing, slow sending, missing unsubscribe API; per-review quotes retained)</a></li>
+    <li><a href="https://www.g2.com/products/resend/reviews" target="_blank" rel="noopener">G2 reviews (B: 4.8/5 with 90% five-star; critical quotes on non-competitive pricing, inconsistent TypeScript package types, non-WYSIWYG template designer, DNS and onboarding guidance, slow sending)</a></li>
+    <li><a href="https://getleadwave.io/dossier/resend" target="_blank" rel="noopener">Third-party company dossier (C: founded 2023 by Zeno Rocha and co-founders, YC and a16z, $18M Series A Dec 2024, claims profitability since 2025, 57 people, 6,000,000 users self-reported Nov 25 2026; revenue and valuation undisclosed)</a></li>
+    <li><a href="https://resend-status.com/" target="_blank" rel="noopener">Resend status page (C: exists as the public channel for delivery latency and availability)</a></li>
+    <li><a href="https://react.email/" target="_blank" rel="noopener">React Email open-source component library (C: templates generated from React components; linked from the homepage and docs)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
