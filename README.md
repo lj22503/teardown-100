@@ -3,7 +3,7 @@
 > 每天拆一个 AI 产品：**可核实的事实 + 一手实测 + 明确标注的判断**。
 > 不给假精度，不把推断说成事实。
 
-**进度：32 / 100（32%）**
+**进度：33 / 100（33%）**
 
 ---
 
@@ -16,7 +16,7 @@
 | ✅ [Notion](001-notion/) | ✅ [Obsidian](002-obsidian/) | ✅ [Capacities](003-capacities/) | ✅ [Reflect](004-reflect-notes/) | ✅ [HyNote AI](005-hynote-ai/) | ✅ [Claude by Anthropic](006-claude/) | ✅ [Framer](007-framer/) | 🟡 Cursor | ✅ [Figma](009-figma/) | ✅ [Fathom](010-fathom/) |
 | ✅ [ElevenLabs](011-elevenlabs/) | ✅ [Gamma](012-gamma-3/) | ✅ [Slack](013-slack/) | ✅ [Taskade](014-taskade/) | ✅ [Midjourney](015-midjourney/) | ✅ [Relay.app](016-relay-app/) | ✅ [Gmail](017-gmail/) | ✅ [JetBrains](018-jetbrains/) | ✅ [Final Round AI](019-final-round-ai/) | ✅ [Pitch](020-pitch/) |
 | ✅ [Canva](021-canva/) | ✅ [Softr](022-softr/) | ✅ [AI Image Upscaler by Upscale.media](023-ai-image-upscaler-by-upscale-media/) | ✅ [Spline](024-spline/) | ✅ [Linear](025-linear/) | ✅ [v0 by Vercel](026-v0/) | ✅ [Groq Chat](027-groq-chat/) | ✅ [Microsoft Designer](028-microsoft-designer/) | ✅ [Google Chrome](029-google-chrome/) | ✅ [Writesonic](030-writesonic-2/) |
-| ✅ [Cortex](031-findr-5/) | ✅ [Dovetail](032-dovetail/) | ✅ [Resend](033-resend/) | ⬜ Fireflies.ai 👔 | ⬜ YourGPT | ⬜ YouWare | ⬜ Arc | ⬜ Supademo | ⬜ Vapi | ⬜ Typeahead |
+| ✅ [Cortex](031-findr-5/) | ✅ [Dovetail](032-dovetail/) | ✅ [Resend](033-resend/) | ✅ [Fireflies.ai 👔](034-fireflies-ai/) | ⬜ YourGPT | ⬜ YouWare | ⬜ Arc | ⬜ Supademo | ⬜ Vapi | ⬜ Typeahead |
 | ⬜ Screen Studio | ⬜ Movie Deep Search by AI Keytalk | ⬜ Meshy | ⬜ PitchLeague.ai | ⬜ Jira | ⬜ Podwise AI | ⬜ exa.ai | ⬜ Wordware | ⬜ Raycast | ⬜ Suno.ai |
 | ⬜ Daily.co | ⬜ Rupt | ⬜ Loom | ⬜ Genie AI | ⬜ Fellow.ai | ⬜ Causo | ⬜ HubSpot | ⬜ Wondercraft | ⬜ Mubert | ⬜ Merlin - ChatGPT powered chrome extension (Cmd+M) |
 | ⬜ lemlist | ⬜ FISKL AI Accounting | ⬜ Heyday | ⬜ Markopolo AI | ⬜ Magic Patterns | ⬜ Kiro | ⬜ Veltrix AI | ⬜ Hex | ⬜ Zeko AI | ⬜ Scoutflo |

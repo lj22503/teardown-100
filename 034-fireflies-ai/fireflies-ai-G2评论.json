@@ -1,0 +1,109 @@
+{
+ "slug": "fireflies-ai",
+ "name": "Fireflies.ai 👔",
+ "dist": [
+  "5 star91%",
+  "4 star4%",
+  "3 star0%",
+  "2 star0%",
+  "1 star1%"
+ ],
+ "overall": [
+  "4.7",
+  "760"
+ ],
+ "lowRated": [
+  {
+   "rating": null,
+   "title": "",
+   "like": "Records a transcript and puts it all in one place. The search is no more powerful than a \"find in text\" search, but it's presented in a different way that \"ctrl-f\".",
+   "dislike": "Overall - you are flooded with information and strange picks of it too in the summary section. 30 + actions from a 30 minute meeting..? Get real. I spend more time unpicking it and trying to make sense of it than I would writing the notes myself.\n\n1 - I bought the paid subscription because I wanted to create customised meeting summaries, which is advertised on the website, only to be told by support that the feature doesn't exist yet and is coming in the coming months.\n\n2 - This, and many of the other transcription AI apps, are just a transcription service which has a flow behind the scenes when a meeting is over which copy-pastes to ChatGPT with prompts. There's nothing smart about it and the summaries make no sense - example:\n\n\"There will be an updated version of this chart sent soon ref"
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "I like that it transcribes. I have a minimum character count so I'm filling in the rest so that I can continue onto the next section without being stopped......",
+   "dislike": "1. It doesn't record the right person... meaning that it will say Aaron and then it will actually be transcribing/recording Mike. It doesn't recognize who is talking and its been a year + of me re-writing and trying to teach the AI who is talking. It gets really frustrating and its a lot of manual entry at certain points. Theres a lot of overlap between one person talking and another. Its VERY annoying 2. It doesn't differentiate accents...which isn't horrible, some people talk in a way I can't understand so this isn't a + or -- but at certain points I'm like how did it screw up this badly 3. Meetings won't record a lot of the time. Its scheduled or I will manually record and it won't show up on my notebook. 4. Support team isn't really helpful beyond the \"yes it recorded or no\" and then t"
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "Nothing. We found other products to be more useful.",
+   "dislike": "Very unhappy with the product stopped using it over a year ago. No emails on the auto renewed billing. When I received my receipt, I tried to cancel to no avail. Not even a partial refund. Do not recommend.\n\n\nRecommendations to others considering Fireflies.ai:\n\nDon't use it"
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "I had a great experience using Fireflies.ai on the free app, which is why I initially decided to sign up for the pro account. When I used the free version, everything worked well, and I was very happy with it. The initial setup also looked perfect before I started with the pro plan.",
+   "dislike": "I find the customer service experience with Fireflies.ai shockingly bad. I set everything up so it would join all of my meetings automatically, and it didn't work for an important meeting. I had to take handwritten notes and lost a lot of information. When I followed up, the bot said it couldn't see my meeting, even though everything was set up correctly. I was transferred around customer service, explained the situation multiple times, and was told the engineering team would look into it. I haven't heard back from them in over three days. I've waited in a queue for over an hour, with no estimated wait time, and couldn't get an estimate when I asked. I was put back in the queue after trying to open another chat. It's beyond frustrating, and they didn't fix anything they promised. The initi"
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "That it takes meeting notes. But in general, I don't think it's a good meeting note at all.",
+   "dislike": "I do not like this product at all. It forces you to sign up and turn it on and go through 17 different screens and turn it on and make it join every one of your meetings just to view the transcripts of a meeting that somebody shares with you."
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "The idea is solid — automatic meeting transcription with smart AI summaries and integrations sounded like a great productivity tool. That’s what initially drew me to try the free trial.",
+   "dislike": "Almost everything after sign-up. I was charged for three months of a Business plan and AI credits without clear consent, usage, or even a single billing email or invoice. I only noticed the charges while reviewing my credit card. Support refunded one month, refused the rest, and the downgrade process was hidden and confusing. On top of that, the integration to Notion never worked, which was one of the main reasons I tried the product. Overall, the experience felt like a combination of dark patterns and broken promises."
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "Fireflies can record meetings. Many others do that too.",
+   "dislike": "extremely expensive, doesn't bring anything new to the table. when you have to share meetings, it's a headache for clients too as they need an account to even view the meetings. there are better options out there, don't waste your money."
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "The meeting bot that joins my calls produces usable transcripts, and that is the only reason this review isn't a zero.",
+   "dislike": "I pay for Fireflies, and I had been using the desktop app for a few weeks to record calls locally without a problem. Then Fireflies pushed an update. The next morning, while I was trying to join a call, it kept popping up a message telling me to enable a Mac feature so it could offer more functionality. I was trying to get on the call, so I clicked accept. What that actually did was hand Fireflies my Fn key, which is the same key my existing dictation app uses by default, and change my Mac's Fn key setting. Nothing told me that was what I was agreeing to.\n\nFrom then on, the Fireflies dictation recorder looked almost exactly like the one in the dictation app I already use. It used the same key and put nearly the same little recorder at the bottom of the screen, so I had no idea I was using "
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "nothing",
+   "dislike": "I can’t watch the recording; I can only hear the audio. About once a minute, it’s interrupted by a pop-up asking me to create a Fireflies.ai account. If I only want to watch the meeting recording or view the meeting notes, I don’t want to sign up or have to link Fireflies.ai to my Google Calendar. I found the setup disastrous."
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "nothing really. I tried Fathom (loved it, but it lacked one feature Fireflies was supposed to fix, but it didnt)",
+   "dislike": "Randomly not joining meetings.\n\nUI is not as simple or easy as Fathom.\n\nSupport is terrible in comparison to Fathom"
+  }
+ ],
+ "default": [
+  {
+   "rating": "4",
+   "title": "",
+   "like": "Fireflies Notetaker has become less of a transcription tool for us and more of a searchable memory for the project. During meetings, I can focus on dependencies, blockers, and where the conversation is headed, instead of trying to capture every decision while I’m also facilitating. The transcripts, AI Summaries, and Action Items give me a record I can reliably return to later, including the exact point in the conversation where something was discussed. AskFred is what I use most after the meeting. On longer projects, I can ask what we agreed on about an integration, which risks the client raised, or who took ownership of a follow-up, without replaying an hour-long call. Tasks and integrations with tools such as Asana, Jira, Slack, and Microsoft Teams also help push useful outcomes beyond t",
+   "dislike": "The AI still needs a human check before its interpretation becomes part of the project history. Exploratory conversations, in particular, are easy to overstate. If someone says Friday “could work,” that’s very different from actually committing to Friday, yet an automated summary can make those two statements look uncomfortably similar. Before anything important gets pushed into the project workflow, I double-check owners, dates, decisions, and commitments. The transcription saves me from having to reconstruct the conversation, but I don’t let it decide which parts of that conversation become official."
+  },
+  {
+   "rating": null,
+   "title": "",
+   "like": "The meeting bot that joins my calls produces usable transcripts, and that is the only reason this review isn't a zero.",
+   "dislike": "I pay for Fireflies, and I had been using the desktop app for a few weeks to record calls locally without a problem. Then Fireflies pushed an update. The next morning, while I was trying to join a call, it kept popping up a message telling me to enable a Mac feature so it could offer more functionality. I was trying to get on the call, so I clicked accept. What that actually did was hand Fireflies my Fn key, which is the same key my existing dictation app uses by default, and change my Mac's Fn key setting. Nothing told me that was what I was agreeing to.\n\nFrom then on, the Fireflies dictation recorder looked almost exactly like the one in the dictation app I already use. It used the same key and put nearly the same little recorder at the bottom of the screen, so I had no idea I was using "
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "my experience with Fireflies because, as a salesperson, it has completely changed how I do my job. My absolute highest priority during a meeting is to focus entirely on the client—watching how they say things and reading the room. Before Fireflies, I was always distracted by trying to scribble down notes. Now, I can be 100% present in the conversation, which is honestly priceless to me.\n\nThe AI features are probably the best part. The way it summarizes the meetings and captures the actual meaning of what was said is incredibly accurate. It automatically creates tasks and outlines exactly what needs to be done next, which cuts out all that time-consuming, administrative busywork that used to clog up my day.\n\nOn top of that, the UI is super simple, very clear, and easy to use, even if you ar",
+   "dislike": "Maybe the data you sync to the CRM coud be easier to modify, as after a while, you want to tweak the reports of fhe meetings and maybe add some action items too (this might be there, just haven't spent enough time with the settings as it works so well of the box)"
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "The AI note taker is fantastic. I switched from Gong as Fireflies note taker is much better and I like that it can join other people's calls too",
+   "dislike": "I think they could make it more specific to sales conversations but I appreciate they have non sales use cases too"
+  },
+  {
+   "rating": "4",
+   "title": "",
+   "like": "The automated meeting summaries and action-item extraction are absolutely fantastic. They eliminate the need for anyone to take manual notes during client calls or internal team syncs, which means everyone can stay fully present in the conversation. I also really appreciate how seamlessly it fits into our existing tech stack: it automatically pushes meeting recaps straight to our Slack channels and logs transcripts into our CRM. On top of that, the global search feature — which lets you find specific spoken words across months of past meetings — is a total lifesaver. Fireflies MCP + ChatGPT Agents is insane combo for productivity",
+   "dislike": "The bot’s auto-join behavior can feel pretty aggressive by default. If you’re not extremely careful with your calendar permissions and your Fireflies dashboard settings, it may end up joining private 1-on-1s meetings uninvited, which can be awkward. On the flip side, there are also times when the bot doesn’t join a meeting at all, and there’s no clear reason why. And while the transcription engine is generally very accurate, it still struggles a lot with heavy accents or when multiple people talk over each other"
+  }
+ ]
+}

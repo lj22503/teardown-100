@@ -1,0 +1,47 @@
+{
+ "slug": "fireflies-ai",
+ "name": "Fireflies.ai 👔",
+ "total": "33",
+ "summary": "Pros accurate transcription (9) meeting recording (9) automated meeting notes (12) productivity enhancement (7) action item tracking (5) AI Super Summaries (8) AI-powered search (5) integration with tools (3) meeting organization (2) Cons expensive pricing (2) language limitation (2) spammy bot behavior (3) Riluma Ask your screenshots and links for the exact answer. iPhone. 30% off with AIBUILDERSMX Try Riluma",
+ "latest": [
+  {
+   "id": "236489",
+   "text": "• 7 reviews What's great Fireflies is a perfect example of everything wrong with modern SaaS pricing. First, the product is wildly overpriced for what it does. AI note-taking is becoming a commodity, and with today’s tools it's honestly something a competent developer could prototype in a weekend. Yet Fireflies charges premium pricing for functionality that is increasingly trivial. Second (and this is the part that really crossed the line for me), they make users pay to download their own data. These are your meetings, your transcripts, your information, yet Fireflies locks exports behind a paid plan. Holding user data hostage behind a paywall is a terrible practice and extremely anti-user. Third, they charge for basic account management features that should be standard. Want to bulk delete your own meetings to free up storage? That's a paid feature. Paying just to clean up your own data is absurd. The free tier is honestly one of the worst freemium experiences I've seen in the entire SaaS industry. It's designed less to provide value and more to pressure users into upgrading. Finally, the pricing feels completely disconnected from reality. AI is rapidly becoming a deflationary force, and charging $10+/month for basic AI meeting notes is hard to justify when there are already better and more user-friendly alternatives emerging. There are far better tools on the market that respect users and their data. I strongly recommend people look elsewhere before committing to Fireflies."
+  },
+  {
+   "id": "307252",
+   "text": "• 8 reviews The early days of product discovery meant we needed to talk to at least 100+ marketers across the globe. Their AI Assistant was very helpful in breaking down the important paint points and suggestions, which would have taken much longer otherwise. Tired Otter ai, but was hooked onto Fireflies early on, so I didn't feel like moving. Helpful (1) Share Report 32 views 2yr ago"
+  },
+  {
+   "id": "183236",
+   "text": "• 1 review Works like magic. Incredibly impressed by the quality of transcription and summarization. Very useful to see all my to-dos from meetings in one place! Love this product What's great AI Super Summaries (8) accurate transcription (9) action item tracking (5) Helpful Share Report 29 views 2yr ago"
+  },
+  {
+   "id": "686236",
+   "text": "• 6 reviews What's great automated meeting notes (12) meeting recording (9) Fireflies records sales calls and sends the transcripts to n8n, where Claude reviews each call with SPICED and posts the review to Slack and HubSpot. The API is easy to work with. What needs improvement A webhook stopped firing for one rep and nobody noticed for a while. I added a check every 15 minutes as a backup, but webhook failures should be visible in the app. Ratings Ease of use Reliability Value for money Customization Read more Helpful Share Report 3 views 15d ago"
+  },
+  {
+   "id": "229402",
+   "text": "• 10 reviews We use Fireflies.ai for all our important meetings where we need things transcribed and it does an amazing job. It's a little annoying to dismiss it from meetings where you don't need it, but when you invite it to your calls, you can rest assured that you'll have a 98% accurate transcript that's searchable with attribution to all the speakers in the meeting. It's made taking meeting insights to my notes, social posts, blogs, and other pieces of content incredibly easy. What's great accurate transcription (9) searchable transcripts (1) What needs improvement spammy bot behavior (3) Helpful Share Report 97 views 1yr ago"
+  },
+  {
+   "id": "66896",
+   "text": "• 1 review A truly useful tool. However, I recommend having a Pro plan to make the most of it. For the time saved and the increase in productivity, it's worth it. The AI-powered super summaries, integration with GPT for asking anything, the ability to search for phrases and words to quickly navigate to the exact part of the meeting you're looking for, and the storage of your audios and videos in the cloud make it worth every penny What's great AI Super Summaries (8) productivity enhancement (7) AI-powered search (5) cloud storage (1) Helpful Share Report 57 views 3yr ago"
+  },
+  {
+   "id": "395361",
+   "text": "• 1 review What's great automated meeting notes (12) productivity enhancement (7) accurate transcription (9) meeting recording (9) Awesome addition to our business, really easy to use and nobody needs to take notes or remember the actions! vs Alternatives tl;dv We chose this platform from joining another meeting with a client who had Fireflies in the meeting, we got the notes and thought we'd try this.... haven't looked back! Ratings Ease of use Reliability Value for money Customization Read more Helpful Share Report 42 views 1yr ago"
+  },
+  {
+   "id": "253676",
+   "text": "• 6 reviews I didn't enjoy using Fireflies.ai. Found it difficult especially since I use multiple calendars (work & personal) and was unable to get it to sync across both properly. Also had issues with the note taker agent leaving the meeting abruptly - still not sure why. Have shifted to Granola now and that's been working much better for me. What needs improvement spammy bot behavior (3) calendar integration (1) Helpful Share Report 19 views 1yr ago"
+  }
+ ],
+ "one": [
+  {
+   "id": "236489",
+   "text": "• 7 reviews What's great Fireflies is a perfect example of everything wrong with modern SaaS pricing. First, the product is wildly overpriced for what it does. AI note-taking is becoming a commodity, and with today’s tools it's honestly something a competent developer could prototype in a weekend. Yet Fireflies charges premium pricing for functionality that is increasingly trivial. Second (and this is the part that really crossed the line for me), they make users pay to download their own data. These are your meetings, your transcripts, your information, yet Fireflies locks exports behind a paid plan. Holding user data hostage behind a paywall is a terrible practice and extremely anti-user. Third, they charge for basic account management features that should be standard. Want to bulk delete your own meetings to free up storage? That's a paid feature. Paying just to clean up your own data is absurd. The free tier is honestly one of the worst freemium experiences I've seen in the entire SaaS industry. It's designed less to provide value and more to pressure users into upgrading. Finally, the pricing feels completely disconnected from reality. AI is rapidly becoming a deflationary force, and charging $10+/month for basic AI meeting notes is hard to justify when there are already better and more user-friendly alternatives emerging. There are far better tools on the market that respect users and their data. I strongly recommend people look elsewhere before committing to Fireflies."
+  }
+ ],
+ "two": []
+}
