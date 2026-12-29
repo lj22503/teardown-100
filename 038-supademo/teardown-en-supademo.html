@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Teardown · Supademo — Principal PM Analysis</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="Report tools">
+  <div class="lang-tools" role="group" aria-label="Language">
+    <a href="teardown-en-supademo.html" class="lang-btn active" aria-label="English version">EN</a>
+    <a href="teardown-zh-supademo.html" class="lang-btn " aria-label="中文版本">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">Export MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">Export PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 Product Teardown</div>
+
+<div class="meta-strip">
+  <span>Product Teardown · Principal PM Analysis</span>
+  <span class="dot"></span>
+  <span>Generated 2026-12-29</span>
+  <span class="dot"></span>
+  <span>Product: Supademo</span>
+</div>
+
+<h1>Supademo<span class="tag">Record your screen once and get a clickable product demo; then hand those demos to an AI sales agent that only speaks from team-approved content. What it really sells is "the rep never has to give the same walkthrough for the 37th time".</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">Category</div><div class="value">AI interactive product demos / pre-sales demo platform (B2B SaaS)</div></div>
+  <div class="cell"><div class="label">Users</div><div class="value">Official claims: 200,000+ professionals, 3,000+ organizations (C, marketing numbers on site and PH page; active-user definition not disclosed). G2: 4.7/5 across 720 reviews (C); 32 PH reviews with recent activity (C). Real paying team count is undisclosed ([inference]: low hundreds of teams with real usage, based on 720 G2 reviews).</div></div>
+  <div class="cell"><div class="label">Model</div><div class="value">Seat subscription ($38/creator/mo annual, $50 monthly) + prepaid AI credits ($99/1,400, $299/5,500, $500/12,500, never expiring) + enterprise ($350/mo for 5 seats, 10-seat deals by quote).</div></div>
+  <div class="cell"><div class="label">Stage</div><div class="value">Late growth stage and mid-repositioning: from 2026-09 it upgraded capture into AI Command, and in 2026-11 it launched Agentic Demos, shifting emphasis from "making demos" to "AI agent delivering demos"; the official blog says ARR is near or above $5M (C, founder podcast figure relayed by a third-party site).</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">Inside</span>
+  <ol>
+    <li><a href="#tldr">Verdict · TL;DR</a></li>
+    <li><a href="#metrics">Key Signals</a></li>
+    <li><a href="#s1">1. Product Snapshot</a></li>
+    <li><a href="#gallery">· Product Tour</a></li>
+    <li><a href="#s2">2. Users & JTBD</a></li>
+    <li><a href="#s3">3. Core Product Loop</a></li>
+    <li><a href="#s4">4. Architecture & UX System</a></li>
+    <li><a href="#s5">5. Design Language & Craft</a></li>
+    <li><a href="#s6">6. Value Delivery & UX Quality</a></li>
+    <li><a href="#s7">7. Business Model</a></li>
+    <li><a href="#s8">8. Competitor Landscape</a></li>
+    <li><a href="#s9">9. Growth Strategy</a></li>
+    <li><a href="#s10">10. Application six-dim</a></li>
+    <li><a href="#s11">11. Metrics They Optimize For</a></li>
+    <li><a href="#s12">12. Friction & Weaknesses</a></li>
+    <li><a href="#s13">13. Risk Matrix</a></li>
+    <li><a href="#s14">14. Opportunities & Redesign</a></li>
+    <li><a href="#s15">15. Final PM Verdict</a></li>
+      <li><a href="#s16">16. Competitive map</a></li>
+    <li><a href="#s17">17. Competitor tech stack</a></li>
+    <li><a href="#s18">18. Transferable opportunities</a></li>
+    <li><a href="#s19">19. Traffic and monetization breakdown</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>Assumptions:</strong> Known (mostly C): pricing tiers, feature list, integration list, competitor prices and architectures, G2 4.7/720, PH quotes. Inferred ([inference]): real user scale, the exact ARR figure (a third party relays "$5M+"; no official filing seen), update frequency, moat weighting, and every opportunity recommendation. Missing: no first-hand test (no A grade), and no vendor disclosure on library maintenance cost, so any cost-curve judgement stays an inference.
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM Verdict</div>
+    <h2>It turned "explaining the product" into a distributable asset library, then put an AI agent on top to distribute it. The moat is not the model; it is the web of demos already embedded across landing pages, help centers and CRM timelines.</h2>
+    <div class="sub">The waste it removes is concrete: every demo needs a person to walk the same flow again, and every screen recording costs half an afternoon to edit. Supademo turns recordings into clickable demos and lets an AI agent route each buyer to the right one (C: official Convert page and AI Demo Agents page). Users say: "we cannot build in-product onboarding right now, Supademo covered it" and "integrated the demo into my website in an afternoon" (B). Across the six dimensions, the first three (what it replaces, who does the dirty work, is the output usable) are solid; the fourth (how errors are caught) rests almost entirely on human review; the fifth (cost of one error) is cheap because the artifact is a recording, yet the AI agent layer makes it expensive.</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">4.7 / 5 (720 G2 reviews). Note the conflict: G2's summary shows 83% 5-star, 14% 4-star and 0% for 3/2/1, yet the Lowest Rated scrape does contain 1/5 and 2/5 quotes — different sampling layers; this piece follows the quotes and does not treat "0%" as a finding. / 5 · Strategic strength</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">If you only read three things —</div>
+  <ul>
+    <li><strong>It sells "never explain it the 37th time"</strong> — C: the homepage splits itself into Convert / Onboard / Train, each mapping to a flow a human used to narrate; the AI Demo Agent asks for role, goals and pain points by voice or text, then answers only from approved demos, videos and documents (C). B: a PH reviewer says that when a customer asks how to do a task, they can deliver an interactive tutorial within seconds.</li>
+    <li><strong>The AI is layer two: library first, agent second</strong> — C: the AI agent sits on Scale and above; the subscription is just the ticket, and the metered part is credits (1,500 free per workspace, roughly 75 calls). C: the vendor's own comparison page splits the category into "asset orchestration" versus "screen control" and places itself in the former, admitting that "a thin content library produces a thin agent" — so the AI ceiling is set by library depth, not by the model.</li>
+    <li><strong>Cheap to retract, expensive in the moment</strong> — Demos are editable recordings, so a mistake means re-recording one demo (C: chapters, AI data editing, updatable demos). But the AI agent layer has no review step: answers land in front of a real buyer (C: the vendor's own phrasing is that with an orchestration agent "the worst case is a less relevant asset"). And the experience-layer defects are unresolved — B: a G2 reviewer calls the missing back button "untenable".</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+Time to value: not measured (no hands-on timing this round; the B-level benchmark is "an afternoon" to embed the first demo; vendor publishes no average) | Core loop frequency: weekly ([inference]: every release triggers re-recording, but B says "quite laborious to make the demos", so real cadence is cost-capped) | Moat (my judgement): 5/10 (library + embeds + integrations create real switching cost, yet screen-control rivals can skip recording and maintenance costs erode library value)
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>Product Snapshot</h3>
+    <span class="pill">What it really is</span>
+  </div>
+  <p class="section-intro">Beyond the marketing description — what this product actually is as a system.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Supademo is a B2B SaaS platform that records product flows into clickable demos and distributes them by buyer role; since 2026 its growth story has shifted from "making demos" to "an AI agent distributing them for you".</div>
+      <h4>Core user promise</h4>
+      <p>The promise is blunt: no engineering, no editing, one afternoon to explain the product and let buyers walk through it themselves (B: PH "integrated the demo into my website in an afternoon"; C: official no-code capture, install the Demo Hub and go).</p>
+    </div>
+    <div class="info-card">
+      <h4>Category & positioning</h4>
+      <p>On the category map it sits in "interactive demo platforms" and is extending into "AI demo agents". The position gives it a library to reuse and integrations to attach to; it also squeezes it from both sides — from above by live-product agents, from below by generating demo code directly (C: the vendor wrote a comparison against Claude Code, so it already treats that as a threat).</p>
+      <h4 style="margin-top:14px;">Assumptions</h4>
+      <ul>
+        <li>Assumes buyers care more about answer accuracy than seeing the live product. This underpins the orchestration route; if the market flips, this whole assessment needs rework.</li>
+        <li>Assumes the G2 720-review population matches the paying population. If free-tier users dominate, 4.7 is inflated ([inference]; the vendor does not disclose reviewer composition).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 PRODUCT TOUR (screenshots) -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>Product Tour</h3>
+    <span class="pill">Screenshots from the product</span>
+  </div>
+  <p class="section-intro">A visual pass through the surfaces we'll analyze next. Images sourced live from the product's public marketing pages.</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="No hands-on session this time, so no hot-linkable UI screenshots (site images are marketing assets, not interface evidence)" loading="lazy"/><figcaption><span class="fig-num">Fig.01</span>No hands-on session this time, so no hot-linkable UI screenshots (site images are marketing assets, not interface evidence)</figcaption></figure>
+    <figure class="shot"><img src="" alt="Screenshot pending: capture (extension collecting steps)" loading="lazy"/><figcaption><span class="fig-num">Fig.02</span>Screenshot pending: capture (extension collecting steps)</figcaption></figure>
+    <figure class="shot"><img src="" alt="Screenshot pending: editor (AI Command and chapter structure)" loading="lazy"/><figcaption><span class="fig-num">Fig.03</span>Screenshot pending: editor (AI Command and chapter structure)</figcaption></figure>
+    <figure class="shot"><img src="" alt="Screenshot pending: library and showcases" loading="lazy"/><figcaption><span class="fig-num">Fig.04</span>Screenshot pending: library and showcases</figcaption></figure>
+    <figure class="shot"><img src="" alt="Screenshot pending: AI Demo Agent conversation" loading="lazy"/><figcaption><span class="fig-num">Fig.05</span>Screenshot pending: AI Demo Agent conversation</figcaption></figure>
+    <figure class="shot"><img src="" alt="Screenshot pending: analytics and CRM write-back settings" loading="lazy"/><figcaption><span class="fig-num">Fig.06</span>Screenshot pending: analytics and CRM write-back settings</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>Target Users & Jobs-to-be-Done</h3>
+    <span class="pill">Who + why</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Primary user segments</h4>
+      <ul>
+        <li><strong>PLG and small-SaaS marketing/product teams</strong> — They want a self-serve product tour on the site to replace static screenshots or a promo video (C: official Convert scenario; B: a PH reviewer put it on the homepage as a showcase).</li>
+        <li><strong>B2B companies with sales but too few solution engineers</strong> — They want the first demo round off human shoulders and only high-intent buyers handed to a rep (C: AI Demo Agent does intent scoring and handoff; B: a G2 reviewer likes showing workflow to customers not ready for a full demo).</li>
+        <li><strong>Customer education and support teams</strong> — They want a clickable flow instead of a long help-center article (B: PH "grade A support", with help docs called out; C: official Train scenario and Zendesk / Intercom / GitBook embeds).</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Trigger & context</h4>
+      <p><strong>Trigger moment:</strong> The trigger is usually "the same question for the Nth time" or "the demo environment needs engineering again" — B: a G2 reviewer uses it to show a workflow that is not yet ready; B: a PH reviewer could not build in-product onboarding and used this instead.</p>
+      <p><strong>Frequency:</strong> High while building the library (a dozen demos at once), low in steady state (edit one, ship one), always-on at the AI agent layer (C: 24/7, 50+ languages).</p>
+      <p><strong>Context:</strong> Browser extension or recorder captures the flow; the web app edits and hosts it; it then lives embedded in landing pages, help centers and CRMs (C: embed script, Demo Hub, HubSpot/Salesforce integration list).</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done</h4>
+    <div class="jtbd-row">
+      <div class="who">Functional</div>
+      <div class="job">Turn "how the product works" from spoken words and long text into something buyers can walk through, and make it measurable (C: completion and drop-off on paid tiers). <br><em>"When ___, I want to ___, so I can ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Emotional</div>
+      <div class="job">Stop being a repeat machine, and stop showing buyers an onboarding flow you never polished (B: PH "it's reduced our churn for certain features compared to the wonky onboarding experience we self coded"). <br><em>"I want to feel ___ / avoid feeling ___."</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">Social</div>
+      <div class="job">Prove to colleagues and leadership that pre-sales can be standardized rather than dependent on a few solution engineers ([inference], not stated officially). <br><em>"I want others to see me as ___."</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>Core Product Loop</h3>
+    <span class="pill">System dynamics</span>
+  </div>
+  <p class="section-intro">The engine — how a single user session compounds into retention and, if lucky, growth.</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">Trigger</div>
+      <div class="what">Trigger: the product changed again</div>
+      <div class="why">Releases, UI redesigns and pricing-page rewrites make some demos stale ([inference]); the vendor shipped a demo audit and an agent that "records and updates demos automatically" (C), which is itself proof the vendor considers this a recurring event.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Action</div>
+      <div class="what">Action: re-record one, not rebuild the set</div>
+      <div class="why">C: built-in recorder, AI Command turning video into a demo, AI data editing to swap sensitive data; B: users say it is "super easy to refine later".</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Reward</div>
+      <div class="what">Reward: one link change propagates everywhere</div>
+      <div class="why">C: demos are hosted links embedded in sites, help centers and CRMs, so one edit updates every distribution surface — the closest thing it has to an asset rather than a file.</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">Return</div>
+      <div class="what">Return: read drop-off, edit one more</div>
+      <div class="why">C: paid tiers expose completion and step-level drop-off; B: a G2 reviewer complaining that pricing is per creator rather than per video proves they keep producing by the unit.</div>
+    </div>
+  </div>
+  <div class="loop-note">"What the loop teaches is not "how to make a demo" but "demos expire"; once a team accepts that, the library becomes an asset to maintain rather than a one-off deliverable."</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Acquisition loop</h4>
+      <p>Acquisition is mostly SEO long tail: the blog mass-produces high-intent comparison pages ("X alternatives", "best ... 2027", "Supademo vs Karumi / vs Claude Code") to catch buyers mid-selection (C: official blog), layered with a PH launch and #buildinpublic word of mouth (B: a PH reviewer mentions recommending it there).</p>
+    </div>
+    <div class="info-card">
+      <h4>Activation · Aha moment</h4>
+      <p>The aha is "I recorded it, opened the link, and it is already moving" — B: PH "integrated the demo into my website in an afternoon (!!)"; C: the vendor sells "no-code capture, install the Demo Hub" as the headline.</p>
+    </div>
+    <div class="info-card">
+      <h4>Retention drivers</h4>
+      <ul>
+        <li>Library sunk cost: a whole set of demos embedded in sites, help centers and CRM timelines (C: HubSpot/Salesforce log demo events with UTMs), so switching means breaking every external link.</li>
+        <li>Workflow hooks: capture through the extension, distribution through the Demo Hub and embed script, leads through forms and field mapping (C).</li>
+        <li>Seat structure: per-creator pricing means each extra person is extra revenue and one more person unwilling to migrate (C: Scale $38/creator; B: another reviewer objects to exactly this model).</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Virality / network effects</h4>
+      <p>Weak virality: the artifact (a demo page) carries a brand watermark that cannot be removed below Scale (B: a G2 reviewer notes the logo only goes away at a certain tier). A deliberately designed distribution surface that also became a complaint.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>Product Architecture & UX System</h3>
+    <span class="pill">Surfaces + entities</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">Key product surfaces</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">Capture (browser extension / desktop recorder)</span><div class="desc">Entry layer: turns a walkthrough into steps and screenshots (C: no-code capture; C: built-in recorder added 2026-10).</div></div>
+    <div class="surface"><span class="name">Editor (AI Command / chapters / hotspots)</span><div class="desc">Production layer: turns raw capture into a publishable demo; AI writes copy, translates, voices and masks data (C).</div></div>
+    <div class="surface"><span class="name">Library and showcases</span><div class="desc">Asset layer: demos grouped into shareable sets — where retention actually happens (C).</div></div>
+    <div class="surface"><span class="name">Distribution (site embed / Demo Hub / mobile)</span><div class="desc">Touch layer: where buyers actually see demos, and where branding and watermark exposure live (C).</div></div>
+    <div class="surface"><span class="name">AI Demo Agent (voice / text / 50+ languages)</span><div class="desc">Replacement layer: the agent runs discovery, routes to approved assets, and hands a summary to the rep (C).</div></div>
+    <div class="surface"><span class="name">Analytics and CRM write-back</span><div class="desc">Settlement layer: completion, drop-off and mapped lead fields into HubSpot/Salesforce (C: anonymous views are not sent; step-level data stays in Supademo).</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">Core entities · what the system is built around</h4>
+  <div class="entity-row">
+    <span class="entity">Demo: the core object, one per clickable flow.</span>
+    <span class="entity">Step / Chapter: the atomic unit and the unit of drop-off analysis.</span>
+    <span class="entity">Workspace / Creator: the unit of billing and permissions; credits attach to the workspace.</span>
+    <span class="entity">Hub / Showcase: how multiple demos are organized (Demo Hub and Routing Hub).</span>
+    <span class="entity">Lead / Session: the commercial object flowing out of a demo, carrying UTMs into the CRM.</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>IA logic</h4>
+      <p>The information architecture steps up four levels: one demo, then a set, then a distribution surface, then an agent. Make a single flow right, group demos into showcases or hubs, embed the hub in a site or in-product, then let an agent route across that library (C: Demo Hub, Routing Hub, Showcase and AI Demo Agent all exist as separate concepts). Judgement: the structure exists to make "produce once, consume everywhere" true, which means it rewards building a bigger library — and the bigger the library, the harder it is to leave ([inference]).</p>
+    </div>
+    <div class="info-card">
+      <h4>Navigation & interaction model</h4>
+      <p>Two interaction decisions decide the outcome: "recording is production", so users never need to learn a canvas or timeline (C: extension capture plus AI Command step detection); and "publishing is a link", so a demo is a hosted URL that can be embedded anywhere (C). The flip side is limited editorial freedom: B-level reviewers say it is "not flexible enough, e.g. can't remove the ending call to action" and that the desktop toolbar belongs on the right — it optimizes for speed at the cost of control.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>Design Language & Craft Signals</h3>
+    <span class="pill">What craft actually means</span>
+  </div>
+  <p class="section-intro">In one line: turn the most expensive labour (explaining once more) into the cheapest asset (one link), then spend AI only on maintaining and distributing that asset — every trade-off follows from this.</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">Recording is the only entry point</span><div class="body">No canvas, no timeline; the only input is walking through the flow once (C: no-code capture plus built-in recorder). The constraint buys an extremely low learning cost and caps editorial freedom — B: "not flexible enough" is the bill for that trade.</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">The artifact is a link</span><div class="body">A demo is not a file but a hosted URL (C: embed script, Demo Hub). That single decision solves distribution, updating and analytics at once, and is why it can charge per seat rather than per export.</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">AI finishes the work, never starts it</span><div class="body">AI appears in step detection, copywriting, voicing, translation and auditing — all finishing work — never in deciding what to say (C). Judgement: the right call, because what to say needs product judgement while finishing is pure labour ([inference]).</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">The watermark as a growth tool</span><div class="body">Below Scale the brand watermark is mandatory (B/C), so every demo is an ad slot. The cost is that it became a complaint — "the logo cannot be removed unless you are at a certain subscription level" (B). A classic growth-versus-experience bet.</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name"></span><div class="body"></div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>Value Delivery & UX Quality</h3>
+    <span class="pill">Feel of the product</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">Time-to-value</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Time to value</span></div>
+  <div class="ux-bar"><span class="lbl">Cognitive load</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">Cognitive load</span></div>
+  <div class="ux-bar"><span class="lbl">Delight density</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Delight</span></div>
+  <div class="ux-bar"><span class="lbl">Trust signals</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">Trust threshold</span></div>
+  <div class="ux-bar"><span class="lbl">Struggle risk</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">Friction</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>Key delight moments</h4>
+      <ul>
+        <li>Usable output without special skills (B)</li>
+        <li>Record once, hosted instantly, shareable as a link (C + B)</li>
+        <li>AI Command turns long video into a demo, so "re-record" becomes "re-run" (C)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Where users likely struggle</h4>
+      <ul>
+        <li>Editor not flexible enough; closing CTA cannot be removed (B)</li>
+        <li>No back button, untenable for multi-step demos (B)</li>
+        <li>Maintenance is costly: adding video to an existing demo is hard, multi-language export impossible (B)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>Business Model & Monetization</h3>
+    <span class="pill">How it makes money</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">Revenue model</span><h5>Seat subscription + usage credits + enterprise</h5><p>C: Scale $38/creator/mo annual ($50 monthly), Growth $350/mo for 5 seats, Enterprise from 10 seats by quote; the AI agent runs on prepaid credits ($99/1,400, $299/5,500, $500/12,500, about $0.80-1.41 per 15-minute call, never expiring, 1,500 free per workspace). Judgement: a two-gate structure — seats lock the team, credits lock the volume ([inference]; the vendor does not explain the pricing logic).</p></div>
+    <div class="biz-card"><span class="tag">Free ↔ Paid boundary</span><h5>Free gives you one showable demo; paid gives you a usable library</h5><p>C: 5 guided demos free; paid unlocks watermark removal, custom domain, forms, CRM sync, integrations and analytics. Judgement: the line is well placed — enough for a solo trial, not enough for a team launch ([inference]).</p></div>
+    <div class="biz-card"><span class="tag">Monetization entry points</span><h5>Easiest place to charge: the first time a demo must be shown to a customer</h5><p>The free tier allows 5 guided demos with a watermark (C/B), so as soon as a demo goes on the site or to a buyer, the team must move to Scale — payment is tied to going public, which is the smoothest charging point.</p></div>
+    <div class="biz-card"><span class="tag">UX ↔ Monetization alignment</span><h5>Mostly aligned, with one structural tension</h5><p>Aligned: the earlier a user ships a demo, the earlier value and payment arrive (B: live in an afternoon). The tension is per-creator pricing: the artifact is a library whose value grows with content, while the price grows with headcount, so heavy producers feel value and price out of sync — B: "pricing feels high considering its simplicity".</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>Competitor Landscape</h3>
+    <span class="pill">Positioning matrix</span>
+  </div>
+  <p class="section-intro">The competitor list is not invented: in its 2026-11 comparison the vendor names seven alternatives and publishes their pricing and architecture (C). The table is ordered by what each defends, not by feature count.</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Supademo</th>
+          <th>Supademo (this teardown)</th>
+          <th>Karumi</th>
+          <th>Storylane RepX</th>
+          <th>Navattic / 1Mind / Naoma</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>Technical approach</th><td class="own">Asset orchestration (vendor's own framing, C)</td><td>Asset orchestration: demos, videos and docs are pre-approved assets (C)</td><td>Screen control: the agent drives the live product in a virtual browser (C)</td><td>Asset orchestration on top of an existing demo suite (C)</td><td>Mostly screen control (Navattic also has a base platform) (C)</td></tr>
+        <tr><th>Entry price (checked 2026-11/12)</th><td class="own">Published pricing and the lowest entry point (C)</td><td>Scale $38/creator/mo annual ($50 monthly), free tier 5 demos (C)</td><td>Not published; quoted by agents, languages, sessions (C)</td><td>From $2,000/mo, includes 20k monthly visitors (C)</td><td>Navattic Base $500/mo for 5 seats; Naoma from $249/mo; 1Mind from ~$100k/yr (C)</td></tr>
+        <tr><th>How the AI layer works</th><td class="own">50+ languages, approved-content-only answers, 1,500 free credits (C)</td><td>Agent runs discovery, routes to approved assets, answers only from them (C)</td><td>Real-time navigation and narration; vendor admits hallucination and latency risk (C)</td><td>Matchmaking from the existing library by role and intent (C)</td><td>Agents navigate product flows with differing guardrails and language counts (C)</td></tr>
+        <tr><th>Best fit</th><td class="own">Teams with a library who do not want an agent touching production ([inference])</td><td>Mid-market to enterprise with high inbound volume (C)</td><td>Buyers who must see the real product (C)</td><td>Teams already on Storylane (C)</td><td>Enterprise buyers accepting live-demo risk (C)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>Where the product wins:</strong> It wins on predictability: published pricing, a free allowance to test, answers restricted to approved content, a stated language count (C). For mid-market buyers, those four are exactly what procurement fears most.</div>
+  <div class="comp-verdict warn"><strong>Where rivals are catching up:</strong> It gets caught on realism: screen-control agents let buyers see the real product respond, and the vendor concedes it is "not designed for buyers who need to interact with a fully live, real-time product environment" (C). If buyers come to expect a live product, recorded demos start to look like videotape.</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>Growth Strategy</h3>
+    <span class="pill">Explicit or inferred</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Likely acquisition channels</h4>
+      <ul>
+        <li>SEO and comparison pages (primary)</li>
+        <li>Product Hunt and #buildinpublic word of mouth</li>
+        <li>Integration directories and partner ecosystems (HubSpot / Salesforce / Marketo / Seismic)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>Primary growth loops</h4>
+      <ul>
+        <li><strong>Content SEO to selection traffic to free tier</strong> — C: the blog publishes comparison and list pages (including an annual "9 Best User Onboarding Software Tools for 2027"), each putting Supademo in a table with published pricing and G2 score; the free tier gives 5 guided demos — enough for a homepage demo, not for a library, so free is a funnel, not a product.</li>
+        <li><strong>Seat expansion plus credit repurchase</strong> — C: seats run from 1 creator to 5 creators ($350/mo) to 10-seat deals; AI credits are prepaid and never expire. Judgement: seats monetize people, credits monetize volume; running both suggests it prices "replacing a human" as "selling an SDR by the call minute" ([inference]).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">Expansion vectors</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>Horizontal</h5><ul><li>Horizontal: from demos to routing across demos, video and documents (C: 2026 product direction)</li><li>Horizontal: from pre-sales into onboarding, training and support (C: the site's three-part split)</li></ul></div>
+    <div class="growth-col"><h5>Vertical</h5><ul><li>Vertical: enterprise compliance (SOC 2 Type II, ISO 27001, GDPR, on-premise) (C: Enterprise tier)</li><li>Vertical: MCP connection turning the library into an agent-readable source (C: included in Growth)</li></ul></div>
+    <div class="growth-col"><h5>Platform</h5><ul><li>Platform potential: if "library plus approved content plus routing" becomes a standard interface, it could be pre-sales content middleware rather than a tool ([inference]).</li><li>Platform drag: maintenance cost of recordings scales with library size, so users have little incentive to grow the library to middleware scale ([inference], supported by B: "quite laborious to make the demos").</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>Application six-dim</h3>
+    <span class="pill">how well the model is used</span>
+  </div>
+  <p class="section-intro">Six dimensions are the main framework: the first three are about value, the last three about trust and switching cost.</p>
+  <p class="section-intro">Classified as **原生**. 拔电测试：拿走 AI，产品消失 → AI 原生 (basis: 品类规则（AI 品类）)</p>
+  <p class="section-intro"><strong>Evidence grade B</strong> · Of the six dimensions, 1-3 pair user words (B) with official documentation (C); 4 rests mainly on feature docs (C) plus one G2 experience complaint (B); 5 has B on the demo and billing layers, while the agent layer rests on vendor claims (C) plus one relayed HN comment (B); 6 relies entirely on the vendor's comparison page (C) with no user switch-away quotes. There is no A-grade first-hand test (no hands-on session, no shiyance.md), so the grade is B, not A. Caveat: G2's summary shows 0% at 3/2/1 stars while the Lowest Rated scrape contains 1/5 and 2/5 quotes — different sampling layers; this piece follows the quotes and does not treat "0%" as a finding.</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① What step it replaces</h4>
+      <p>1) What does it replace: the step "explain the product", not "sell the product". C: the site splits into Convert (let visitors explore before booking), Onboard, and Train — three flows that used to need a person; the AI agent replaces "run discovery, then decide what the buyer should see". B: a PH reviewer delivers an interactive tutorial within seconds when a customer asks how to do a task; B: another says "we cannot make an in-built onboarding, Supademo helped me out". How long and how much before: either a 30-minute live demo per round or half a day of screen editing ([inference]: vendors do not publish customer hours); B offers one checkable figure — an afternoon to embed it.</p>
+    </div>
+    <div class="info-card">
+      <h4>② Who does the dirty work</h4>
+      <p>2) Who does the dirty work: it absorbs five jobs — cutting a recording into steps, placing hotspots, AI copy/translation/voice, hosting and embedding, and pushing leads into the CRM (C). It hands back three, all of them long-term bills: preparing a showable environment (sandbox demos need presentable data; the existence of sandbox and AI data editing is the evidence, C); keeping demos current (any UI change forces a re-record; B: "hard to add new videos to already done recording"); and brand control (watermark removal only from Scale; B: "logo cannot be removed unless you are at a certain subscription level"). The trade is clear: it converts one-off narration labour into ongoing library maintenance.</p>
+    </div>
+    <div class="info-card">
+      <h4>③ Is the output usable</h4>
+      <p>3) Is the output usable: yes, at the "adjust one or two things and ship" level. B: embedded into a website in an afternoon and "super easy to refine later"; B: "convenient, simple, minimalist... produces good prototypes... no special skills required". The two typical adjustments: the closing CTA cannot be disabled (B), and the watermark cannot be removed (B); video export exists but not multi-language (B). C side: custom logo, custom domain, removable watermark and forms start at Scale — so usability is partly a tier decision, not a product decision.</p>
+    </div>
+    <div class="info-card">
+      <h4>④ How errors are caught</h4>
+      <p>4) How are errors caught: almost no automatic catch, but three layers of human and structural design. First, you record it and you watch it — the artifact is a recording, so errors are visible before publishing (C: editable, previewable). Second, AI Command's approval flow, which gained Auto-Approve in 2026-10 (C) — efficiency up, guardrail deliberately loosened. Third, the agent's approved-content-only rule (C: guardrails for pricing, competitors, roadmap, security), which governs what is said but not whether the experience works. The experience layer has no fallback: B, "NO BACK BUTTON... not being able to click back is untenable functionality", still unresolved. Verdict: human review carries it; structural fallback is weak.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ Cost of one error</h4>
+      <p>5) How expensive is one error: low to medium, depending on the layer. Demo layer: cheap — re-record one demo or edit a step (C: editable, updatable, chaptered). Three things are irreversible: shipped links, since a demo embedded in sites, help centers and customer emails updates in place and old behaviour changes with it (C: hosted link plus embed); agent-layer mistakes in the moment, where the vendor's own boundary is "the worst case is a less relevant asset", yet real counter-evidence exists in the category (B, relayed: a Hacker News commenter describes speech cut off, the agent refusing to click a section, then pushing unwanted questions); and billing, where B reads "I don't usually keep companies that don't warn me about upcoming billing". Judgement: demo-layer errors are affordable, agent-layer errors are not.</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ What replaces it</h4>
+      <p>6) The alternative if you skip it: replaceable, with clear routes. C: the vendor's own comparison lists two families — screen control (Karumi, 1Mind, Naoma, Navattic Agent Demos, where the agent drives the live product) and asset orchestration (Storylane RepX, Consensus/Saleo, Docket); plus a more radical route: have a person or Claude Code simply build the demo (C: the vendor published "Supademo vs. Claude Code"). B-side evidence is thin: none of the 32 collected PH reviews says they switched away; one says they stopped using modules shared by others. Accurate framing: replaceable within the category and across approaches, but stickiness lives in the library, not in a single demo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>What Metrics They Actually Optimize For</h3>
+    <span class="pill">[Inferred] north-star + guardrails</span>
+  </div>
+  <p class="section-intro">This section is not a recap of the analytics panel; it is a judgement about which numbers the company will steer by.</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">North Star</span>
+      <h5>Demo views / engaged demos</h5>
+      <p>Revenue enters through going public: only if demos are embedded and opened do seats and credits renew (C: the CRM timeline event is written per demo view, treating the view as the atomic event).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 1</span>
+      <h5>Demos created and updated</h5>
+      <p>Library depth decides the AI agent's ceiling (C: the vendor admits a thin library produces a thin agent).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 2</span>
+      <h5>Embed points (site, help center, in-product)</h5>
+      <p>More embed points means higher switching cost — the real retention lever (C: embed and integration list).</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">Input metric · 3</span>
+      <h5>Agent call volume (credits consumed)</h5>
+      <p>The direct readout of the second growth curve (C: prepaid credits metered by 15-minute calls).</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">Guardrail</span>
+      <h5>Time to produce or update one demo</h5>
+      <p>If this rises, the library turns into a liability; the company must keep re-recording cheap or libraries stop growing ([inference]; B: "quite laborious to make the demos" is the pressure signal).</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">Blindspot</span>
+      <h5>Buyer-side outcome (whether this demo helped close anything)</h5>
+      <p>It measures completion, drop-off and who watched what, but not how the deal probability changed; one B-level customer credits it with reduced churn, yet that was the customer's own calculation, not a platform metric (C: the CRM records demo views, not opportunities). The blind spot: it outsources proof of value to the customer's attribution ability.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>Friction & Weaknesses</h3>
+    <span class="pill">Critical PM lens</span>
+  </div>
+  <p class="section-intro">Explicit and opinionated. Where the system leaks, breaks, or over-designs.</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">No back button</span><span class="sev">高 · High</span></div>
+      <div class="body">B: a G2 reviewer writes that the product has no back button and that demoing a many-step process without it is untenable, explicitly not recommending it until one exists. Why it matters: multi-step demos are the category's main battlefield, so missing a back step hands complex flows to competitors.</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">Closing CTA and brand controls are fixed</span><span class="sev">高 · High</span></div>
+      <div class="body">B: "not flexible enough... can't remove the ending call to action button"; B: the Supademo logo cannot be removed below a certain tier. Why it matters: both decide whether a demo can be shown externally, so the friction appears before payment.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Maintenance: re-recording and multi-language</span><span class="sev">中 · Medium</span></div>
+      <div class="body">B: hard to add new videos to an existing recording; B: cannot export multi-language video; B: making demos is laborious. Why it matters: the pain scales with library size, and the library is the moat — friction landing on the moat is the most dangerous placement.</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">Billing communication and per-seat pricing</span><span class="sev">中 · Medium</span></div>
+      <div class="body">B: "I don't usually keep companies that don't warn me about upcoming billing or email invoices"; B: pricing feels high for its simplicity and charging by video capacity would suit better than by user count. Why it matters: one is trust, one is pricing structure; both get settled at renewal.</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>Risk Matrix</h3>
+    <span class="pill">Severity × Likelihood</span>
+  </div>
+  <p class="section-intro">Four risks, ordered by likelihood times impact rather than by severity.</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>Risk</th><th>Category</th><th>Severity</th><th>Likelihood</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>The category moves to live-product demos</strong></td><td>Competition / architecture</td><td class="sev-high">High</td><td>High</td><td>The vendor is hedging: Agentic Demos in 2026-11 positioned the agent as a routing layer rather than a navigation layer. The price of that hedge is conceding it cannot touch the live product — long term, it swaps the category for a defensible position ([inference]).</td></tr>
+      <tr><td><strong>Maintenance cost crushes the library</strong></td><td>Product / retention</td><td class="sev-mid">Medium-high</td><td>Medium-high</td><td>AI Command's auto-record-and-update agent and demo audit are the right answer (C), but B-level quotes show re-recording is not yet one click. Judgement: this deserves more investment than any new feature.</td></tr>
+      <tr><td><strong>Pricing disconnected from value</strong></td><td>Monetization</td><td class="sev-mid">Medium</td><td>Medium</td><td>A B-level reviewer supplies the direction: charging for video capacity makes more sense than charging per user. A per-demo or per-view tier would relieve it, at the cost of seat revenue certainty — a genuine dilemma.</td></tr>
+      <tr><td><strong>Long-unfixed experience defects (back button, CTA, watermark)</strong></td><td>Product / reputation</td><td class="sev-mid">Medium-low</td><td>Medium</td><td>The missing back button is already flagged on G2 as unacceptable — a product-level blocker. Fixing it adds no revenue, but not fixing it taxes every multi-step demo.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>Opportunities & Redesign Ideas</h3>
+    <span class="pill">Actionable PM thinking</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">Improvement · 1</div>
+      <h5>Opportunity 1: make "demos expire" a product, not a feature</h5>
+      <div class="desc">What: align demos with product versions — after each release, diff affected demos and queue re-records. How: the auto-capture agent walks the new version, compares step by step against the old demo, and flags only the differences for a human to confirm. Why: this is the thinnest link in the loop (B: hard to add video to an existing recording); fixing it is what makes a large library safe, and the moat real ([inference]).</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 2</div>
+      <h5>Opportunity 2: a light tier priced on output</h5>
+      <div class="desc">The demand is stated in user words: pay for video capacity, not for headcount. A per-demo or per-view entry tier would move one-person teams off the free tier ([inference]; no such tier today).</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">Improvement · 3</div>
+      <h5>Opportunity 3: make the library an agent-readable source (MCP has opened the door)</h5>
+      <div class="desc">C: Growth already includes an MCP connection. If approved demos and documents become standard MCP resources, Supademo shifts from a demo tool to the retrieval layer for pre-sales content — buyers asking questions in someone else's AI assistant get answers from its library ([inference]; the most imaginative line in the vendor's own roadmap).</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">Strategic shift</div>
+      <h5>Highest-leverage move: become the default answer source for other agents</h5>
+      <div class="desc">Rather than adding features, push "the library is callable" to its limit: open MCP/API so third-party sales assistants, website Q&A and CRM copilots all pull answers from its approved content. The competition then moves from "whose demo feels real" to "whose content is more trustworthy and complete" — ground it already holds ([inference]).</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 Moonshot</div>
+      <h5>Moonshot: turn a demo from a recording into an executable spec</h5>
+      <div class="desc">If a demo can be read by a machine as a process spec (steps, inputs, expected states), it becomes reusable for QA, onboarding automation, or a safely replayable sandbox. Supademo would then sell a manual for product behaviour rather than a demo for humans — moving the category from marketing budget to engineering and quality budget, an entirely different ceiling ([inference], pure judgement).</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>Final PM Verdict</h3>
+    <span class="pill">Synthesis</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>Why it wins</h5>
+      <p>Wins by turning narration into an asset: produce once, consume everywhere, and the asset appreciates as embeddings deepen.</p>
+    </div>
+    <div class="final-col break">
+      <h5>Where it breaks</h5>
+      <p>Breaks because assets need feeding: recording maintenance scales with library size, while pricing follows headcount, so nothing rewards the upkeep.</p>
+    </div>
+    <div class="final-col moat">
+      <h5>Long-term moat</h5>
+      <p>It has a moat, but the moat is embed relationships rather than technology; the moment a competitor lets an agent drive the live product, that river becomes a wall around old assets.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>Competitive map</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>The list is not invented: in its 2026-11 comparison the vendor names seven alternatives with published pricing and architecture (C). Ordered by what each defends, not by feature count.</p>
+<table class="risk-table"><thead><tr><th>Rival</th><th>Approach</th><th>Entry price (checked 2026-11/12)</th><th>What it defends</th></tr></thead><tbody>
+<tr><td>Karumi</td><td>Screen control (agent drives the live product in a virtual browser)</td><td>Not published; quoted by agents, languages, sessions</td><td>Buyers see the real interface respond (C)</td></tr>
+<tr><td>1Mind</td><td>Screen control (AI avatar that can join calls)</td><td>From about $100k/yr (C)</td><td>Enterprise sales motion outsourced (C)</td></tr>
+<tr><td>Naoma</td><td>Screen control (in-browser live demos)</td><td>From $249/mo (50 demos)</td><td>Paying per engaged demo (C)</td></tr>
+<tr><td>Navattic Agent Demos</td><td>Screen control plus a platform layer</td><td>Base $500/mo for 5 seats</td><td>Existing Navattic libraries (C)</td></tr>
+<tr><td>Storylane RepX</td><td>Asset orchestration on an existing suite</td><td>From $2,000/mo (up to 20k visitors)</td><td>Existing Storylane libraries (C)</td></tr>
+<tr><td>Consensus (incl. Saleo)</td><td>Orchestration plus live demo data</td><td>Not published; licences plus usage</td><td>Long enterprise sales cycles (C)</td></tr>
+<tr><td>Docket</td><td>Visitor qualification, no demo</td><td>From $4,000/mo</td><td>Top of funnel across all visitors (C)</td></tr>
+<tr><td>Claude Code / build it yourself</td><td>Code generation</td><td>Per token</td><td>The question "why a platform at all" (C: the vendor wrote this comparison)</td></tr>
+</tbody></table>
+<p>In one line: the real threat is not another demo platform but the two routes that skip recording — screen control and code generation ([inference]).</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>Competitor tech stack</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>This column decides who can catch the same buyers; the key is not the feature list but the two architectures ([inference]: their effect on latency, hallucination and maintenance cost).</p>
+<table class="risk-table"><thead><tr><th>Stack</th><th>How it works</th><th>What it locks in</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Recording plus hotspots (Supademo core)</td><td>Frames become steps; playback follows a script (C)</td><td>Stable, reviewable, measurable per step (C)</td><td>Goes stale with every product change; maintenance scales (B)</td></tr>
+<tr><td>Asset orchestration (Supademo AI layer)</td><td>Agent pulls answers only from approved demos, videos, docs and routes (C)</td><td>Controlled answers, citable, no format errors (C)</td><td>Thin library means thin agent, and it cannot touch the live product (C)</td></tr>
+<tr><td>Screen control (Karumi / Naoma / Navattic Agent Demos)</td><td>Agent navigates the real product in a virtual browser (C)</td><td>Realism: buyers see genuine responses (C)</td><td>Hallucination, navigation slips and latency all happen in front of the buyer (C)</td></tr>
+<tr><td>Live demo data (Consensus / Saleo)</td><td>Personalised data injected into a real demo environment (C)</td><td>Realistic and customisable data (C)</td><td>Environments and data must be maintained (C)</td></tr>
+<tr><td>Code generation (Claude Code route)</td><td>Generate an interactive page directly (C: the vendor concedes this route)</td><td>No platform tax, fully customisable</td><td>No library, no analytics, rebuilt every time ([inference])</td></tr>
+</tbody></table>
+<p>Judgement: Supademo's stack advantage is reviewability, its weakness is staleness — the same coin, which cannot be swapped out, only pushed underwater with automatic updates ([inference]).</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>Transferable opportunities</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p>Only three that can move onto another product, each with its dependency stated.</p>
+<table class="risk-table"><thead><tr><th>Transferable move</th><th>How to move it</th><th>Dependency / risk</th></tr></thead><tbody>
+<tr><td>Turn the most expensive repeated labour into an asset, not a process</td><td>Find the step where the same explanation is given for the Nth time, then make its output a reusable, updatable object ([inference])</td><td>The output must be re-distributable, otherwise it is just an archive</td></tr>
+<tr><td>Let one link carry the value instead of one delivery</td><td>Design the output as a hosted URL: embeddable, updatable, measurable (C: Supademo's core design)</td><td>Accept the version risk that comes with in-place updates</td></tr>
+<tr><td>Put AI at the finishing stage first, not the judgement stage</td><td>Use AI for transcription, segmentation, translation, audit; keep "what to say" human (C: its division of labour)</td><td>Finishing-stage advantage gets matched over time; push AI toward maintenance fast ([inference])</td></tr>
+</tbody></table>
+<p>One thing not to copy: using the watermark as a growth lever (B: it became a complaint). Distribution surface and user experience are the same object, so the trade-off has to be made earlier.</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>Traffic and monetization breakdown</h3>
+    <span class="pill">Appendix A</span>
+  </div>
+  <p><b>Three arbitrage questions</b>: who pays, why now, and what does it replace.</p>
+<table class="risk-table"><thead><tr><th>Layer</th><th>Mechanism (mostly C)</th><th>My judgement</th></tr></thead><tbody>
+<tr><td>Traffic</td><td>The blog mass-produces "X alternatives", "best ... 2027" and "vs competitor" pages to catch selection intent (C); PH launch plus #buildinpublic word of mouth (B)</td><td>Classic content arbitrage: rivals hide prices, it publishes them and collects everyone comparing options into its own table ([inference])</td></tr>
+<tr><td>Monetization layer 1</td><td>Seat subscription $38/creator/mo annual, $50 monthly; 5 seats $350/mo (C)</td><td>Sells team size, high revenue certainty, but out of sync with library value (B-level objection exists)</td></tr>
+<tr><td>Monetization layer 2</td><td>Prepaid AI credits: $99/1,400, $299/5,500, $500/12,500, never expiring (C)</td><td>Sells an SDR's call minutes with near-zero marginal cost — the fattest layer; prepaid and non-expiring also solves cash flow and abandonment at once ([inference])</td></tr>
+<tr><td>Monetization layer 3</td><td>Enterprise: from 10 seats, on-premise, SOC 2 Type II, ISO 27001, GDPR, SLAs (C)</td><td>Compliance differentiates against screen-control rivals, but Karumi lists the same certifications (C), so it is not exclusive</td></tr>
+</tbody></table>
+<p><b>The weakest beam</b>: seat pricing assumes more people mean more value, while the AI trajectory is that fewer people can produce more. Once an agent maintains the library itself, the seat-growth logic undermines itself — a question it must answer early ([inference]).</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>Sources：</strong>Every factual claim comes from the public pages below; first-hand observations come from the hands-on test.
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://supademo.com/" target="_blank" rel="noopener">Supademo official homepage - AI Interactive Product Demos</a></li>
+    <li><a href="https://supademo.com/pricing" target="_blank" rel="noopener">Supademo official pricing page - Plans & Pricing</a></li>
+    <li><a href="https://supademo.com/blog/karumi-alternatives" target="_blank" rel="noopener">Supademo blog - 7 Best Karumi Alternatives for Agentic Demos (2026)</a></li>
+    <li><a href="https://supademo.com/blog/user-onboarding-software" target="_blank" rel="noopener">Supademo blog - 9 Best User Onboarding Software Tools for 2027 (pricing and G2 scores checked 2026-12-10)</a></li>
+    <li><a href="https://supademo.com/ai/demo-agents" target="_blank" rel="noopener">Supademo AI Demo Agents product page</a></li>
+    <li><a href="https://www.producthunt.com/products/supademo/reviews" target="_blank" rel="noopener">Product Hunt - Supademo reviews (32)</a></li>
+    <li><a href="https://www.g2.com/products/supademo/reviews" target="_blank" rel="noopener">G2 - Supademo Reviews (4.7 / 720)</a></li>
+    <li><a href="https://supademo.com/blog" target="_blank" rel="noopener">Supademo blog index (titles collected on-site: New in November 2026: Agentic Demos; Supademo vs. Claude Code; Nears $5M ARR)</a></li>
+    <li><a href="https://printcashwithai.com/stacks/ai-interactive-product-demos-supademo/" target="_blank" rel="noopener">Third-party record - Founder Views podcast (Joseph Lee; the $5M+ ARR figure is the founder's own claim)</a></li>
+    <li><a href="https://supademo.com/blog" target="_blank" rel="noopener">Supademo blog - AI Video Studio: A Free AI Screen Recorder That Edits Your Video for You</a></li>
+    <li><a href="https://supademo.com/blog/karumi-alternatives" target="_blank" rel="noopener">Competitor pricing and architecture source - Supademo comparison page (Karumi / 1Mind / Naoma / Consensus / Docket / Storylane RepX / Navattic, checked 2026-11)</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 100 AI Product Teardowns.</div>
+      <div class="brand-sub">— Product Teardown · Principal PM Analysis</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

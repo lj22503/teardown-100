@@ -1,0 +1,78 @@
+{
+ "slug": "supademo",
+ "name": "Supademo",
+ "dist": [
+  "5 star83%",
+  "4 star14%",
+  "3 star0%",
+  "2 star0%",
+  "1 star0%"
+ ],
+ "overall": [
+  "4.7",
+  "720"
+ ],
+ "lowRated": [
+  {
+   "rating": "1",
+   "title": "",
+   "like": "Easy to use\n\nAffordable price compared to other solutions",
+   "dislike": "Not flexible enough. For example, can't remove the ending call to action button.\n\nThe co-founder reached out to my coworkers trying to get them to sign up, which is completely unacceptable. It is quite upsetting."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "Simple-enough UI as an end user and it goes quickly. Not like we have trouble getting things to load.",
+   "dislike": "I have completely stopped using the modules that have been shared with me that use Supademo because there is NO BACK BUTTON. This is more than just a little frustrating. I use this product to demo a process that has many steps involved, so not being able to click back is untenable functionality.\n\nIf this one thing was fixed, I would probably be happy with it. So yeah, as an end user that has Supademo for supplementing demos of our product, I wouldn't recommend this to anyone until there is a back button to use."
+  },
+  {
+   "rating": "2",
+   "title": "",
+   "like": "It is very helpful for a PLG company like mine, www.EvaluationsHub.com. I use supademo on my marketing website and in my helpdesk documentation.",
+   "dislike": "Nothing yet that I dislike about supademo"
+  },
+  {
+   "rating": "2",
+   "title": "",
+   "like": "Relatively easy to use and create self guided tours",
+   "dislike": "I don't usually keep companies that don't warn me about upcoming billing or email invoices. Terrible communications."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "The features they provide are irresponsive. Does not make progress in a short amount of time. The product is not valuable. There is room, for improvement and customization options.",
+   "dislike": "The pricing for Supademos team feels high considering its simplicity. It is better if it had a video capacity, than a user capacity."
+  },
+  {
+   "rating": "5",
+   "title": "",
+   "like": "overall great\n\neasy to learn to use......",
+   "dislike": "sometimes too much interactivity from website"
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "Voice over and video export\n\nZooming feature",
+   "dislike": "1. Voice and hotspot issue in syncing\n\n2. Cannot export to video in multiple language."
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "Ease of use and great for people who are beginners.",
+   "dislike": "It is hard to add new videos to already done recording."
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "That you can have a tool to make demos so it meets my use case",
+   "dislike": "That it is quite laborious to make the demos"
+  },
+  {
+   "rating": "3",
+   "title": "",
+   "like": "You can very quickly create an interactive demo that you are happy with. Supademo guides you through the process; it is easy to use, create, edit, and share.",
+   "dislike": "Perhaps that the Supademo logo cannot be removed from your interactive demo unless you are at a certain subscription level."
+  }
+ ],
+ "default": []
+}

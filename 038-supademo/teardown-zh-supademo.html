@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>产品拆解 · Supademo — Principal PM 深度分析</title>
+<!--
+  Product Teardown Report Template · Product Teardown Skill
+  - 单文件 + 一个 Google Fonts 链接（用于 CJK PDF 嵌入）
+  - 视觉系统：cream/sand + 双 accent + 衬线大标题（沿用 JD Skill 视觉）
+  - 数据全部以  标记，由 skill 在生成时填充
+  - 11 节结构 = Product Teardown 框架
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1d;
+    --paper: #fafaf7;
+    --paper-2: #f3f3ee;
+    --paper-3: #ebebe4;
+    --muted: #6b6b66;
+    --muted-2: #9a9a92;
+    --line: #d9d9d2;
+    --line-soft: #e6e6df;
+    --go: #18a957;
+    --go-soft: #d8f3e0;
+    --warn: #d97706;
+    --warn-soft: #fef0d4;
+    --stop: #c2410c;
+    --stop-soft: #fde0d2;
+    --hint: #2563eb;
+    --accent: #facc15;
+    --serif: "Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --display: "SF Pro Display", -apple-system, "Helvetica Neue", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, "Noto Sans SC", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--body); font-size: 15px; line-height: 1.62; -webkit-font-smoothing: antialiased; }
+  a { color: var(--hint); text-decoration: none; border-bottom: 1px solid currentColor; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 56px 96px; }
+
+  .meta-strip { display: flex; gap: 16px; align-items: center; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; flex-wrap: wrap; }
+  .meta-strip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: 58px; line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h1 .tag { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 14px; line-height: 1.55; }
+  .header-rule { height: 2px; background: var(--ink); margin: 28px 0 28px; }
+  .role-row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 32px; }
+  .role-row .cell { padding: 0 18px; border-left: 1px solid var(--line); }
+  .role-row .cell:first-child { border-left: 0; padding-left: 0; }
+  .role-row .label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .role-row .value { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+  .toc { background: var(--paper-2); border: 1px solid var(--line); padding: 18px 22px; border-radius: 4px; margin-bottom: 36px; display: grid; grid-template-columns: 100px 1fr; gap: 18px; align-items: start; }
+  .toc .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 13px; }
+  .toc li { padding: 2px 0; break-inside: avoid; }
+  .toc a { color: var(--ink); border: none; }
+  .toc a:hover { border-bottom: 1px solid var(--ink); }
+
+  .notice { background: #fff8e6; border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 3px 3px 0; margin-bottom: 36px; font-size: 13px; color: #4a3f1e; line-height: 1.65; }
+  .notice strong { color: #2a2308; }
+
+  .verdict { background: var(--ink); color: var(--paper); padding: 36px 40px 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-bottom: 36px; }
+  .verdict .left .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .verdict .left h2 { font-size: 32px; font-weight: 800; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.012em; }
+  .verdict .left .sub { font-size: 14px; color: #c8c8c3; max-width: 520px; line-height: 1.6; }
+  .stars .row { font-size: 38px; letter-spacing: 4px; color: var(--accent); line-height: 1; margin-bottom: 10px; text-align: right; }
+  .stars .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #999; text-align: right; }
+
+  .tldr { border: 1px solid var(--ink); border-radius: 6px; padding: 24px 28px; margin-bottom: 56px; background: white; }
+  .tldr .kicker { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .tldr ul { margin: 0; padding-left: 0; list-style: none; counter-reset: tldr; }
+  .tldr li { counter-increment: tldr; padding: 12px 0 12px 44px; border-bottom: 1px dashed var(--line); position: relative; font-size: 14px; line-height: 1.55; }
+  .tldr li::before { content: counter(tldr); position: absolute; left: 0; top: 12px; font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1; color: var(--ink); }
+  .tldr li:last-child { border-bottom: 0; }
+
+  .numbers { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 56px; }
+  .num-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px; }
+  .num-card .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .num-card .big { font-family: var(--display); font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; margin-bottom: 12px; }
+  .num-card .big small { font-size: 20px; font-weight: 700; color: var(--muted); }
+  .num-card .desc { font-size: 12.5px; color: #2a2a26; line-height: 1.55; }
+
+  section { margin-bottom: 64px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+  .section-head .num { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); min-width: 30px; }
+  .section-head h3 { font-family: var(--display); font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.015em; flex: 1; }
+  .section-head .pill { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 4px 10px; border-radius: 999px; }
+  .section-intro { font-size: 14px; color: var(--muted); max-width: 720px; margin-bottom: 24px; line-height: 1.6; }
+
+  /* Two-column info blocks (used across multiple sections) */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .info-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+  .info-card h4 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+  .info-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+  .info-card ul li { padding: 3px 0; }
+  .info-card p { font-size: 13.5px; line-height: 1.6; margin: 0 0 10px; }
+  .info-card .quote { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; line-height: 1.55; }
+
+  /* JTBD */
+  .jtbd-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; }
+  .jtbd-row:last-child { border-bottom: 0; }
+  .jtbd-row .who { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .jtbd-row .job { color: #2a2a26; }
+  .jtbd-row .job em { font-family: var(--serif); font-style: italic; color: var(--muted); }
+
+  /* Loop diagram: Trigger → Action → Reward → Return */
+  .loop { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 0; margin: 24px 0 20px; }
+  .loop-step { background: var(--paper-2); border-right: 1px solid white; padding: 18px 18px 20px 22px; font-size: 12.5px; line-height: 1.5; position: relative; }
+  .loop-step:first-child { border-radius: 4px 0 0 4px; }
+  .loop-step:nth-child(7) { background: var(--ink); color: var(--paper); }
+  .loop-step:nth-child(7) .kicker { color: var(--accent); }
+  .loop-step .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .loop-step .what { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .loop-step .why { color: var(--muted); }
+  .loop-step:nth-child(7) .why { color: #c8c8c3; }
+  .loop-arrow { display: flex; align-items: center; justify-content: center; background: var(--paper); font-size: 22px; color: var(--ink); font-weight: 800; }
+  .loop-note { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); padding: 12px 0; text-align: center; margin: 12px 0 8px; }
+
+  /* Architecture surface grid */
+  .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 4px; }
+  .gallery .shot { margin: 0; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; transition: transform 120ms ease, box-shadow 120ms ease; }
+  .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,10,10,0.09); }
+  .gallery .shot img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: var(--paper-2); }
+  .gallery .shot figcaption { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding: 12px 16px; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+  .gallery .shot .fig-num { font-family: var(--serif); font-style: italic; color: var(--muted); margin-right: 8px; font-weight: 400; }
+  .surface { background: var(--paper-2); border-left: 3px solid var(--ink); padding: 14px 16px; border-radius: 0 4px 4px 0; font-size: 13px; line-height: 1.55; }
+  .surface .name { font-family: var(--mono); font-size: 12px; background: white; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); color: var(--ink); display: inline-block; margin-bottom: 8px; }
+  .surface .desc { color: #2a2a26; }
+
+  /* Entities row */
+  .entity-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .entity { background: white; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* UX quality bars */
+  .ux-bar { display: grid; grid-template-columns: 160px 1fr 80px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ux-bar:last-child { border-bottom: 0; }
+  .ux-bar .lbl { font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ux-bar .track { position: relative; height: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
+  .ux-bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--go), #0d8a45); }
+  .ux-bar .fill.warn { background: linear-gradient(90deg, #f59e0b, var(--warn)); }
+  .ux-bar .fill.stop { background: linear-gradient(90deg, #f97316, var(--stop)); }
+  .ux-bar .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+
+  /* Business model canvas */
+  .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .biz-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .biz-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .biz-card h5 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
+  .biz-card p { font-size: 13px; color: #2a2a26; line-height: 1.55; margin: 0; }
+
+  /* Growth vectors */
+  .growth-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .growth-col { background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .growth-col h5 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink); font-weight: 800; }
+  .growth-col ul { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; }
+
+  /* AI readiness meter */
+  .ai-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 20px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ai-stage { padding: 16px 18px; text-align: center; border-right: 1px solid var(--line); background: var(--paper-2); }
+  .ai-stage:last-child { border-right: 0; }
+  .ai-stage.active { background: var(--ink); color: var(--paper); }
+  .ai-stage .lvl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ai-stage.active .lvl { color: var(--accent); }
+  .ai-stage .name { font-family: var(--display); font-weight: 700; font-size: 14px; }
+
+  /* Friction / weakness list */
+  .friction-list { display: grid; gap: 12px; }
+  .friction-item { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 14px 18px; border-radius: 0 4px 4px 0; }
+  .friction-item.high { background: var(--stop-soft); border-left-color: var(--stop); }
+  .friction-item .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .friction-item .head .title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .friction-item .head .sev { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.6); color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .friction-item .body { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Opportunity cards */
+  .opp-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+  .opp-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; border-left: 3px solid var(--go); }
+  .opp-card.strategic { border-left-color: var(--hint); background: #f0f5ff; }
+  .opp-card.moonshot { border-left-color: var(--stop); background: var(--stop-soft); }
+  .opp-card .kicker { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--go); font-weight: 700; margin-bottom: 6px; }
+  .opp-card.strategic .kicker { color: var(--hint); }
+  .opp-card.moonshot .kicker { color: var(--stop); }
+  .opp-card h5 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+  .opp-card .desc { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+  .opp-card .desc strong { color: var(--ink); }
+
+  /* Final verdict panel */
+  .final { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .final-col { padding: 20px 22px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
+  .final-col.win { background: var(--go-soft); border-left: 3px solid var(--go); }
+  .final-col.break { background: var(--stop-soft); border-left: 3px solid var(--stop); }
+  .final-col.moat { background: var(--paper-2); border-left: 3px solid var(--ink); }
+  .final-col h5 { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; font-weight: 800; }
+  .final-col.win h5 { color: var(--go); }
+  .final-col.break h5 { color: var(--stop); }
+  .final-col.moat h5 { color: var(--ink); }
+
+  footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); line-height: 1.75; }
+  footer .sig { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  footer code { background: transparent; padding: 0; color: var(--ink); font-weight: 600; }
+  .brand-block { display: grid; grid-template-columns: 1fr auto; gap: 36px; align-items: end; padding: 44px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .brand-block .brand-mark { font-family: var(--display); font-weight: 800; font-size: 108px; line-height: 0.92; letter-spacing: -0.045em; color: var(--ink); margin: 0; }
+  .brand-block .brand-mark .dot-yellow { color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .brand-block .brand-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+  .brand-block .brand-sub strong { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--ink); letter-spacing: 0; }
+  .socials { display: flex; gap: 12px; align-items: center; }
+  .socials a { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); border-bottom: 1.5px solid var(--ink); transition: all 0.18s ease; }
+  .socials a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+  .socials a svg { width: 20px; height: 20px; display: block; }
+  .socials a.xhs { width: 46px; height: 46px; padding: 0; border-radius: 11px; background: #ff2442; border: 1.5px solid #ff2442; color: white; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 900; font-size: 11px; font-style: italic; letter-spacing: -0.02em; line-height: 1; }
+  .socials a.xhs span { display: inline-block; transform: skewX(-6deg); white-space: nowrap; }
+  .socials a.xhs:hover { background: #d11838; border-color: #d11838; transform: translateY(-2px); }
+
+  /* Header brand chip (yellow highlighted, one per skill family) */
+  .brand-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--ink);
+    font-family: var(--display); font-weight: 900;
+    font-size: 17px; letter-spacing: 0.005em; line-height: 1.1;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1.75px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  /* Language switcher — floating bottom-right (brutalist: dark pill + hard offset) */
+  .report-tools { position: fixed; right: 24px; bottom: 24px; z-index: 9999; display: flex; gap: 10px; align-items: center; }
+  .lang-tools { display: flex; gap: 0; background: var(--ink); border: 1.75px solid var(--ink); border-radius: 999px; padding: 4px; box-shadow: 3px 3px 0 var(--ink); }
+  .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 9px 16px;
+    background: transparent; color: #9a9a92;
+    border: none; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .lang-btn:hover { color: #fafaf7; }
+  .lang-btn.active { background: var(--accent); color: var(--ink); pointer-events: none; }
+  .lang-btn.active:hover { background: var(--accent); color: var(--ink); }
+  .export-btn {
+    background: var(--ink); color: #fafaf7;
+    border: 1.75px solid var(--ink);
+    padding: 12px 20px; border-radius: 999px;
+    font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .export-btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* Craft signals */
+  .craft-list { display: grid; gap: 12px; margin-top: 8px; }
+  .craft-item { border: 1px solid var(--line); background: var(--paper-2); padding: 14px 18px; border-radius: 4px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+  .craft-item .idx { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); line-height: 1; padding-top: 2px; }
+  .craft-item .name { font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .craft-item .body { font-size: 13px; color: #2a2a26; line-height: 1.6; }
+
+  /* Competitor + risk tables */
+  .comp-wrap { overflow-x: auto; margin-bottom: 6px; }
+  .comp-table, .risk-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 12.5px; background: white; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .comp-table th, .comp-table td, .risk-table th, .risk-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.5; }
+  .comp-table thead th, .risk-table thead th { background: var(--paper-2); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .comp-table tbody th { font-weight: 700; color: var(--ink); background: var(--paper); font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+  .comp-table td.own { background: #fff8e6; font-weight: 600; color: var(--ink); }
+  .comp-verdict { font-size: 13px; padding: 12px 16px; border-left: 3px solid var(--go); background: var(--go-soft); border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.55; }
+  .comp-verdict.warn { border-left-color: var(--stop); background: var(--stop-soft); }
+  .risk-table td.sev-high { color: var(--stop); font-weight: 700; }
+  .risk-table td.sev-med { color: var(--warn); font-weight: 700; }
+  .risk-table td.sev-low { color: var(--go); font-weight: 700; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card { background: white; border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; border-left: 3px solid var(--line); }
+  .metric-card .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; font-weight: 700; }
+  .metric-card h5 { font-size: 14px; margin: 0 0 8px; font-weight: 700; line-height: 1.4; }
+  .metric-card p { font-size: 12.5px; color: #2a2a26; line-height: 1.55; margin: 0; }
+  .metric-card.north { border-left-color: var(--ink); }
+  .metric-card.north .tag { background: var(--ink); color: var(--paper); }
+  .metric-card.guard { border-left-color: var(--warn); }
+  .metric-card.guard .tag { background: var(--warn-soft); color: var(--warn); }
+  .metric-card.blind { border-left-color: var(--stop); }
+  .metric-card.blind .tag { background: var(--stop-soft); color: var(--stop); }
+
+  @media print {
+    @page { margin: 14mm; }
+    body { background: white; }
+    .page { padding: 0; max-width: none; }
+    h1 { font-size: 42px; }
+    .lang-tools, .lang-btn, .report-tools, .export-btn { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .verdict, .tldr li, .num-card, .info-card, .surface, .biz-card, .growth-col,
+    .friction-item, .opp-card, .final-col, .loop-step, .toc, .notice, .role-row,
+    .ux-bar, .jtbd-row, .craft-item, .metric-card, .comp-wrap, .risk-table {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h1, h2, h3, h4, .section-head { break-after: avoid; page-break-after: avoid; }
+    section { margin-bottom: 18px; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 32px 22px 64px; }
+    h1 { font-size: 36px; }
+    .role-row, .toc { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .verdict, .numbers, .info-grid, .biz-grid, .surface-grid, .growth-cols, .ai-meter, .final, .metrics-grid { grid-template-columns: 1fr; }
+    .loop { grid-template-columns: 1fr; }
+    .loop-arrow { display: none; }
+    .loop-step { border-right: 0; border-bottom: 1px solid white; border-radius: 0 !important; }
+    .ux-bar { grid-template-columns: 1fr; }
+    .stars .row, .stars .label { text-align: left; }
+    .brand-block { grid-template-columns: 1fr; gap: 18px; }
+    .brand-block .brand-mark { font-size: 64px; }
+    .socials { justify-content: flex-start; }
+  }
+</style>
+<style>.ux-bar{display:none!important}.stars{display:none!important}</style>
+</head>
+<body>
+
+<div class="report-tools" role="toolbar" aria-label="报告工具栏">
+  <div class="lang-tools" role="group" aria-label="语言切换">
+    <a href="teardown-en-supademo.html" class="lang-btn " aria-label="英文版本">EN</a>
+    <a href="teardown-zh-supademo.html" class="lang-btn active" aria-label="中文版本 · 当前">中文</a>
+  </div>
+  <button type="button" class="export-btn" onclick="reportExportMarkdown()">导出 MD</button>
+  <button type="button" class="export-btn" onclick="window.print()">导出 PDF</button>
+</div>
+
+<div class="page">
+
+<div class="brand-chip">📊 拆解100个AI+产品</div>
+
+<div class="meta-strip">
+  <span>产品拆解 · Principal PM 分析</span>
+  <span class="dot"></span>
+  <span>生成于 2026-12-29</span>
+  <span class="dot"></span>
+  <span>产品：Supademo</span>
+</div>
+
+<h1>Supademo<span class="tag">录一次屏幕就能生成可点击的产品演示，再把这些演示交给一个只从「团队批准过的内容」里说话的 AI 销售代理——它卖的其实是「销售不用再讲第 37 遍同样的话」。</span></h1>
+
+<div class="header-rule"></div>
+
+<div class="role-row">
+  <div class="cell"><div class="label">品类</div><div class="value">AI 交互式产品演示 / 售前 Demo 平台（B2B SaaS）</div></div>
+  <div class="cell"><div class="label">用户规模</div><div class="value">官方口径 200,000+ professionals / 3,000+ 组织（C，官网与 PH 页宣传数字，未披露活跃度口径）；G2 720 条评分 4.7/5（C）；PH 32 条评论、近期仍有新评（C）。真实在用的团队规模没有公开（[推断]：按 720 条 G2 评价估，有真实使用记录的团队在数百量级）。</div></div>
+  <div class="cell"><div class="label">商业模式</div><div class="value">席位订阅（$38/creator/月 年付，$50 月付）+ 预付费 AI credits（$99/1,400、$299/5,500、$500/12,500，永不过期）+ 企业版（$350/月 5 席起，10 席起议价）。</div></div>
+  <div class="cell"><div class="label">阶段</div><div class="value">成长期后段，且正在更换叙事：2026-09 起把「录屏生成演示」升级成 AI Command，2026-11 直接打 Agentic Demos，重心从「做演示」移到「AI 代理演示」；官方博客自述 ARR 已接近/超过 500 万美元（C，创始人播客口径，经第三方站点记录转述）。</div></div>
+</div>
+
+<nav class="toc">
+  <span class="kicker">目录</span>
+  <ol>
+    <li><a href="#tldr">核心结论 · TL;DR</a></li>
+    <li><a href="#metrics">关键信号</a></li>
+    <li><a href="#s1">1. 产品快照</a></li>
+    <li><a href="#gallery">· 产品截图</a></li>
+    <li><a href="#s2">2. 目标用户 & JTBD</a></li>
+    <li><a href="#s3">3. 核心产品循环</a></li>
+    <li><a href="#s4">4. 架构 & 交互体系</a></li>
+    <li><a href="#s5">5. 设计语言 & 手艺细节</a></li>
+    <li><a href="#s6">6. 价值交付 & 体验质感</a></li>
+    <li><a href="#s7">7. 商业模式</a></li>
+    <li><a href="#s8">8. 竞品全景 & 定位</a></li>
+    <li><a href="#s9">9. 增长策略</a></li>
+    <li><a href="#s10">10. 应用层六维</a></li>
+    <li><a href="#s11">11. 他们真正在优化的指标</a></li>
+    <li><a href="#s12">12. 摩擦 & 短板</a></li>
+    <li><a href="#s13">13. 风险矩阵</a></li>
+    <li><a href="#s14">14. 机会 & 重设计</a></li>
+    <li><a href="#s15">15. 终局判断</a></li>
+      <li><a href="#s16">16. 对标竞品地图</a></li>
+    <li><a href="#s17">17. 竞品技术底座</a></li>
+    <li><a href="#s18">18. 可迁移的机会</a></li>
+    <li><a href="#s19">19. 流量与变现拆解</a></li>
+  </ol>
+</nav>
+
+<div class="notice">
+  <strong>前提假设：</strong> 已知（C 为主）：定价档位、功能清单、集成名单、竞品价格与路线、G2 4.7/720、PH 评论原话。推断（[推断]）：真实用户规模、ARR 的准确数字（第三方转述「$5M+」，未见官方财报）、更新频次、护城河权重、以及所有「机会」类建议。缺证据：本篇无一手实测（无 A），也没有拿到官方对「库维护成本」的任何披露，因此凡是涉及成本曲线的判断都只能是推断。
+</div>
+
+<!-- VERDICT -->
+<section id="tldr" class="verdict">
+  <div class="left">
+    <div class="kicker">Principal PM 判断</div>
+    <h2>它把「讲产品」这件重复劳动做成了一份能被分发的资产库，再用 AI 代理去分发这份资产；护城河不在模型，在那张已经嵌进官网、帮助中心和 CRM 时间线的演示网。</h2>
+    <div class="sub">它解决的是一个非常具体的浪费：每一次 demo 都要有人现场讲一遍同样的流程，剪一段录屏要半个下午。Supademo 把录屏变成可点击演示，再让 AI 代理按角色把买家路由到对的那一条（C：官网 Convert 场景与 AI Demo Agents 页）。用户原话是「我们自己写不出 onboarding，Supademo 顶上来了」「一个下午就把演示嵌进官网」（B）。六维看下来，前三维（替掉什么、啃掉什么、出来能不能用）扎实；第四维（错了怎么兜）几乎全靠人工复核；第五维（错一次多贵）因为产物是「录制件」而便宜，但 AI 代理那一层把它变贵了。</div>
+  </div>
+  <div class="stars">
+    <div class="row">★★★★☆</div>
+    <div class="label">4.7 / 5（G2 720 条）。口径要注明：G2 汇总页显示 5 星 83%、4 星 14%、3/2/1 星均 0%，但 Lowest Rated 抓取里确实有 1/5、2/5 的具体原话——采样层级不同，本篇以原话为准，不把「0%」当结论。 / 5 · 战略强度</div>
+  </div>
+</section>
+
+<div class="tldr">
+  <div class="kicker">如果你只看三件事 —</div>
+  <ul>
+    <li><strong>卖的是「不用再讲第 37 遍」</strong> — C：官网首屏把自己切成 Convert / Onboard / Train 三段，每段都对应一次原本要人来讲的流程；AI Demo Agent 用语音或文字先问角色、目标和痛点，再只从团队批准过的演示、视频、文档里回答（C）。B：PH 原话「客户问某个操作怎么用的时候，我能在几秒内交付一段交互教程」。</li>
+    <li><strong>第二层才是 AI：先有库，才有代理</strong> — C：AI 代理明确挂在 Scale 及以上，订阅只是门票，真正按量的是 credits（每工作区 1,500 免费，约 75 次通话）。C：官方自己在对比页里把行业分成「资产编排」和「屏幕控制」两条技术路线，并把 Supademo 归到前者，同时承认「内容库薄，代理就薄」——这意味着它的 AI 天花板由库的厚度决定，不由模型决定。</li>
+    <li><strong>便宜在撤回，贵在当场</strong> — 演示是可编辑的录制件，说错了重录一条即可（C：章节、AI 数据编辑、可更新演示）。但 AI 代理那一层没有 review 步骤，答案直接落在真实买家面前（C：官方对比页原话是「资产编排型代理最坏的情况是给了一份不太相关的资产」）；而体验层的硬伤官方兜不住——B：G2 用户「NO BACK BUTTON，这个功能不能忍」。</li>
+  </ul>
+</div>
+
+<!-- KEY SIGNALS -->
+<section id="metrics" class="numbers">
+价值到达时间: 未测（本篇无一手计时；B 级口径是「一个下午」把第一条演示嵌进官网，官方未披露平均上手时长） | 核心循环频次: 周级（[推断]：产品发版即触发重录，但 B 原话「做演示相当费工」说明实际频次被成本压低） | 护城河(我的判断): 5/10（库 + 嵌入 + 集成构成真实替换成本，但屏幕控制型竞品可绕过录制，维护成本又反向侵蚀库的价值）
+</section>
+
+<!-- §1 SNAPSHOT -->
+<section id="s1">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h3>产品快照</h3>
+    <span class="pill">它到底是什么</span>
+  </div>
+  <p class="section-intro">抛开营销话术 — 把这个产品当成一个「系统」来看，它到底是什么。</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="quote">Supademo 是把「产品操作过程」录成可点击演示、再按买家角色把这些演示分发出去的 B2B SaaS 平台；2026 年起它的增长点从「做演示」转到「用 AI 代理替你分发演示」。</div>
+      <h4>核心用户承诺</h4>
+      <p>承诺很直白：不用工程、不用剪辑，一个下午就能把产品讲清楚，并让买家自己走完一遍（B：PH「一个下午就把演示嵌进官网」；C：官方写 no-code capture，装上 Demo Hub 即可用）。</p>
+    </div>
+    <div class="info-card">
+      <h4>品类 & 定位</h4>
+      <p>在品类地图上，它站在「交互式演示平台」这一格，并主动往「AI 演示代理」延伸。这个位置的好处是有存量库可复用、有集成可挂；坏处是两头受挤：往上被「实时演示真产品」挤，往下被「直接生成 demo 代码」挤（C：官方自己写了一篇 vs Claude Code 的对比文，说明它已经把这条当威胁）。</p>
+      <h4 style="margin-top:14px;">前提假设</h4>
+      <ul>
+        <li>假设「买家更在意答案准确而不是看到真产品」。这条支撑它的资产编排路线；一旦市场反过来，整篇判断需要重估。</li>
+        <li>假设「G2 720 条评分的人群结构与付费人群一致」。若免费档用户占多数，4.7 分会被高估（[推断]，官方未披露评分人群构成）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §1.5 产品截图 -->
+<section id="gallery">
+  <div class="section-head">
+    <span class="num">·</span>
+    <h3>产品截图</h3>
+    <span class="pill">来自产品官方页面</span>
+  </div>
+  <p class="section-intro">在深入拆解之前，先直观感受一下这款产品长什么样。图片实时抓取自产品公开的营销页面。</p>
+  <div class="gallery">
+    <figure class="shot"><img src="" alt="本篇未实测，未取得可热链的界面截图（官网配图为宣传素材，不作界面证据）" loading="lazy"/><figcaption><span class="fig-num">图 01</span>本篇未实测，未取得可热链的界面截图（官网配图为宣传素材，不作界面证据）</figcaption></figure>
+    <figure class="shot"><img src="" alt="截图待补：录制端（浏览器扩展采集步骤）" loading="lazy"/><figcaption><span class="fig-num">图 02</span>截图待补：录制端（浏览器扩展采集步骤）</figcaption></figure>
+    <figure class="shot"><img src="" alt="截图待补：编辑器（AI Command 与章节结构）" loading="lazy"/><figcaption><span class="fig-num">图 03</span>截图待补：编辑器（AI Command 与章节结构）</figcaption></figure>
+    <figure class="shot"><img src="" alt="截图待补：演示库与展示集" loading="lazy"/><figcaption><span class="fig-num">图 04</span>截图待补：演示库与展示集</figcaption></figure>
+    <figure class="shot"><img src="" alt="截图待补：AI Demo Agent 对话界面" loading="lazy"/><figcaption><span class="fig-num">图 05</span>截图待补：AI Demo Agent 对话界面</figcaption></figure>
+    <figure class="shot"><img src="" alt="截图待补：分析与 CRM 回写设置" loading="lazy"/><figcaption><span class="fig-num">图 06</span>截图待补：分析与 CRM 回写设置</figcaption></figure>
+  </div>
+</section>
+
+<!-- §2 USERS & JTBD -->
+<section id="s2">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h3>目标用户 & Jobs-to-be-Done</h3>
+    <span class="pill">谁 + 为什么</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要用户分层</h4>
+      <ul>
+        <li><strong>PLG / 中小 SaaS 的市场与产品团队</strong> — 要的是官网上一段「能自己点的产品介绍」，替掉静态截图或一段宣传视频（C：官方 Convert 场景；B：PH 用户把它放上首页 showcase）。</li>
+        <li><strong>有销售但 SE 不够用的 B2B 公司</strong> — 要的是把首轮 demo 从人身上挪走，只把高意向买家交回给 rep（C：AI Demo Agent 做意图评分与转交；B：G2 用户说「对还没 ready 的客户能展示工作流就好」）。</li>
+        <li><strong>客户教育与支持团队</strong> — 要的是把帮助中心里一段长文字换成一段能点的流程（B：PH「grade A support」，评论里专门提到 help docu；C：官方 Train 场景与 Zendesk / Intercom / GitBook 嵌入）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>触发 & 场景</h4>
+      <p><strong>触发时刻：</strong> 触发点通常是「同一个问题被问第 N 次」或「demo 环境又要工程来维护」——B：G2 用户用它在客户提问时当场交付教程；B：PH 用户说产品内暂时做不出 onboarding，于是用它顶上。</p>
+      <p><strong>使用频次：</strong> 建库时高频（一次录十几条），日常低频（改一条、发一条），AI 代理层是持续在线（C：24/7 与 50+ 语言）。</p>
+      <p><strong>使用场景：</strong> 浏览器扩展或录屏器录制 → 网页端编辑与托管 → 嵌进官网、帮助中心、CRM 里被买家看（C：embed script、Demo Hub、HubSpot / Salesforce 集成清单）。</p>
+    </div>
+  </div>
+  <div class="info-card" style="margin-top:8px;">
+    <h4>Jobs-to-be-Done · 用户「雇佣」这个产品去做什么</h4>
+    <div class="jtbd-row">
+      <div class="who">功能层</div>
+      <div class="job">把「产品怎么用」从口述和长文变成可以自己走一遍的东西，并且能被统计（C：付费档给完成率与步骤流失）。 <br><em>"当 ___ 的时候，我想要 ___，这样我就能 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">情感层</div>
+      <div class="job">不想再当复读机，也不想让买家看到「我们自己都没打磨好的 onboarding」（B：PH「比起我们自己写的那套歪歪扭扭的 onboarding，这条路径降低了某些功能的流失」）。 <br><em>"我想要感受到 ___ / 避免感受到 ___。"</em></div>
+    </div>
+    <div class="jtbd-row">
+      <div class="who">社交层</div>
+      <div class="job">在同事和老板面前证明售前流程可以被标准化，而不是靠几个 SE 的个人能力（[推断]，官方无对应表述）。 <br><em>"我想要别人把我看成 ___。"</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- §3 CORE LOOP -->
+<section id="s3">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h3>核心产品循环</h3>
+    <span class="pill">系统动力学</span>
+  </div>
+  <p class="section-intro">引擎 — 一次使用如何滚成留存，运气好还能滚成增长。</p>
+
+  <div class="loop">
+    <div class="loop-step">
+      <div class="kicker">触发 · Trigger</div>
+      <div class="what">触发：产品又变了</div>
+      <div class="why">发版、UI 改版、定价页换文案，都会让库里某几条演示过时（[推断]）；官方为此专门做了 AI 演示审计与「自动记录并更新演示」的 agent（C），这本身就是官方承认这个事件常发生。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">行动 · Action</div>
+      <div class="what">动作：重录一条，而不是重做一套</div>
+      <div class="why">C：内置录屏器、AI Command 把视频转成演示、AI 数据编辑替换敏感数据；B：用户说「之后微调也超级容易」。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">奖赏 · Reward</div>
+      <div class="what">奖励：链接一换，所有分发面同步</div>
+      <div class="why">C：演示以托管链接被嵌在官网、帮助中心、CRM 中，改一处等于全部分发面一起更新——这是它最像「资产」而非「文件」的地方。</div>
+    </div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step">
+      <div class="kicker">回访 · Return</div>
+      <div class="what">回访：看流失，再改一条</div>
+      <div class="why">C：付费档提供完成率与步骤级流失；B：G2 用户抱怨「按 creator 收费、不按视频量」，反过来证明他们在按条数持续生产。</div>
+    </div>
+  </div>
+  <div class="loop-note">"这个循环真正教给用户的不是「怎么做演示」，而是「演示会过期」；一旦接受这一点，库就变成需要养的资产，而不是一次性交付物。"</div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>获取循环</h4>
+      <p>获客几乎全靠 SEO 长尾：官方博客批量生产「X alternatives」「best ... 2027」「Supademo vs Karumi / vs Claude Code」这类高意图对比页，把正在选型的人接住（C：官方博客目录与对比页），再叠加 PH 首发与 #buildinpublic 口碑（B：PH 用户原话提到在 buildinpublic 社区推荐）。</p>
+    </div>
+    <div class="info-card">
+      <h4>激活 · Aha 时刻</h4>
+      <p>Aha 是「录完点开链接，它已经在动了」——B：PH「一个下午就把演示嵌进官网（!!）」；C：官方把「no-code 录制、装上 Demo Hub 即可用」写成核心卖点。</p>
+    </div>
+    <div class="info-card">
+      <h4>留存驱动</h4>
+      <ul>
+        <li>库的沉没成本：一整套演示被嵌进官网、帮助中心和 CRM 时间线（C：HubSpot / Salesforce 会写入 demo 记录与 UTM），换工具等于换掉所有外链。</li>
+        <li>工作流钩子：录制走浏览器扩展、分发走 Demo Hub 与 embed script、线索走表单与字段映射（C）。</li>
+        <li>席位结构：按 creator 计费，多一个人多一份钱，也多一个人不愿意搬走（C：Scale $38/creator；B：G2 有用户反过来抱怨这个计费方式）。</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>裂变 / 网络效应</h4>
+      <p>弱病毒：产物（演示页）自带品牌水印，Scale 以下去不掉（B：G2「除非订阅到某个档位，否则去不掉 Supademo 的 logo」）。这是被设计过的传播面，也同时是差评点。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §4 ARCHITECTURE -->
+<section id="s4">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h3>产品架构 & 交互体系</h3>
+    <span class="pill">界面 + 实体</span>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:8px 0 10px;">核心产品界面（Surfaces）</h4>
+  <div class="surface-grid">
+    <div class="surface"><span class="name">录制端（浏览器扩展 / 桌面录屏）</span><div class="desc">入口层：把操作过程抓成步骤与截图（C：no-code capture；C：2026-10 加了内置录屏器）。</div></div>
+    <div class="surface"><span class="name">编辑器（AI Command / 章节 / 热点）</span><div class="desc">生产层：把原始录制变成可发布的演示，AI 负责文案、翻译、语音与数据脱敏（C）。</div></div>
+    <div class="surface"><span class="name">演示库与展示集（Library / Showcase）</span><div class="desc">资产层：多条演示被组织成可分享的集合，是留存发生的地方（C）。</div></div>
+    <div class="surface"><span class="name">分发面（官网嵌入 / Demo Hub / 移动端）</span><div class="desc">触点层：买家真正看到演示的地方，也是水印与品牌曝光的位置（C）。</div></div>
+    <div class="surface"><span class="name">AI Demo Agent（语音 / 文字 / 50+ 语言）</span><div class="desc">替代层：代理先做 discovery，再路由到批准的资产，最后把摘要交给 rep（C）。</div></div>
+    <div class="surface"><span class="name">分析与 CRM 回写</span><div class="desc">结算层：完成率、流失点、线索字段映射到 HubSpot / Salesforce（C：仅匿名访问不回写，步骤级数据留在 Supademo）。</div></div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:18px 0 10px;">核心实体 · 整个系统绕着什么转</h4>
+  <div class="entity-row">
+    <span class="entity">Demo（演示）：核心对象，一条对应一段可点击流程。</span>
+    <span class="entity">Step / Chapter（步骤与章节）：演示的最小单位，也是流失统计的单位。</span>
+    <span class="entity">Workspace / Creator（工作区与席位）：计费与权限的单位，credits 挂在 workspace 上。</span>
+    <span class="entity">Hub / Showcase（枢纽与展示集）：多条演示的组织方式，分 Demo Hub 与 Routing Hub。</span>
+    <span class="entity">Lead / Session（线索与会话）：从演示里流出的商业对象，回写 CRM 时带 UTM。</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>信息架构逻辑</h4>
+      <p>信息架构是「一条演示 → 一组演示 → 一个分发面 → 一个代理」四层递进：先把单个流程做对，再把同类演示编成 showcase 或 hub，再把 hub 嵌到站点或产品内，最后让代理在这套资产上做路由（C：官方同时存在 Demo Hub、Routing Hub、Showcase 与 AI Demo Agent 四个概念）。判断：这套结构的真实目的是让「一次生产、多处消费」成立，所以它天然鼓励用户把库做大——库越大，越难搬走（[推断]）。</p>
+    </div>
+    <div class="info-card">
+      <h4>导航 & 交互模型</h4>
+      <p>交互上有两个决定成败的细节：一是「录制即生产」，用户不需要理解时间轴或画布（C：扩展录制 + AI Command 自动切步骤）；二是「发布即链接」，演示本身是一个可托管的 URL，所以它能被嵌到任何地方（C）。反过来说，编辑器的自由度是受限的：B 级原话里出现了「不够灵活，比如结尾的 CTA 按钮关不掉」和「桌面版工具栏应该放右边」——说明它优先保证「快」，代价是「细」。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §5 CRAFT SIGNALS -->
+<section id="s5">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h3>设计语言 & 手艺细节</h3>
+    <span class="pill">「品味」到底体现在哪</span>
+  </div>
+  <p class="section-intro">一句话提炼：把最贵的劳动（讲一遍）变成最便宜的资产（一个链接），然后把 AI 只用在资产的维护与分发上——它的所有取舍都服从这一条。</p>
+  <div class="craft-list">
+    <div class="craft-item"><div class="idx">01</div><div><span class="name">把「录制」当成唯一入口</span><div class="body">不做画布、不做时间轴，用户唯一的输入就是「把操作做一遍」（C：no-code capture + 内置录屏器）。这个约束换来了极低的学习成本，也换来了编辑自由度的天花板——B 原话「不够灵活」正是这条取舍的账单。</div></div></div>
+    <div class="craft-item"><div class="idx">02</div><div><span class="name">把产物做成一个链接</span><div class="body">演示不是文件，是托管 URL（C：embed script / Demo Hub）。这一个决定同时解决了分发、更新、统计三件事——也是它能按席位收费而不是按导出收费的根本原因。</div></div></div>
+    <div class="craft-item"><div class="idx">03</div><div><span class="name">让 AI 只做「收尾」不做「开头」</span><div class="body">AI 出现在切步骤、写文案、配音、翻译、审计这些「收尾」环节，而不出现在「决定讲什么」这一步（C）。判断：这是对的选择，因为讲什么需要产品判断，而收尾是纯劳动（[推断]）。</div></div></div>
+    <div class="craft-item"><div class="idx">04</div><div><span class="name">把水印当作增长工具</span><div class="body">Scale 以下强制带品牌水印（B/C），每个演示都是一个广告位。代价是它成了差评点——「除非订到某个档位，否则去不掉 logo」（B）。这是典型的「增长与体验对赌」。</div></div></div>
+    <div class="craft-item"><div class="idx">05</div><div><span class="name"></span><div class="body"></div></div></div>
+  </div>
+</section>
+
+<!-- §6 UX QUALITY -->
+<section id="s6">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h3>价值交付 & 体验质感</h3>
+    <span class="pill">产品的手感</span>
+  </div>
+
+  <div class="ux-bar"><span class="lbl">价值到达速度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">价值到达时间</span></div>
+  <div class="ux-bar"><span class="lbl">认知负荷</span><div class="track"><div class="fill warn" style="width:%"></div></div><span class="val">认知负担</span></div>
+  <div class="ux-bar"><span class="lbl">惊喜密度</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">惊喜点</span></div>
+  <div class="ux-bar"><span class="lbl">信任信号</span><div class="track"><div class="fill" style="width:%"></div></div><span class="val">信任门槛</span></div>
+  <div class="ux-bar"><span class="lbl">用户挣扎风险</span><div class="track"><div class="fill stop" style="width:%"></div></div><span class="val">摩擦点</span></div>
+
+  <div class="info-grid" style="margin-top:20px;">
+    <div class="info-card">
+      <h4>关键惊喜时刻</h4>
+      <ul>
+        <li>不用技能就能出成品（B：「不需要特殊技能」）</li>
+        <li>录完即托管，链接即分发（C + B）</li>
+        <li>AI Command 把长视频转成演示，把「重录」变成「重跑」（C）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>用户可能卡壳的地方</h4>
+      <ul>
+        <li>编辑器不够灵活，结尾 CTA 关不掉（B）</li>
+        <li>不能回退（NO BACK BUTTON），多步骤演示不可接受（B）</li>
+        <li>维护贵：补新视频难、多语言导出做不到（B）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- §7 BUSINESS MODEL -->
+<section id="s7">
+  <div class="section-head">
+    <span class="num">07</span>
+    <h3>商业模式 & 变现</h3>
+    <span class="pill">怎么赚钱</span>
+  </div>
+  <div class="biz-grid">
+    <div class="biz-card"><span class="tag">收入模型</span><h5>席位订阅 + 用量 credits + 企业版</h5><p>C：Scale $38/creator/月 年付（月付 $50），Growth $350/月含 5 席，Enterprise 10 席起议价；AI 代理走预付费 credits（$99/1,400、$299/5,500、$500/12,500，约 $0.80–1.41/15 分钟通话，永不过期，含 1,500 免费额度）。判断：这是典型的「先用席位锁团队，再用 credits 锁用量」的双闸结构（[推断]，官方未解释定价逻辑）。</p></div>
+    <div class="biz-card"><span class="tag">免费 ↔ 付费 分水岭</span><h5>免费给「一条能看的」，付费给「一套能用的」</h5><p>C：免费 5 条 guided demo；付费解锁去水印、自定义域名、表单、CRM 同步、集成与分析。判断：这条线的位置选得很准——刚好卡在「个人试用够了、团队上线不够」的中间（[推断]）。</p></div>
+    <div class="biz-card"><span class="tag">变现入口</span><h5>最容易收钱的地方：第一次要「发给客户看」的时候</h5><p>免费档只给 5 条 guided demo 且带水印（C/B），一旦演示要上官网或发客户，就必须跨到 Scale——付费动作和「对外露脸」这件事绑在一起，这是最顺的收费口。</p></div>
+    <div class="biz-card"><span class="tag">体验 ↔ 变现 是否同向</span><h5>基本对齐，但有一处结构性张力</h5><p>对齐的部分：用户越早把演示发出去，越早感觉到价值，也越早付费（B：「一个下午」即上线）。张力在「按 creator 计费」：作品是库，价值随库增长，但价格随人头增长，于是重度生产的团队会觉得「价值与价格不同步」——B 原话「考虑到它的简单程度，Supademo 团队的定价偏高」正是这条张力。</p></div>
+  </div>
+</section>
+
+<!-- §8 COMPETITOR LANDSCAPE -->
+<section id="s8">
+  <div class="section-head">
+    <span class="num">08</span>
+    <h3>竞品全景 & 定位对比</h3>
+    <span class="pill">定位矩阵</span>
+  </div>
+  <p class="section-intro">竞品名单不是我编的：官方自己在 2026-11 的对比文里列了七个替代品，并给出各自价格与技术路线（C）。这张表按「它守的阵地」而不是功能条数排。</p>
+  <div class="comp-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th>Supademo</th>
+          <th>Supademo（本篇）</th>
+          <th>Karumi</th>
+          <th>Storylane RepX</th>
+          <th>Navattic / 1Mind / Naoma</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th>技术路线</th><td class="own">资产编排（官方自述，C）</td><td>资产编排：演示、视频、文档都是预先批准的资产（C）</td><td>屏幕控制：代理在虚拟浏览器里操作真产品（C）</td><td>资产编排：代理叠在既有演示套件上（C）</td><td>屏幕控制为主（Navattic 有 Base 平台层）（C）</td></tr>
+        <tr><th>起步价（核对于 2026-11/12）</th><td class="own">价格公开且门槛最低（C）</td><td>Scale $38/creator/月 年付（$50 月付），免费档 5 条（C）</td><td>不公开，按 agent 数/语言/会话量报价（C）</td><td>$2,000/月起，含 2 万月访客（C）</td><td>Navattic Base $500/月 5 席；Naoma $249/月起；1Mind 约 $10 万/年起（C）</td></tr>
+        <tr><th>AI 层怎么工作</th><td class="own">50+ 语言 + 只答批准内容 + 免费 1,500 credits（C）</td><td>代理做 discovery 后路由到批准资产，只按批准内容回答（C）</td><td>实时导航并口述，官方也承认有幻觉与延迟风险（C）</td><td>按角色与意图从现有库里做 matchmaking（C）</td><td>代理操作产品流程，护栏与语言数各不相同（C）</td></tr>
+        <tr><th>最适合谁</th><td class="own">有内容库但不想让代理直接碰生产环境（[推断]）</td><td>中端到企业的高流量 inbound（C）</td><td>要买家看到真产品的场景（C）</td><td>已有 Storylane 库的团队（C）</td><td>企业级、愿意承担实时演示风险（C）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="comp-verdict"><strong>本产品的赢面:</strong> 在「可预期」这件事上赢：价格公开、免费额度能先试、答案只从批准内容里出、语言数公开（C）。对中端团队来说，这四条刚好是采购时最怕不确定的地方。</div>
+  <div class="comp-verdict warn"><strong>竞品正在追平的地方:</strong> 在「像真的」这件事上被追：屏幕控制型代理让买家看到真实产品在响应，官方也承认自己「不是为需要与完全实时产品环境交互的买家设计的」（C）。一旦买家把「AI 直接演示真产品」当成默认预期，Supademo 的录制件会显得像「录像带」。</div>
+</section>
+
+<!-- §9 GROWTH -->
+<section id="s9">
+  <div class="section-head">
+    <span class="num">09</span>
+    <h3>增长策略</h3>
+    <span class="pill">明牌或推断</span>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>主要获取渠道</h4>
+      <ul>
+        <li>SEO / 对比页（主要）</li>
+        <li>Product Hunt 与 #buildinpublic 口碑</li>
+        <li>集成目录与合作伙伴（HubSpot / Salesforce / Marketo / Seismic 生态）</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h4>主要增长循环</h4>
+      <ul>
+        <li><strong>内容 SEO → 选型流量 → 免费档试用</strong> — C：官方博客大量投放对比与榜单长尾页（含「9 Best User Onboarding Software Tools for 2027」这种年度页），每篇都把 Supademo 放进表格并公开价格与 G2 分；免费档给 5 条 guided demo，刚好够做一个首页演示、不够做一个库，等于把免费档当漏斗而不是产品。</li>
+        <li><strong>席位扩张 + credits 复购</strong> — C：席位从 1 creator 到 5 creators（$350/月）到 10 席起谈；AI 代理按 credits 预付费且永不过期。判断：席位是「人」的钱，credits 是「量」的钱，两条曲线一起走，说明它把「替代人力」定价成了「按通话分钟卖一个 SDR」（[推断]）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); margin:20px 0 10px;">扩张向量</h4>
+  <div class="growth-cols">
+    <div class="growth-col"><h5>横向</h5><ul><li>横向扩品类：从「演示」扩到「AI 代理 + 视频 + 文档」全资产路由（C：2026 年的产品更新方向）</li><li>横向扩场景：从售前扩到 onboarding、培训、支持（C：官网三段式）</li></ul></div>
+    <div class="growth-col"><h5>纵向</h5><ul><li>纵向深挖：企业合规（SOC 2 Type II、ISO 27001、GDPR、本地部署）（C：Enterprise 档）</li><li>纵向深挖：MCP 连接，把演示库变成 agent 可调用的内容源（C：Growth 档已含 MCP connection）</li></ul></div>
+    <div class="growth-col"><h5>平台</h5><ul><li>平台化可能：若「演示库 + 批准内容 + 路由」成为标准接口，它可以变成售前内容的中台，而不只是一个工具（[推断]）。</li><li>平台化阻力：录制件的维护成本随库变大而线性上升，用户没有动力把库做到「中台」体量（[推断]，有 B 级原话支撑：「做演示相当费工」）。</li></ul></div>
+  </div>
+</section>
+
+<!-- §10 AI READINESS -->
+<section id="s10">
+  <div class="section-head">
+    <span class="num">10</span>
+    <h3>应用层六维</h3>
+    <span class="pill">模型用得好不好</span>
+  </div>
+  <p class="section-intro">六维是本系列的主框架：前三条看值不值，后三条看敢不敢用、会不会留下。</p>
+  <p class="section-intro">本片判为 **原生**。拔电测试：拿走 AI，产品消失 → AI 原生。（依据：品类规则（AI 品类））</p>
+  <p class="section-intro"><strong>证据等级 B</strong> · 六维里 ①②③ 有 PH / G2 用户原话（B）叠加官方文档（C）；④ 以官方功能文档（C）为主，体验层缺失补一条 G2 原话（B）；⑤ 三层里演示层与计费层有 B，代理层靠官方自述（C）+ 一条 HN 转述（B）；⑥ 全靠官方对比页（C），用户侧无换出原话。全篇无 A 级一手实测（本篇未实测，也无 实测.md），故记 B，不记 A。另需注明：G2 汇总页显示 3/2/1 星均 0%，但 Lowest Rated 抓取里确有 1/5、2/5 原话，采样层级不同，本篇以原话为准。</p>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>① 替掉哪一步</h4>
+      <p>① 替掉哪一步：替掉的是「把产品讲一遍」这一步，不是「卖产品」。C：官网把自己拆成 Convert（让访客在约电话前先看演示）、Onboard（产品内引导）、Train（培训），三段都是原本要人来讲的流程；AI 代理则替掉「先做 discovery 再决定给买家看什么」。B：PH 原话「客户问某个操作怎么用时，我能在几秒内交付一段交互教程」；B：「我们自己写不出 onboarding，Supademo 顶上来了」。原来多久、多少钱：这一步原本是「每次 30 分钟 live demo × 次数」或「半天剪一段录屏」（[推断]：官方不披露客户工时），B 侧给了一个可核对的口径——「一个下午」把演示嵌进官网。</p>
+    </div>
+    <div class="info-card">
+      <h4>② 脏活谁干</h4>
+      <p>② 脏活谁干：它啃掉五件——录屏切步骤、热点定位、AI 文案/翻译/语音、托管与嵌入、线索回写 CRM（C）。甩回三件，而且三件都是长期账单：一是录制前的环境准备（sandbox 演示需要可展示的数据，C：sandbox 与 AI 数据编辑功能的存在本身就是证据）；二是演示的持续维护（产品 UI 一变就要重录，B：「很难给已经录好的演示补新视频」）；三是品牌控制（水印要到 Scale 才能去，B：「除非订到某个档位，否则去不掉 logo」）。判断：它把「一次性的讲述劳动」变成了「长期的资产维护劳动」，省下的是一次性的，留下的是持续的。</p>
+    </div>
+    <div class="info-card">
+      <h4>③ 出来能不能用</h4>
+      <p>③ 出来能不能用：能用，且是「改一两处就能用」的档位。B：「一个下午就嵌进官网，之后微调也超级容易」；B：「方便、简单、极简，做出来的原型质量不错，不需要特殊技能」。要改的典型两处：结尾 CTA 关不掉（B）、水印去不掉（B）；视频导出可用但有语言限制（B：「不能导出多语言视频」）。C 侧对应：Scale 起才有自定义 logo、自定义域名、可去水印与表单嵌入——也就是说「能不能直接用」不完全由产品决定，由档位决定。</p>
+    </div>
+    <div class="info-card">
+      <h4>④ 错了怎么兜</h4>
+      <p>④ 错了怎么兜：几乎没有自动兜底，靠三重人工与结构性设计。第一重是「你录的你自己看」——产物是录制件，不是实时产品，所以错误在发布前是可见的（C：可编辑、可预览）。第二重是 AI Command 的批准流程，2026-10 加了 Auto-Approve（C），效率上去的同时，这一层护栏被主动放宽了。第三重是 AI 代理的「只从批准内容回答」（C：Guardrails，针对定价、竞品、路线图、安全设规则），但它只管说了什么、不管体验对不对。体验层没有兜底：B 原话「NO BACK BUTTON，做多步骤流程演示时不能回退是不可接受的」，这是官方至今没解决的硬伤。所以这一维我给「人工复核为主，结构性兜底弱」。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑤ 错一次多贵</h4>
+      <p>⑤ 错一次多贵：低到中，取决于错在哪一层。演示层：便宜——重录一条、改一个步骤即可（C：可编辑、可更新、章节化）。但有三处不可逆：一是外发链接，演示一旦被嵌进官网、帮助中心与客户邮件，更新是「覆盖式」的，旧版本行为随更新一起变（C：托管链接 + 嵌入）；二是 AI 代理层的当场错误，官方自己划的边界是「最坏情况是给了一份不太相关的资产」，但 B 侧真实存在反面证据——竞品页面引用的 HN 原话是「语音被切断、要求它点某个区它说不能，然后一直追问我暂时不想回答的问题」，说明这个品类在真实对话里出错是会被买家看见的（B，转述）；三是计费，B 原话「不会预警即将扣费、也不发账单邮件的公司我一般不留」，这类错一次就是信用损失。判断：演示层错得起，代理层错不起。</p>
+    </div>
+    <div class="info-card">
+      <h4>⑥ 不用它的替代</h4>
+      <p>⑥ 不用它的替代：换得掉，而且路线分明。C：官方对比文列出两条替代路线——屏幕控制型（Karumi、1Mind、Naoma、Navattic Agent Demos，让代理操作真产品）与同类的资产编排型（Storylane RepX、Consensus / Saleo、Docket）；另有一条更激进的路：直接让人或 Claude Code 把 demo 写出来（C：官方自己写了一篇「Supademo vs. Claude Code，你该提示生成演示还是在演示平台上搭」）。B 侧证据薄弱：采集到的 32 条 PH 评论里没有人说「我换走了」，只有一条说「别人分享给我的那些模块我已经完全不用了」。所以准确判断是「品类内可换、跨方案也可换，但用户粘性体现在库，不体现在单个演示」。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 METRICS -->
+<section id="s11">
+  <div class="section-head">
+    <span class="num">11</span>
+    <h3>他们真正在优化什么指标</h3>
+    <span class="pill">[推断] 北极星 + 护栏</span>
+  </div>
+  <p class="section-intro">这一节不是复述官方的分析面板，而是判断「它会拿什么指标做决策」。</p>
+  <div class="metrics-grid">
+    <div class="metric-card north">
+      <span class="tag">北极星</span>
+      <h5>被查看的演示数（demo views / engaged demos）</h5>
+      <p>因为它的收入入口是「对外露脸」——只有演示被嵌出去、被点开，席位与 credits 才续得上（C：CRM 里按 demo view 写时间线事件，本身就是把 view 当成原子事件）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 1</span>
+      <h5>新建/更新演示数</h5>
+      <p>库的厚度直接决定 AI 代理的能力上限（C：官方承认「内容库薄，代理就薄」）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 2</span>
+      <h5>演示嵌入点数量（官网、帮助中心、产品内）</h5>
+      <p>嵌入点越多，替换成本越高，这是它真正的留存杠杆（C：嵌入与集成清单）。</p>
+    </div>
+    <div class="metric-card">
+      <span class="tag">输入指标 · 3</span>
+      <h5>AI 代理通话量（credits 消耗）</h5>
+      <p>这是第二增长曲线的直接读数（C：credits 预付费、按 15 分钟通话计价）。</p>
+    </div>
+    <div class="metric-card guard">
+      <span class="tag">护栏指标</span>
+      <h5>单条演示的制作与更新时间</h5>
+      <p>如果这个数字上升，说明库在变成负债——它必须守住「重录一条的成本足够低」，否则用户的库会停止生长（[推断]；B 原话「做演示相当费工」是这条护栏的压力信号）。</p>
+    </div>
+    <div class="metric-card blind">
+      <span class="tag">盲区</span>
+      <h5>买家侧的结果（这次演示有没有促成一次成交）</h5>
+      <p>它能测完成率、流失点、谁看了什么，但不测「看了演示之后成交概率变化」；B 原话里有客户说它降低了特定功能流失（这是结果），但这是用户自己算的，不是平台的指标（C：CRM 只写 demo 查看事件，不写商机结果）。盲点在于：它把自己的价值证明外包给了客户的归因能力。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §12 FRICTION & WEAKNESSES -->
+<section id="s12">
+  <div class="section-head">
+    <span class="num">12</span>
+    <h3>摩擦 & 短板</h3>
+    <span class="pill">批判性 PM 视角</span>
+  </div>
+  <p class="section-intro">直接、有观点。系统在哪里漏、哪里断、哪里过度设计。</p>
+  <div class="friction-list">
+    <div class="friction-item high">
+      <div class="head"><span class="title">不能回退</span><span class="sev">高</span></div>
+      <div class="body">B：G2 用户原话「这个产品没有返回按钮……我用它演示一个有很多步骤的流程，不能点回退是不可接受的功能缺陷」，并明确说「在加上返回按钮前不推荐」。为什么重要：多步骤演示是这个品类的主战场，缺一个回退等于把复杂流程的演示场景让给竞品。</div>
+    </div>
+    <div class="friction-item high">
+      <div class="head"><span class="title">结尾 CTA 与品牌控制不可调</span><span class="sev">高 · High</span></div>
+      <div class="body">B：「不够灵活，比如结尾的行动号召按钮关不掉」；B：「除非订到某个档位，否则去不掉 Supademo 的 logo」。为什么重要：这两条直接决定演示能不能对外用，属于「付费前就会被看到」的摩擦。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">维护成本高：补录与多语言</span><span class="sev">中</span></div>
+      <div class="body">B：「很难给已经录好的演示补新视频」；B：「不能导出多语言视频」；B：「做演示相当费工」。为什么重要：库越大越痛，而库正是它的护城河——摩擦点落在护城河上，是最危险的位置。</div>
+    </div>
+    <div class="friction-item">
+      <div class="head"><span class="title">计费沟通与按人头定价</span><span class="sev">中 · Medium</span></div>
+      <div class="body">B：「不会预警即将扣费、也不发账单邮件的公司我一般不留」；B：「考虑到它的简单程度，Supademo 团队的定价偏高；按视频产能收费比按用户数收费更合适」。为什么重要：一条是信任问题，一条是定价结构问题，都会在续费时兑现。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §13 RISK MATRIX -->
+<section id="s13">
+  <div class="section-head">
+    <span class="num">13</span>
+    <h3>风险矩阵</h3>
+    <span class="pill">严重程度 × 发生概率</span>
+  </div>
+  <p class="section-intro">四条风险，按「发生概率 × 影响」排，不按严重度堆叠。</p>
+  <table class="risk-table">
+    <thead>
+      <tr><th>风险</th><th>类别</th><th>严重程度</th><th>发生概率</th><th>缓解方案</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>品类被「实时演示真产品」吃掉</strong></td><td>竞争 / 技术路线</td><td class="sev-high">高</td><td>高</td><td>官方已经在做对冲：2026-11 推 Agentic Demos、把代理做成路由层而非导航层。但这条对冲的代价是「承认自己不能碰真产品」，长期看是把品类让出去、换一个位置站住（[推断]）。</td></tr>
+      <tr><td><strong>维护成本把库压死</strong></td><td>产品 / 留存</td><td class="sev-mid">中高</td><td>中高</td><td>AI Command 的「自动记录并更新演示」和演示审计功能是正解（C），但 B 侧原话说明这块还没做到「一键重录」。判断：这是它最该投入的地方，优先级高于再加功能。</td></tr>
+      <tr><td><strong>计费方式与价值脱钩</strong></td><td>商业化</td><td class="sev-mid">中</td><td>中</td><td>B 原话直接给了方向：「按视频产能收费比按用户数收费更合理」。若推出按演示条数/观看量的档位，可缓解；但会削弱席位收入的确定性，属于两难。</td></tr>
+      <tr><td><strong>体验硬伤长期不修（回退、CTA、水印）</strong></td><td>产品 / 口碑</td><td class="sev-mid">中低</td><td>中</td><td>回退按钮已被用户在 G2 上标为「不可接受」，属于一条产品级的阻断式差评；修它不增加收入，但不修会在每一次多步骤演示里重复扣分。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- §14 OPPORTUNITIES -->
+<section id="s14">
+  <div class="section-head">
+    <span class="num">14</span>
+    <h3>机会 & 重设计</h3>
+    <span class="pill">可落地的 PM 思考</span>
+  </div>
+
+  <div class="opp-grid">
+    <div class="opp-card">
+      <div class="kicker">改进 · 1</div>
+      <h5>机会一：把「演示会过期」做成产品，而不是做成功能</h5>
+      <div class="desc">做什么：演示与产品版本对齐（发版后自动 diff 出受影响的演示并排队重录）。怎么做：用它的自动录制 agent 抓新版本流程，和旧演示做步骤级比对，只标出差异步骤让人确认。为什么：这是它循环里最薄的一环（B：「很难给已录好的演示补新视频」），补上它，库才敢做大，护城河才成立（[推断]）。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 2</div>
+      <h5>机会二：给「按产出计费」留一个轻档</h5>
+      <div class="desc">B 原话已经点出需求：愿意为「视频产能」付钱，不愿为「人头」付钱。做一个按演示条数/观看量计费的入门档，可以把「只有一个人做演示」的小团队从免费档直接接上来（[推断]，官方目前无此档位）。</div>
+    </div>
+    <div class="opp-card">
+      <div class="kicker">改进 · 3</div>
+      <h5>机会三：把库变成 agent 可调用的内容源（MCP 已开了口子）</h5>
+      <div class="desc">C：Growth 档已含 MCP connection。若把「批准过的演示 + 文档」做成标准 MCP 资源，Supademo 就从「一个演示工具」变成「售前内容的检索层」——买家在别处的 AI 助手里问问题，答案由它的库提供（[推断]，这是官方路线里最有想象力的一条）。</div>
+    </div>
+    <div class="opp-card strategic">
+      <div class="kicker">战略转向</div>
+      <h5>最高杠杆的一步：让「库」成为别人的默认答案源</h5>
+      <div class="desc">与其继续加功能，不如把库的「可被调用」做到极致：开放 MCP/API，让第三方的 AI 销售助手、官网问答、CRM 里的 copilot 都从它的批准内容里取答案。这样竞争维度就从「谁的演示更像真的」转移到「谁的内容更可信、更全」——后者是它已经占了的位置（[推断]）。</div>
+    </div>
+    <div class="opp-card moonshot">
+      <div class="kicker">🌙 登月构想</div>
+      <h5>月球shot：把演示从「录制件」变成「可执行的规格」</h5>
+      <div class="desc">如果一条演示能被机器读懂成「流程规格」（步骤、输入、预期状态），它就能反向用于 QA、onboarding 自动化、甚至直接驱动一个能安全重放的沙箱。那时 Supademo 卖的不再是「给人看的演示」，而是「产品行为的说明书」——品类从市场预算挪到工程与质量预算，天花板完全不同（[推断]，纯判断）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- §15 FINAL VERDICT -->
+<section id="s15">
+  <div class="section-head">
+    <span class="num">15</span>
+    <h3>终局判断</h3>
+    <span class="pill">综合判定</span>
+  </div>
+  <div class="final">
+    <div class="final-col win">
+      <h5>为什么它赢</h5>
+      <p>赢在「把讲述变成资产」：一次生产、多处消费，且资产越老越值钱（嵌得越深越难换）。</p>
+    </div>
+    <div class="final-col break">
+      <h5>在哪里断裂</h5>
+      <p>输在「资产要养」：录制件的维护成本随库线性增长，而它的定价按人头、不按产出，等于没有为「养库」这件事设计激励。</p>
+    </div>
+    <div class="final-col moat">
+      <h5>长期护城河</h5>
+      <p>有护城河，但护城河是「嵌入关系」而不是「技术」——一旦竞品能让代理直接操作真产品，这条河就变成了围绕旧资产的围墙。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s16">
+  <div class="section-head">
+    <span class="num">16</span>
+    <h3>对标竞品地图</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>名单不是我编的：官方在 2026-11 的对比文里直接列了七个替代品，并公开各自价格与技术路线（C）。这张表按「它守的阵地」排，不按功能条数排。</p>
+<table class="risk-table"><thead><tr><th>对手</th><th>路线</th><th>起步价（核对 2026-11/12）</th><th>它守什么</th></tr></thead><tbody>
+<tr><td>Karumi</td><td>屏幕控制（代理操作虚拟浏览器里的真产品）</td><td>不公开，按 agent/语言/会话报价</td><td>「买家看到真界面在响应」（C）</td></tr>
+<tr><td>1Mind</td><td>屏幕控制（AI 虚拟人，可进 Zoom/Teams）</td><td>约 $10 万/年起（C）</td><td>企业级销售全流程外包（C）</td></tr>
+<tr><td>Naoma</td><td>屏幕控制（浏览器内实时演示）</td><td>$249/月起（50 场）</td><td>按「有效演示」计费（C）</td></tr>
+<tr><td>Navattic Agent Demos</td><td>屏幕控制 + 平台层</td><td>Base $500/月（5 席）</td><td>已有 Navattic 库的客户（C）</td></tr>
+<tr><td>Storylane RepX</td><td>资产编排（代理叠在既有演示套件上）</td><td>$2,000/月起（含 2 万月访客）</td><td>已有 Storylane 库（C）</td></tr>
+<tr><td>Consensus（含 Saleo）</td><td>资产编排 + 实时演示数据注入</td><td>不公开，按许可 + 用量</td><td>企业多轮销售周期（C）</td></tr>
+<tr><td>Docket</td><td>访客资格判定（不做演示）</td><td>$4,000/月起</td><td>全站访客的顶部漏斗（C）</td></tr>
+<tr><td>Claude Code / 直接写 demo</td><td>代码生成</td><td>按 token</td><td>「为什么要用平台」这件事本身（C：官方自写对比文）</td></tr>
+</tbody></table>
+<p>一句话：真正威胁它的不是同类平台，而是「不录制」的两条路——屏幕控制与代码生成（[推断]）。</p>
+</section>
+
+<section id="s17">
+  <div class="section-head">
+    <span class="num">17</span>
+    <h3>竞品技术底座</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>这一栏决定「谁能接住同一批买家」，关键不在功能表，而在两条底座（[推断]：底座差异对延迟、幻觉与维护成本的影响）。</p>
+<table class="risk-table"><thead><tr><th>底座</th><th>怎么工作</th><th>锁住什么能力</th><th>代价</th></tr></thead><tbody>
+<tr><td>录制 + 热点（Supademo 的本体）</td><td>截帧成步骤，播放时按脚本走（C）</td><td>稳定、可审核、可统计每一步（C）</td><td>产品一变就过时，维护成本线性上升（B）</td></tr>
+<tr><td>资产编排（Supademo 的 AI 层）</td><td>代理只从批准过的演示/视频/文档取答案并路由（C）</td><td>答案可控、可引用、不出格式错误（C）</td><td>库薄则代理薄，且不能碰真产品（C：官方自述）</td></tr>
+<tr><td>屏幕控制（Karumi / Naoma / Navattic Agent Demos）</td><td>代理在虚拟浏览器里导航真产品（C）</td><td>「像真的」——买家看到真实响应（C）</td><td>幻觉、导航错位、延迟，均在买家面前发生（C）</td></tr>
+<tr><td>实时演示数据注入（Consensus / Saleo）</td><td>把个性化数据注入真实 demo 环境（C）</td><td>数据真实且可定制（C）</td><td>要维护环境与数据（C）</td></tr>
+<tr><td>代码生成（Claude Code 路线）</td><td>直接生成可交互页面（C：官方对比文承认这条路）</td><td>无平台税、可完全定制</td><td>没有库、没有统计、每次重做（[推断]）</td></tr>
+</tbody></table>
+<p>判断：Supademo 的底座优势是「可审核」，劣势是「可过时」；这两件事是同一枚硬币，换不掉，只能靠自动更新把它按下水（[推断]）。</p>
+</section>
+
+<section id="s18">
+  <div class="section-head">
+    <span class="num">18</span>
+    <h3>可迁移的机会</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p>只写「能搬到自己产品上」的三条，每条都标清依赖条件。</p>
+<table class="risk-table"><thead><tr><th>可迁移的做法</th><th>怎么搬</th><th>依赖条件 / 风险</th></tr></thead><tbody>
+<tr><td>把「最贵的重复劳动」做成资产，而不是做成流程</td><td>先找那个「同一句话要讲第 N 遍」的环节，把它的产物变成可复用、可更新的对象（[推断]）</td><td>需要产物能被「再分发」，否则只是存档</td></tr>
+<tr><td>用「一个链接」承载价值，而不是用「一次交付」</td><td>产物设计成托管 URL：可嵌入、可更新、可统计（C：Supademo 的核心设计）</td><td>要接受「覆盖式更新」带来的旧版风险</td></tr>
+<tr><td>AI 只放在收尾环节，先不放在判断环节</td><td>把 AI 用于转录、切分、翻译、审计，把「讲什么」留给人（C：它的分工方式）</td><td>收尾环节的收益会随时间被追平，需要尽快把 AI 往「维护」推进（[推断]）</td></tr>
+</tbody></table>
+<p>反过来，有一条不该照搬：把水印当增长杠杆（B：它因此被差评）。传播面和用户体感是同一件事，取舍要更早做。</p>
+</section>
+
+<section id="s19">
+  <div class="section-head">
+    <span class="num">19</span>
+    <h3>流量与变现拆解</h3>
+    <span class="pill">附录 A</span>
+  </div>
+  <p><b>套利三问</b>：谁在付钱、为什么现在付、付给谁替代了什么。</p>
+<table class="risk-table"><thead><tr><th>层</th><th>机制（C 为主）</th><th>我的判断</th></tr></thead><tbody>
+<tr><td>流量</td><td>官方博客批量生产「X alternatives」「best ... 2027」「vs 竞品」长尾页，把选型意图接住（C）；PH 首发 + #buildinpublic 口碑（B）</td><td>这是典型的内容套利：竞品价格不公开，它就公开，把「想比价的人」全部收进自己的表格里（[推断]）</td></tr>
+<tr><td>变现第一层</td><td>席位订阅 $38/creator/月（年付）／$50 月付；5 席 $350/月（C）</td><td>卖的是「团队规模」，收入确定性高，但与「库的价值」不同步（B 有原话反对）</td></tr>
+<tr><td>变现第二层</td><td>AI credits 预付费：$99/1,400、$299/5,500、$500/12,500，永不过期（C）</td><td>把「替代一个 SDR 的通话分钟」拆开卖，边际成本近乎为零，是最肥的一层；预付费 + 不过期还顺手解决了现金流与弃用矛盾（[推断]）</td></tr>
+<tr><td>变现第三层</td><td>Enterprise：10 席起、含本地部署 / SOC 2 Type II / ISO 27001 / GDPR / SLA（C）</td><td>合规是它相对屏幕控制型竞品的差异点之一，但 Karumi 也列了同套认证（C），所以这不是独占优势</td></tr>
+</tbody></table>
+<p><b>最脆的一根梁</b>：席位定价假设「人越多价值越大」，而 AI 的走向恰恰是「人越少也能产出越多」。当代理能自己更新库，席位数的增长逻辑会被自己削弱——这是它必须提前回答的问题（[推断]）。</p>
+</section>
+
+<section id="sources" class="notice" style="margin-bottom:32px">
+  <strong>引用来源：</strong>该报告的事实层均来自以下公开页面；一手体验来自实测（燃冰）。
+  <ul style="margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+    <li><a href="https://supademo.com/" target="_blank" rel="noopener">Supademo 官网首页 · AI Interactive Product Demos</a></li>
+    <li><a href="https://supademo.com/pricing" target="_blank" rel="noopener">Supademo 官方定价页 · Plans & Pricing</a></li>
+    <li><a href="https://supademo.com/blog/karumi-alternatives" target="_blank" rel="noopener">Supademo 官方博客 · 7 Best Karumi Alternatives for Agentic Demos（2026）</a></li>
+    <li><a href="https://supademo.com/blog/user-onboarding-software" target="_blank" rel="noopener">Supademo 官方博客 · 9 Best User Onboarding Software Tools for 2027（价格与 G2 分核对于 2026-12-10）</a></li>
+    <li><a href="https://supademo.com/ai/demo-agents" target="_blank" rel="noopener">Supademo AI Demo Agents 产品页</a></li>
+    <li><a href="https://www.producthunt.com/products/supademo/reviews" target="_blank" rel="noopener">Product Hunt · Supademo reviews（32 条）</a></li>
+    <li><a href="https://www.g2.com/products/supademo/reviews" target="_blank" rel="noopener">G2 · Supademo Reviews（4.7 / 720）</a></li>
+    <li><a href="https://supademo.com/blog" target="_blank" rel="noopener">Supademo 官方博客目录（含 New in November 2026: Agentic Demos、Supademo vs. Claude Code、Nears $5M ARR 等文，经站内采集获得标题）</a></li>
+    <li><a href="https://printcashwithai.com/stacks/ai-interactive-product-demos-supademo/" target="_blank" rel="noopener">第三方记录 · Founder Views 播客（Joseph Lee，$5M+ ARR 为创始人自述转述）</a></li>
+    <li><a href="https://supademo.com/blog" target="_blank" rel="noopener">Supademo 官方博客 · AI Video Studio: A Free AI Screen Recorder That Edits Your Video for You</a></li>
+    <li><a href="https://supademo.com/blog/karumi-alternatives" target="_blank" rel="noopener">竞品价格与路线来源 · Supademo 官方对比页（Karumi / 1Mind / Naoma / Consensus / Docket / Storylane RepX / Navattic，核对于 2026-11）</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="brand-block">
+    <div>
+      <div class="brand-sub">Created by <strong>ranbing</strong> · 拆解100个AI+产品。</div>
+      <div class="brand-sub">— 产品拆解 · Principal PM 分析</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var SKIP = 'script, style, svg, .report-tools, .lang-tools, .lang-btn, .export-btn';
+  function walk (node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.textContent.replace(/\s+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.matches && node.matches(SKIP)) return '';
+    var tag = node.tagName.toLowerCase();
+    var kids = function () { return Array.from(node.childNodes).map(walk).join(''); };
+    var txt  = function () { return node.textContent.trim().replace(/\s+/g, ' '); };
+    switch (tag) {
+      case 'h1': return '\n\n# '     + txt() + '\n\n';
+      case 'h2': return '\n\n## '    + txt() + '\n\n';
+      case 'h3': return '\n\n### '   + txt() + '\n\n';
+      case 'h4': return '\n\n#### '  + txt() + '\n\n';
+      case 'h5':
+      case 'h6': return '\n\n##### ' + txt() + '\n\n';
+      case 'p':  return kids().trim() + '\n\n';
+      case 'br': return '\n';
+      case 'hr': return '\n---\n\n';
+      case 'strong': case 'b': return '**' + kids().trim() + '**';
+      case 'em': case 'i':     return '_' + kids().trim() + '_';
+      case 'code': return '`' + node.textContent + '`';
+      case 'a': {
+        var href = node.getAttribute('href') || '';
+        var t = kids().trim();
+        return href ? '[' + t + '](' + href + ')' : t;
+      }
+      case 'ul':
+      case 'ol': {
+        var items = Array.from(node.children).filter(function (c) { return c.tagName === 'LI'; });
+        return '\n' + items.map(function (li, i) {
+          var marker = tag === 'ol' ? (i + 1) + '.' : '-';
+          var content = Array.from(li.childNodes).map(walk).join('').trim().replace(/\n+/g, ' ');
+          return marker + ' ' + content;
+        }).join('\n') + '\n\n';
+      }
+      case 'table': {
+        var rows = Array.from(node.querySelectorAll('tr'));
+        if (!rows.length) return '';
+        var cells = function (r) {
+          return Array.from(r.children).map(function (c) {
+            return c.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+          });
+        };
+        var head = cells(rows[0]);
+        var lines = ['| ' + head.join(' | ') + ' |',
+                     '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+        rows.slice(1).forEach(function (r) { lines.push('| ' + cells(r).join(' | ') + ' |'); });
+        return '\n' + lines.join('\n') + '\n\n';
+      }
+      case 'blockquote': return '\n' + kids().trim().split('\n').map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+      default: return kids();
+    }
+  }
+  window.reportExportMarkdown = function () {
+    var title = (document.title || 'report').trim();
+    var root  = document.querySelector('.page, body');
+    var md = walk(root);
+    md = md.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+\n/g, '\n').trim() + '\n';
+    var slug = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 100) || 'report';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url  = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+})();
+</script>
+</body>
+</html>
